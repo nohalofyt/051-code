@@ -1,12 +1,12 @@
-# Cria os atalhos do Archive Code (Desktop e Menu Iniciar) e remove atalhos antigos do proprio app.
+# Cria os atalhos do 051 CODE (Desktop e Menu Iniciar) e remove atalhos antigos do proprio app.
 param(
-    [string]$InstallRoot = (Join-Path (Join-Path $env:LOCALAPPDATA 'Programs') 'ArchiveOpencode')
+    [string]$InstallRoot = (Join-Path (Join-Path $env:LOCALAPPDATA 'Programs') '051Code')
 )
 $ErrorActionPreference = 'Stop'
 $wscript = Join-Path $env:WINDIR 'System32\wscript.exe'
-$vbs = Join-Path $InstallRoot 'shortcuts\ArchiveCode.vbs'
+$vbs = Join-Path $InstallRoot 'shortcuts\051Code.vbs'
 $icon = Join-Path $InstallRoot 'shortcuts\icon.ico'
-$exe = Join-Path $InstallRoot 'electron\ArchiveCode.exe'
+$exe = Join-Path $InstallRoot 'electron\051Code.exe'
 
 $desktop = [Environment]::GetFolderPath('Desktop')
 $startMenu = [Environment]::GetFolderPath('Programs')
@@ -19,14 +19,14 @@ function New-ArchiveShortcut([string]$Path) {
     $lnk.Arguments = '"' + $vbs + '"'
     $lnk.WorkingDirectory = $InstallRoot
     $lnk.IconLocation = $icon + ',0'
-    $lnk.Description = 'Archive Code'
+    $lnk.Description = '051 CODE'
     $lnk.WindowStyle = 1
     $lnk.Save()
 }
 
 $targets = @(
-    (Join-Path $desktop 'Archive Code.lnk'),
-    (Join-Path $startMenu 'Archive Code.lnk')
+    (Join-Path $desktop '051 CODE.lnk'),
+    (Join-Path $startMenu '051 CODE.lnk')
 )
 foreach ($t in $targets) { New-ArchiveShortcut $t }
 
@@ -38,6 +38,8 @@ $old = @(
     (Join-Path $startMenu ($oldBrand + ' Code.lnk')),
     (Join-Path $desktop ($oldBrand + ' Opencode.lnk')),
     (Join-Path $startMenu ($oldBrand + ' Opencode.lnk')),
+    (Join-Path $desktop 'Archive Code.lnk'),
+    (Join-Path $startMenu 'Archive Code.lnk'),
     (Join-Path $desktop 'Archive Opencode.lnk'),
     (Join-Path $startMenu 'Archive Opencode.lnk'),
     (Join-Path $desktop 'ArchiveOpencode.lnk'),

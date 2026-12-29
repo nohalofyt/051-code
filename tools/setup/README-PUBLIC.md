@@ -1,12 +1,12 @@
-# Archive Code 2.15.1
+# 051 CODE 2.15.1
 
-Archive Code é o OpenCode 2.5.2 (Electron + CLI) com marca própria e alguns extras: interface no skin fiel ao Infinity com logo e wordmark `Archive Code`, troca de IP (Cloudflare WARP, rede Tor, detecção automática de VPN e comando próprio) com auto-rotação no limite grátis, ditado por voz offline, computer-use com visão da tela, agentes automáticos com skills, jailbreaks e a barra clássica da UI 2.5.4 no compositor. O motor é o OpenCode (MIT, `LICENSE`); o resto é este build. Nada aqui é oficial do OpenCode nem da Cloudflare.
+051 CODE é o OpenCode 2.5.2 (Electron + CLI) com marca própria e alguns extras: interface no skin fiel ao Infinity com logo e wordmark `051 CODE`, troca de IP (Cloudflare WARP, rede Tor, detecção automática de VPN e comando próprio) com auto-rotação no limite grátis, ditado por voz offline, computer-use com visão da tela, agentes automáticos com skills, jailbreaks e a barra clássica da UI 2.5.4 no compositor. O motor é o OpenCode (MIT, `LICENSE`); o resto é este build. Nada aqui é oficial do OpenCode nem da Cloudflare.
 
 ## Instalar
 
-Baixe o `ArchiveCode-Setup.exe` no [release mais recente](https://github.com/aguiarjj169-spec/archive-code/releases) e dê duplo clique; se o SmartScreen avisar que o exe não é reconhecido, clique em **Mais informações** → **Executar assim mesmo**.
+Baixe o `051Code-Setup.exe` no release mais recente do repositório e dê duplo clique; se o SmartScreen avisar que o exe não é reconhecido, clique em **Mais informações** → **Executar assim mesmo**.
 
-O instalador extrai em `%LOCALAPPDATA%\Programs\ArchiveOpencode`, cria o atalho `Archive Code.lnk` na Área de Trabalho e no Menu Iniciar, registra o app em Aplicativos instalados e instala o Cloudflare WARP se ele estiver faltando (pede UAC só para isso). Se houver um Archive Code aberto na pasta de destino, ele fecha antes de sobrescrever — ou passe `/wait-pid=<pid>` para esperar o app sair.
+O instalador extrai em `%LOCALAPPDATA%\Programs\051Code`, cria o atalho `051 CODE.lnk` na Área de Trabalho e no Menu Iniciar, registra o app em Aplicativos instalados e instala o Cloudflare WARP se ele estiver faltando (pede UAC só para isso). Se houver um 051 CODE aberto na pasta de destino, ele fecha antes de sobrescrever — ou passe `/wait-pid=<pid>` para esperar o app sair.
 
 Precisa de Windows 10/11 x64 e uns 1,2 GB livres.
 
@@ -16,18 +16,18 @@ Precisa de Windows 10/11 x64 e uns 1,2 GB livres.
 | `/silent` | sem janela; sai com 0 (ok), 1 (falha) ou 2 (argumento errado) |
 | `/no-shortcuts` | não cria atalhos |
 | `/no-warp` | não mexe com o WARP |
-| `/no-launch` | não mostra o botão "Abrir Archive Code" |
+| `/no-launch` | não mostra o botão "Abrir 051 CODE" |
 | `/wait-pid=<pid>` | espera o processo indicado sair antes de extrair |
 | `/log=<arquivo>` | grava o progresso em texto |
 
-**Atualizações.** Em **Preferências → Aparência → Atualização** o app consulta o último release no GitHub, baixa o `ArchiveCode-Setup.exe`, confere o SHA-256 e instala por cima (a verificação automática ao abrir pode ser desligada na mesma seção); alternativamente, rode o `ArchiveCode-Setup.exe` do release novo por cima.
+**Atualizações.** Em **Preferências → Aparência → Atualização** o app consulta o último release no GitHub, baixa o `051Code-Setup.exe`, confere o SHA-256 e instala por cima (a verificação automática ao abrir pode ser desligada na mesma seção); alternativamente, rode o `051Code-Setup.exe` do release novo por cima.
 
-**Desinstalar.** Aplicativos instalados → Archive Code (ou `uninstall.exe /silent`, com `/purge` para apagar também os dados do usuário).
+**Desinstalar.** Aplicativos instalados → 051 CODE (ou `uninstall.exe /silent`, com `/purge` para apagar também os dados do usuário).
 
 ## O que tem aqui dentro
 
-- **Skin Infinity com marca Archive Code e barra única no compositor** (UI 2.5.4): tema Ink fiel ao Infinity, logo pixelado (o "A" em anel octogonal) e wordmark `Archive Code` com scramble na tela inicial; barra com estado de rede, `Rotacionar IP`, `Auto-rotação`, `Internet normal`, `Criar Jailbreak`, `Melhorar`, `Desfazer` e `Jailbreak`; seletor nativo de variante/esforço visível; microfone ao lado de Enviar; sem hub OLED e sem indicador de uso de tokens/custo no cabeçalho. O seletor de agente lista só `master` — os 19 agentes de etapa são subagentes acionados por ele.
-- **Configurações dentro das telas nativas**: Preferências → Aparência ganha tema (paleta do Archive — Padrão, Aurora, Nebulosa, Grade, Monocromático), papel de parede (foto do seu PC, opacidade e desfoque), efeitos e sons com **som de clique personalizado** (qualquer áudio do PC) e a seção Atualização; Extensões → Habilidades ganha a biblioteca completa de skills do Archive com busca e paginação, e o botão **Abrir pasta** segue a subaba ativa (habilidades, MCP ou plug-ins). Sem botão/modal próprio de configurações e sem desfoque sobre o fundo.
+- **Skin Infinity com marca 051 CODE e barra única no compositor** (UI 2.5.4): tema Ink fiel ao Infinity, logo pixelado (o "A" em anel octogonal) e wordmark `051 CODE` com scramble na tela inicial; barra com estado de rede, `Rotacionar IP`, `Auto-rotação`, `Internet normal`, `Criar Jailbreak`, `Melhorar`, `Desfazer` e `Jailbreak`; seletor nativo de variante/esforço visível; microfone ao lado de Enviar; sem hub OLED e sem indicador de uso de tokens/custo no cabeçalho. O seletor de agente lista só `master` — os 19 agentes de etapa são subagentes acionados por ele.
+- **Configurações dentro das telas nativas**: Preferências → Aparência ganha tema (paleta do 051 CODE — Padrão, Aurora, Nebulosa, Grade, Monocromático), papel de parede (foto do seu PC, opacidade e desfoque), efeitos e sons com **som de clique personalizado** (qualquer áudio do PC) e a seção Atualização; Extensões → Habilidades ganha a biblioteca completa de skills do 051 CODE com busca e paginação, e o botão **Abrir pasta** segue a subaba ativa (habilidades, MCP ou plug-ins). Sem botão/modal próprio de configurações e sem desfoque sobre o fundo.
 - **Menu enxuto e colar print limpo**: o menu ≡ mantém só `Recarregar`, `Reiniciar`, `Arquivo → Configurações` e `Ajuda → Exportar logs…`; print colado no compositor vira anexo direto, sem números no chat. O **Criar Jailbreak** usa a skill `jailbreak-creator-v12` v12.1: entrevista curta de 4 perguntas com padrões anunciados, apelido com que a persona chama você e nível de agressividade (0 leve a 3 brutal).
 - **Rede (botão flutuante no canto da tela):** **detecção automática de VPN** — o painel identifica a VPN em uso (WARP, Mullvad, IVPN, Proton, Kaspersky VPN) e Rotacionar IP usa o método dela; também Cloudflare WARP direto, Rede Tor (`tor.exe` do Tor Browser com NEWNYM, HTTP tunnel local em `127.0.0.1:9052` e IP novo confirmado), comando próprio e internet normal, com auto-rotação no limite grátis.
 - **Auto-update**: Preferências → Aparência → Atualização verifica o último release no GitHub, baixa o instalador com progresso, confere o SHA-256 e instala por cima (com aviso ao abrir quando há versão nova).
@@ -38,15 +38,15 @@ Precisa de Windows 10/11 x64 e uns 1,2 GB livres.
 - **Troca de IP**: detecção automática da VPN em uso (WARP, Mullvad, IVPN, Proton; Kaspersky VPN é detectada mas a troca é manual no app) com rotação pelo método dela, WARP direto (reconectar, rotate-keys e endpoints MASQUE), Tor (`tor.exe` do Tor Browser, via NEWNYM, HTTP tunnel `127.0.0.1:9052` e IP confirmado pela sonda oficial do Tor) ou comando próprio do operador; auto-rotação no limite grátis com continuação automática. Estado em `%USERPROFILE%\.config\archive\archive-auto-warp.json`. Nenhum driver de kernel próprio é instalado — o driver do WARP é o da Cloudflare.
 - **Computer-use** (mouse, teclado, janelas, OCR, UI Automation, stream de tela) e **jailbreaks** em `jailbreaks\` do projeto, criados pela skill `jailbreak-creator-v12` (a pasta sai vazia na instalação nova).
 - Instalação nova começa sem provedor e sem projeto padrão; você conecta o que quiser.
-- **Atualizações**: pelo app em Preferências → Aparência → Atualização (baixa do GitHub, confere SHA-256 e instala), ou rodando o `ArchiveCode-Setup.exe` novo por cima.
+- **Atualizações**: pelo app em Preferências → Aparência → Atualização (baixa do GitHub, confere SHA-256 e instala), ou rodando o `051Code-Setup.exe` novo por cima.
 
 
 ## Pastas
 
 ```
 runtime/      motor do mod (MCP, WARP, ditado, computer-use, skills e jailbreak-creator v12, whisper + modelo)
-electron/     ArchiveCode.exe e o opencode-cli.exe do motor (porta 3088)
+electron/     051Code.exe e o opencode-cli.exe do motor (porta 3199)
 shortcuts/    atalhos e ícones
 ```
 
-Perfil em `%APPDATA%\ai.archive.desktop`; config em `%USERPROFILE%\.config\archive`.
+Perfil em `%APPDATA%\ai.051code.desktop`; config em `%USERPROFILE%\.config\051-code`.

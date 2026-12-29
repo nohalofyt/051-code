@@ -1,7 +1,7 @@
-// Archive Code - Computer Use (ponte Node -> PowerShell)
+// 051 CODE - Computer Use (ponte Node -> PowerShell)
 // Captura de tela, OCR (Windows.Media.Ocr), mouse, teclado, janelas e UI Automation.
 // Uso pela API:  require('./computer-use.cjs').run('screenshot', { mode: 'screen' })
-// Uso por CLI:   node computer-use.cjs screenshot '{"mode":"window","title":"Archive Code"}'
+// Uso por CLI:   node computer-use.cjs screenshot '{"mode":"window","title":"051 CODE"}'
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');

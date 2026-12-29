@@ -1,6 +1,6 @@
 # Instalador (~1 GB): vai como asset de Release, nao no historico do git.
-/ArchiveCode-Setup.exe
-/ArchiveCode-Setup.exe.sha256
+/051Code-Setup.exe
+/051Code-Setup.exe.sha256
 /dist/
 
 # Estado local da skill jailbreak-creator-v12 (logs e artefatos do operador)

@@ -1,17 +1,17 @@
 <#
 .SYNOPSIS
-  Assina os executaveis do release do Archive Code com Authenticode.
+  Assina os executaveis do release do 051 CODE com Authenticode.
 
 .DESCRIPTION
   Sem assinatura, o SmartScreen avisa "editor desconhecido" e antivirus marcam o
   instalador grande como falso positivo. Este script assina, com timestamp RFC3161:
 
-    dist\ArchiveCode-Setup.exe
-    <install>\electron\ArchiveCode.exe
+    dist\051Code-Setup.exe
+    <install>\electron\051Code.exe
     <install>\uninstall.exe
 
   Fontes de certificado suportadas:
-    - Certificado local por assunto (padrao): -Subject "Archive Code" procura em
+    - Certificado local por assunto (padrao): -Subject "051 CODE" procura em
       Cert:\CurrentUser\My e Cert:\LocalMachine\My.
     - Thumbprint direto: -Thumbprint <sha1 do certificado>.
     - Azure Trusted Signing: informe -EndpointMetadata <arquivo JSON de metadados
@@ -19,11 +19,11 @@
       o certificado na nuvem (requer `signtool` recente do Windows SDK e login
       pela cadeia de confianca configurada na maquina).
 
-  Nenhum driver de kernel e assinado aqui: o Archive Code nao instala driver
+  Nenhum driver de kernel e assinado aqui: o 051 CODE nao instala driver
   proprio. O driver do Cloudflare WARP ja vem assinado pela Cloudflare.
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File tools\sign-release.ps1 -Subject "Archive Code"
+  powershell -ExecutionPolicy Bypass -File tools\sign-release.ps1 -Subject "051 CODE"
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools\sign-release.ps1 -EndpointMetadata .\trusted-signing.json -CertName archive-code
 #>
@@ -40,8 +40,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if (-not $SetupExe) { $SetupExe = Join-Path $PSScriptRoot '..\dist\ArchiveCode-Setup.exe' }
-if (-not $Install) { $Install = Join-Path $env:LOCALAPPDATA 'Programs\ArchiveOpencode' }
+if (-not $SetupExe) { $SetupExe = Join-Path $PSScriptRoot '..\dist\051Code-Setup.exe' }
+if (-not $Install) { $Install = Join-Path $env:LOCALAPPDATA 'Programs\051Code' }
 
 function Find-SignTool {
   $cmd = Get-Command signtool.exe -ErrorAction SilentlyContinue
@@ -69,7 +69,7 @@ if (-not $signtool) {
 $targets = @()
 foreach ($candidate in @(
   $SetupExe,
-  (Join-Path $Install 'electron\ArchiveCode.exe'),
+  (Join-Path $Install 'electron\051Code.exe'),
   (Join-Path $Install 'uninstall.exe')
 )) {
   if (Test-Path $candidate) { $targets += (Resolve-Path $candidate).Path }

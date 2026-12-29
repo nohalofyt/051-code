@@ -39,7 +39,7 @@ async function ensureService(paths, env) {
     service = readService(paths);
     if (service && await reachable(service)) return service;
   }
-  throw new Error('Nao foi possivel iniciar o servico do Archive Code.');
+  throw new Error('Nao foi possivel iniciar o servico do 051 CODE.');
 }
 
 (async () => {
@@ -47,9 +47,9 @@ async function ensureService(paths, env) {
   // Sincroniza .opencode (MCP archive-skills e poda de cópias default de skills) no projeto atual.
   try {
     const sync = skills.syncProject(process.cwd());
-    if (sync.removed) console.error(`[Archive] .opencode sincronizado em ${sync.root} (${sync.removed} cópias default de skills removidas, ${sync.skills} skills próprias).`);
+    if (sync.removed) console.error(`[051] .opencode sincronizado em ${sync.root} (${sync.removed} cópias default de skills removidas, ${sync.skills} skills próprias).`);
   } catch (error) {
-    console.error('[Archive] aviso ao sincronizar .opencode: ' + error.message);
+    console.error('[051] aviso ao sincronizar .opencode: ' + error.message);
   }
   const service = await ensureService(paths, env);
   env.OPENCODE_PASSWORD = service.password;
@@ -58,4 +58,4 @@ async function ensureService(paths, env) {
   const child = spawn(paths.cli, process.argv.slice(2), { env, stdio: 'inherit', windowsHide: false });
   child.on('error', error => { console.error(error.message); process.exitCode = 1; });
   child.on('exit', code => process.exit(code ?? 1));
-})().catch(error => { console.error('Archive Code: ' + error.message); process.exitCode = 1; });
+})().catch(error => { console.error('051 CODE: ' + error.message); process.exitCode = 1; });

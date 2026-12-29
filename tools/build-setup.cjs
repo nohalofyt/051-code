@@ -1,9 +1,9 @@
-// Gera o instalador ArchiveCode-Setup.exe: empacota a instalacao em payload.zip, embute como
-// recurso gerenciado no binario C# (tools/setup/ArchiveCodeSetup.cs) e compila com csc.exe do .NET Framework 4.x.
+// Gera o instalador 051Code-Setup.exe: empacota a instalacao em payload.zip, embute como
+// recurso gerenciado no binario C# (tools/setup/051CodeSetup.cs) e compila com csc.exe do .NET Framework 4.x.
 //
 // Uso: <node> tools/build-setup.cjs [--install <dir>] [--out <dir>] [--readme <arquivo>] [--keep] [--no-secrets-check]
-//   --install  instalacao de origem (default: %LOCALAPPDATA%\Programs\ArchiveOpencode)
-//   --out      pasta de saida do ArchiveCode-Setup.exe (default: <projeto>\dist)
+//   --install  instalacao de origem (default: %LOCALAPPDATA%\Programs\051Code)
+//   --out      pasta de saida do 051Code-Setup.exe (default: <projeto>\dist)
 //   --readme   README.md publico gravado na raiz do payload e da pasta publica
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,7 +16,7 @@ const { Transform, Writable } = require('node:stream');
 const project = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const flag = name => { const i = args.indexOf(name); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : null; };
-const install = path.resolve(typeof flag('--install') === 'string' ? flag('--install') : path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Programs', 'ArchiveOpencode'));
+const install = path.resolve(typeof flag('--install') === 'string' ? flag('--install') : path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Programs', '051Code'));
 const outDir = path.resolve(typeof flag('--out') === 'string' ? flag('--out') : path.join(project, 'dist'));
 const readme = typeof flag('--readme') === 'string' ? path.resolve(flag('--readme')) : path.join(__dirname, 'setup', 'README-PUBLIC.md');
 const keep = !!flag('--keep');
@@ -263,17 +263,17 @@ function readZipEntries(file) {
 
 async function main() {
   // ---------- 1. Validacao da origem ----------
-  if (!fs.existsSync(path.join(install, 'electron', 'ArchiveCode.exe'))) fail('instalacao invalida (electron/ArchiveCode.exe ausente): ' + install);
+  if (!fs.existsSync(path.join(install, 'electron', '051Code.exe'))) fail('instalacao invalida (electron/051Code.exe ausente): ' + install);
   if (!fs.existsSync(path.join(install, 'runtime', 'node.exe'))) fail('instalacao invalida (runtime/node.exe ausente): ' + install);
   const modelFile = path.join(install, 'runtime', 'whisper', 'models', 'ggml-large-v3-turbo-q5_0.bin');
   if (!fs.existsSync(modelFile)) log('AVISO: modelo unico do whisper ausente em ' + modelFile + '; o payload sai sem ditado offline');
   const readmeText = fs.readFileSync(readme, 'utf8');
   const csc = ['Framework64', 'Framework'].map(f => path.join(process.env.WINDIR || 'C:\\Windows', 'Microsoft.NET', f, 'v4.0.30319', 'csc.exe')).find(f => fs.existsSync(f));
   if (!csc) fail('csc.exe do .NET Framework 4.x nao encontrado');
-  const source = path.join(__dirname, 'setup', 'ArchiveCodeSetup.cs');
+  const source = path.join(__dirname, 'setup', '051CodeSetup.cs');
   const icon = path.join(project, 'overlay', 'assets', 'archive.ico');
   // Manifest com requireAdministrator: duplo clique pede UAC antes de extrair e instalar o WARP.
-  const manifest = path.join(__dirname, 'setup', 'ArchiveCodeSetup.manifest');
+  const manifest = path.join(__dirname, 'setup', '051CodeSetup.manifest');
   for (const f of [source, icon, manifest]) if (!fs.existsSync(f)) fail('arquivo ausente: ' + f);
 
   const started = Date.now();
@@ -351,9 +351,8 @@ async function main() {
       if (found) fail('segredo encontrado em ' + rel + ': ' + found[0].slice(0, 12) + '...');
     }
     // Dados pessoais do operador nunca saem no payload: usuario do Windows, apelidos, nomes
-    // de jailbreaks pessoais. O slug publico do repositorio (aguiarjj169-spec/archive-code)
-    // e permitido porque e o endereco do projeto. Case-sensitive: "vulgo" comum nao casa.
-    const personalRe = /C:\\Users\\vulgo|ArChivE|aguiarjj(?!169-spec\/archive-code)|yakult|Gambiarra|CARCARA_JB|\[carcara\]|spiker\.txt/;
+    // de jailbreaks pessoais. Case-sensitive: "vulgo" comum nao casa.
+    const personalRe = /C:\\Users\\vulgo|ArChivE|aguiarjj|yakult|Gambiarra|CARCARA_JB|\[carcara\]|spiker\.txt/;
     const personalHits = [];
     for (const file of walk(stage)) {
       if (!textExt.test(file)) continue;
@@ -369,7 +368,7 @@ async function main() {
     log('payload higienizado');
 
     // ---------- 3.1 Compila o desinstalador que vai na raiz do payload ----------
-    const uninstallerSource = path.join(__dirname, 'setup', 'ArchiveCodeUninstall.cs');
+    const uninstallerSource = path.join(__dirname, 'setup', '051CodeUninstall.cs');
     if (!fs.existsSync(uninstallerSource)) fail('arquivo ausente: ' + uninstallerSource);
     const uninstallerExe = path.join(stage, 'uninstall.exe');
     const ucomp = run(csc, [
@@ -393,7 +392,7 @@ async function main() {
     const stageFiles = walk(stage).map(f => path.relative(stage, f).replace(/\\/g, '/'));
     const missing = stageFiles.filter(rel => !entrySet.has(rel));
     if (missing.length) fail('zip sem ' + missing.length + ' arquivos do stage, ex.: ' + missing.slice(0, 3).join(', '));
-    for (const must of ['electron/ArchiveCode.exe', 'runtime/node.exe', 'runtime/warp.cjs', 'runtime/tor.cjs', 'runtime/vpn.cjs', 'runtime/network.cjs', 'runtime/autowarp.mjs', 'runtime/screen-stream.cjs', 'shortcuts/ArchiveCode.vbs', 'uninstall.exe', 'LICENSE', 'README.md']) {
+    for (const must of ['electron/051Code.exe', 'runtime/node.exe', 'runtime/warp.cjs', 'runtime/tor.cjs', 'runtime/vpn.cjs', 'runtime/network.cjs', 'runtime/autowarp.mjs', 'runtime/screen-stream.cjs', 'shortcuts/051Code.vbs', 'uninstall.exe', 'LICENSE', 'README.md']) {
       if (!entrySet.has(must)) fail('zip sem entrada obrigatoria: ' + must);
     }
     const badEntry = entries.find(e => /(^|\/)debug\.log$|skw-cracker\/data\/|warp-burned\.json/.test(e));
@@ -402,7 +401,7 @@ async function main() {
 
     // ---------- 5. Compilacao do instalador ----------
     fs.mkdirSync(outDir, { recursive: true });
-    const exePath = path.join(outDir, 'ArchiveCode-Setup.exe');
+    const exePath = path.join(outDir, '051Code-Setup.exe');
     const cscArgs = [
       '/nologo', '/target:winexe', '/platform:anycpu', '/optimize+', '/codepage:65001',
       '/win32icon:' + icon,
@@ -419,7 +418,7 @@ async function main() {
     const warnings = ((comp.stdout || '') + (comp.stderr || '')).trim();
     if (warnings) log('csc:', warnings.slice(0, 800));
     const exeStat = fs.statSync(exePath);
-    log('ArchiveCode-Setup.exe:', mb(exeStat.size), 'em', ((Date.now() - t1) / 1000).toFixed(1) + 's');
+    log('051Code-Setup.exe:', mb(exeStat.size), 'em', ((Date.now() - t1) / 1000).toFixed(1) + 's');
     console.log(JSON.stringify({
       ok: true,
       exe: exePath,

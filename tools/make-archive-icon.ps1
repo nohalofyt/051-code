@@ -1,11 +1,16 @@
-# Gera o icone do Archive: quadrado escuro arredondado com um "A" branco geometrico.
-# Saida: overlay/assets/archive.ico (multi-tamanho, PNG comprimido) e archive-256.png
+# Gera o icone do 051 CODE a partir da arte oficial (art/051-vazamentos.png).
+# Saida: overlay/assets/archive-256.png, overlay/assets/archive.ico (multi-tamanho, PNG
+# comprimido), overlay/assets/linux/{32,64,128}.png, overlay/renderer/archive-icon.png,
+# overlay/renderer/favicon-v3.svg e overlay/renderer/archive-wordmark.svg (PNG embutido).
 param(
-    [string]$OutDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'overlay\assets')
+    [string]$Source = (Join-Path (Split-Path -Parent $PSScriptRoot) 'art\051-vazamentos.png'),
+    [string]$OutDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'overlay\assets'),
+    [string]$RendererDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'overlay\renderer')
 )
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
+if (-not (Test-Path -LiteralPath $Source)) { throw "arte de origem ausente: $Source" }
 
 function New-RoundRectPath([single]$x, [single]$y, [single]$w, [single]$h, [single]$r) {
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath
@@ -18,6 +23,12 @@ function New-RoundRectPath([single]$x, [single]$y, [single]$w, [single]$h, [sing
     return $path
 }
 
+# Recorte quadrado da arte (cobre o quadro inteiro, ancorado no logo 051 Vazamentos).
+$sourceImage = [System.Drawing.Image]::FromFile($Source)
+$side = [Math]::Min($sourceImage.Width, $sourceImage.Height)
+$sx = [int](($sourceImage.Width - $side) / 2)
+$sy = [int](($sourceImage.Height - $side) / 2)
+
 function New-ArchiveBitmap([int]$size) {
     $bmp = New-Object System.Drawing.Bitmap($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -25,49 +36,43 @@ function New-ArchiveBitmap([int]$size) {
     $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
     $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
     $g.Clear([System.Drawing.Color]::Transparent)
+    # Placa arredondada com a arte oficial preenchendo tudo
     $s = $size / 256.0
-
-    # Placa escura arredondada
-    $rect = [System.Drawing.RectangleF]::new([single](8 * $s), [single](8 * $s), [single](240 * $s), [single](240 * $s))
-    $radius = 58 * $s
-    $path = New-RoundRectPath $rect.X $rect.Y $rect.Width $rect.Height $radius
-    $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, [System.Drawing.Color]::FromArgb(255, 22, 27, 37), [System.Drawing.Color]::FromArgb(255, 9, 11, 16), 90.0)
-    $g.FillPath($bg, $path)
-    $bg.Dispose()
+    $path = New-RoundRectPath ([single](4 * $s)) ([single](4 * $s)) ([single](248 * $s)) ([single](248 * $s)) (56 * $s)
+    $g.SetClip($path)
+    $g.DrawImage($sourceImage, (New-Object System.Drawing.RectangleF(0, 0, [single]$size, [single]$size)), (New-Object System.Drawing.RectangleF($sx, $sy, $side, $side)), [System.Drawing.GraphicsUnit]::Pixel)
+    $g.ResetClip()
     $borderPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(110, 255, 255, 255), [single](3.0 * $s))
     $g.DrawPath($borderPen, $path)
     $borderPen.Dispose()
     $path.Dispose()
-
-    # Letra A branca (duas hastes + travessa)
-    $white = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
-    $stemPen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, [single](30.0 * $s))
-    $stemPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $stemPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $stemPen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
-    $pts = [System.Drawing.PointF[]]@(
-        [System.Drawing.PointF]::new([single](78 * $s), [single](206 * $s)),
-        [System.Drawing.PointF]::new([single](128 * $s), [single](52 * $s)),
-        [System.Drawing.PointF]::new([single](178 * $s), [single](206 * $s))
-    )
-    $g.DrawLines($stemPen, $pts)
-    $barPen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, [single](24.0 * $s))
-    $barPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $barPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $g.DrawLine($barPen, [single](100 * $s), [single](150 * $s), [single](156 * $s), [single](150 * $s))
-    $stemPen.Dispose()
-    $barPen.Dispose()
-    $white.Dispose()
-
     $g.Dispose()
     return $bmp
 }
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+New-Item -ItemType Directory -Force -Path $RendererDir | Out-Null
 
 # PNG 256 (janela, taskbar, favicon)
 $master = New-ArchiveBitmap 256
 $master.Save((Join-Path $OutDir 'archive-256.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+$master.Save((Join-Path $RendererDir 'archive-icon.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+
+# Linux (32/64/128)
+$linuxDir = Join-Path $OutDir 'linux'
+New-Item -ItemType Directory -Force -Path $linuxDir | Out-Null
+foreach ($lsz in @(32, 64, 128)) {
+    $lbmp = New-ArchiveBitmap $lsz
+    $lbmp.Save((Join-Path $linuxDir ("{0}x{0}.png" -f $lsz)), [System.Drawing.Imaging.ImageFormat]::Png)
+    $lbmp.Dispose()
+}
+
+# SVGs da marca carregam o PNG mestre embutido (sem fonte externa, sem glifo antigo)
+$pngBytes = [System.IO.File]::ReadAllBytes((Join-Path $OutDir 'archive-256.png'))
+$b64 = [Convert]::ToBase64String($pngBytes)
+$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="051 CODE"><image width="256" height="256" href="data:image/png;base64,' + $b64 + '"/></svg>'
+[System.IO.File]::WriteAllText((Join-Path $RendererDir 'archive-wordmark.svg'), $svg, (New-Object System.Text.UTF8Encoding($false)))
+[System.IO.File]::WriteAllText((Join-Path $RendererDir 'favicon-v3.svg'), $svg, (New-Object System.Text.UTF8Encoding($false)))
 
 # Entradas do ICO: PNG comprimido por tamanho (suportado desde o Windows Vista)
 $sizes = @(16, 24, 32, 48, 64, 128, 256)
@@ -81,6 +86,7 @@ foreach ($sz in $sizes) {
     $ms.Dispose()
 }
 $master.Dispose()
+$sourceImage.Dispose()
 
 $icoPath = Join-Path $OutDir 'archive.ico'
 $fs = [System.IO.File]::Open($icoPath, [System.IO.FileMode]::Create)

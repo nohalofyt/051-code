@@ -1,6 +1,6 @@
 'use strict';
 // Gateway HTTP local compatível com OpenAI (modelos, chat/completions e completions).
-// Cada pedido é encaminhado ao serviço local do Archive Code por /api/experimental/generate/text.
+// Cada pedido é encaminhado ao serviço local do 051 CODE por /api/experimental/generate/text.
 const http = require('node:http');
 const crypto = require('node:crypto');
 
@@ -202,7 +202,7 @@ function classifyServiceError(res) {
   const data = res && res.data && typeof res.data === 'object' ? res.data : {};
   const message = typeof data.message === 'string' && data.message ? data.message : 'O serviço local retornou HTTP ' + status + '.';
   if (status === 0 || data._tag === 'ServiceUnavailableError') {
-    return new GatewayError(503, 'api_error', 'service_unavailable', message || 'O serviço local do Archive Code não respondeu.');
+    return new GatewayError(503, 'api_error', 'service_unavailable', message || 'O serviço local do 051 CODE não respondeu.');
   }
   if (data._tag === 'ModelNotFoundError' || data._tag === 'ProviderNotFoundError') {
     const code = data._tag === 'ProviderNotFoundError' ? 'provider_not_found' : 'model_not_found';
@@ -242,14 +242,14 @@ function createGateway(options) {
 
   function readConfig() {
     try { return loadConfig(); }
-    catch (error) { log('[Archive] gateway: falha ao ler a configuração: ' + (error && error.message ? error.message : error)); return {}; }
+    catch (error) { log('[051] gateway: falha ao ler a configuração: ' + (error && error.message ? error.message : error)); return {}; }
   }
 
   function persist() {
     try { storeConfig({ enabled: config.enabled, port: config.port }); }
     catch (error) {
       lastError = 'Não foi possível salvar a configuração do gateway: ' + (error && error.message ? error.message : 'erro');
-      log('[Archive] gateway: ' + lastError);
+      log('[051] gateway: ' + lastError);
     }
   }
 
@@ -271,11 +271,11 @@ function createGateway(options) {
     let res;
     try { res = await request('GET', '/api/model', undefined, 15000); }
     catch (error) {
-      throw new GatewayError(503, 'api_error', 'service_unavailable', error && error.message ? error.message : 'O serviço local do Archive Code não respondeu.');
+      throw new GatewayError(503, 'api_error', 'service_unavailable', error && error.message ? error.message : 'O serviço local do 051 CODE não respondeu.');
     }
     if (!res || res.status === 0) throw classifyServiceError(res || { status: 0, data: {} });
     if (res.status !== 200 || !res.data || !Array.isArray(res.data.data)) {
-      throw new GatewayError(503, 'api_error', 'service_unavailable', 'O serviço local do Archive Code não retornou a lista de modelos.');
+      throw new GatewayError(503, 'api_error', 'service_unavailable', 'O serviço local do 051 CODE não retornou a lista de modelos.');
     }
     return chatModels(res.data.data);
   }
@@ -284,7 +284,7 @@ function createGateway(options) {
     let res;
     try { res = await request('POST', '/api/experimental/generate/text', { prompt, model: ref }, GENERATE_TIMEOUT); }
     catch (error) {
-      throw new GatewayError(503, 'api_error', 'service_unavailable', error && error.message ? error.message : 'O serviço local do Archive Code não respondeu.');
+      throw new GatewayError(503, 'api_error', 'service_unavailable', error && error.message ? error.message : 'O serviço local do 051 CODE não respondeu.');
     }
     const text = res && res.status === 200 && res.data && res.data.data && typeof res.data.data.text === 'string'
       ? res.data.data.text
@@ -421,7 +421,7 @@ function createGateway(options) {
       const ge = error instanceof GatewayError
         ? error
         : new GatewayError(500, 'api_error', 'internal_error', error && error.message ? error.message : 'Erro interno do gateway.');
-      log('[Archive] gateway: ' + ge.status + ' ' + ge.code + ' — ' + ge.message);
+      log('[051] gateway: ' + ge.status + ' ' + ge.code + ' — ' + ge.message);
       if (res.headersSent) { try { res.end(); } catch {} return; }
       sendError(res, ge);
     });
@@ -453,16 +453,16 @@ function createGateway(options) {
         ? 'A porta ' + config.port + ' já está em uso. Escolha outra porta.'
         : 'Não foi possível abrir a porta ' + config.port + ': ' + (error && error.message ? error.message : 'erro desconhecido');
       try { next.close(); } catch {}
-      log('[Archive] gateway: ' + listenError);
+      log('[051] gateway: ' + listenError);
       throw new Error(listenError);
     }
     server = next;
     running = true;
     next.on('error', error => {
       lastError = error && error.message ? error.message : 'erro no servidor do gateway';
-      log('[Archive] gateway: ' + lastError);
+      log('[051] gateway: ' + lastError);
     });
-    log('[Archive] gateway local em http://127.0.0.1:' + config.port + '/v1');
+    log('[051] gateway local em http://127.0.0.1:' + config.port + '/v1');
     return status();
   }
 

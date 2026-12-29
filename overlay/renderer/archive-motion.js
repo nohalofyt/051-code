@@ -1,4 +1,4 @@
-// Archive Motion — camada de animação e presença do Archive Code.
+// Archive Motion — camada de animação e presença do 051 CODE.
 // Porta o que presta da camada visual do Infinity para o overlay do Archive:
 // campo de estrelas ambiente, halo de matriz sob o composer, aura/wordmark do
 // hero e o motor de sons de interface (cues com debounce e volume por tipo).

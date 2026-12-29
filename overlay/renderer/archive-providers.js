@@ -41,7 +41,7 @@
       try {
         if (!field('models').value.trim()) await discover();
         const result = await api.saveProvider({ ...connection(), name: field('providerName').value.trim(), models: field('models').value.split(/\r?\n/).map(id => id.trim()).filter(Boolean) });
-        feedback.textContent = result.reloadPending ? 'Provedor salvo. Reabra o Archive Code para carregar os modelos.' : 'Provedor salvo. Os modelos já estão disponíveis no seletor.';
+        feedback.textContent = result.reloadPending ? 'Provedor salvo. Reabra o 051 CODE para carregar os modelos.' : 'Provedor salvo. Os modelos já estão disponíveis no seletor.';
         form.querySelectorAll('input,textarea').forEach(input => { input.disabled = true; });
         field('apiKey').value = '';
         save.hidden = true; detect.hidden = true;
@@ -90,7 +90,7 @@
     section.className = 'settings-section archive-gateway-section';
     section.innerHTML = [
       '<h3 class="settings-section-title">Gateway de API local</h3>',
-      '<p class="archive-gw-desc">Exponha todos os modelos de texto ativos do Archive Code em uma única Base URL compatível com OpenAI (<code>/v1/chat/completions</code> e <code>/v1/models</code>) enquanto o app estiver aberto. Qualquer API key é aceita.</p>',
+      '<p class="archive-gw-desc">Exponha todos os modelos de texto ativos do 051 CODE em uma única Base URL compatível com OpenAI (<code>/v1/chat/completions</code> e <code>/v1/models</code>) enquanto o app estiver aberto. Qualquer API key é aceita.</p>',
       '<div class="archive-gw-panel">',
       '<div class="archive-gw-row">',
       '<div class="archive-gw-main"><span class="archive-gw-name">Ativar gateway</span><span class="archive-gw-status" data-state="stopped">Parado</span></div>',

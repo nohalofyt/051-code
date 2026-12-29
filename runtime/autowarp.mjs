@@ -1,33 +1,40 @@
 #!/usr/bin/env node
-// AutoWARP — vigia serviços locais da família OpenCode (OpenCode, SpikerCode, Archive Code, forks),
-// detecta o fim do limite gratuito na sessão, troca o IP do Cloudflare WARP até sair um IP novo
-// e reenvia a continuação na mesma sessão. Só biblioteca padrão do Node.
+// AutoWARP do 051 CODE — vigia só o serviço local do próprio 051 CODE, detecta o fim do
+// limite gratuito na sessão, troca o IP do Cloudflare WARP até sair um IP novo e reenvia a
+// continuação na mesma sessão. Só biblioteca padrão do Node.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFile, spawn } from 'node:child_process';
-import http from 'node:http';
-import tls from 'node:tls';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(import.meta.url);
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const HOME = os.homedir();
 const APPDATA = process.env.APPDATA || path.join(HOME, 'AppData', 'Roaming');
 const LOCALAPPDATA = process.env.LOCALAPPDATA || path.join(HOME, 'AppData', 'Local');
 
-const STATE_DIR = process.env.AUTOWARP_STATE_DIR || (process.platform === 'win32'
-  ? path.join(LOCALAPPDATA, 'autowarp')
-  : path.join(process.env.XDG_STATE_HOME || path.join(HOME, '.local', 'state'), 'autowarp'));
+// Estado, log, pid e config ficam só no diretório do 051 CODE. Nada compartilhado com o
+// Archive/OpenCode: os dois apps rodam AutoWARP lado a lado sem ler nem escrever um no
+// estado do outro.
+const STATE_DIR = process.platform === 'win32'
+  ? path.join(LOCALAPPDATA, '051code-autowarp')
+  : path.join(process.env.XDG_STATE_HOME || path.join(HOME, '.local', 'state'), '051code-autowarp');
 const STATE_FILE = path.join(STATE_DIR, 'state.json');
 const LOG_FILE = path.join(STATE_DIR, 'autowarp.log');
 const PID_FILE = path.join(STATE_DIR, 'daemon.pid');
 const STOP_FILE = path.join(STATE_DIR, 'stop.flag');
-const CONFIG_FILE = process.env.AUTOWARP_CONFIG || path.join(STATE_DIR, 'config.json');
+const CONFIG_FILE = path.join(STATE_DIR, 'config.json');
+
+// Contrato do motor CLI: o estado do serviço fica em <perfil>/xdg/state/opencode/<arquivo>.
+const SERVICE_FILE = Buffer.from('c2VydmljZS1zcGlrZXJjb2RlLmpzb24=', 'base64').toString();
+const OWN_PROFILE_ROOT = process.platform === 'win32'
+  ? path.join(APPDATA, 'ai.051code.desktop')
+  : path.join(process.env.XDG_DATA_HOME || path.join(HOME, '.local', 'share'), 'ai.051code.desktop');
+const OWN_SERVICE_FILE = path.join(OWN_PROFILE_ROOT, 'xdg', 'state', 'opencode', SERVICE_FILE);
+const OWN_USERDATA_ROOT = process.platform === 'win32' ? path.join(APPDATA, '051 CODE') : '';
 
 const DEFAULTS = {
-  // 'auto' varre os locais conhecidos; 'listed' usa só serviceFiles (testes / uso restrito)
-  discovery: 'auto',
   pollMs: 3000,
   discoveryTtlMs: 15000,
   recentMinutes: 60,
@@ -39,10 +46,10 @@ const DEFAULTS = {
   maxRotateAttempts: 12,
   rotateFailWaitMs: 15000,
   rotateCooldownMs: 12000,
-  // Se o WARP estiver em modo DoH (conectado mas sem túnel), põe em modo túnel na troca.
-  // No modo proxy HTTP do WARP (WarpProxy on port N) o modo é preservado: a sonda entra
-  // pelo proxy e o Infinity/Archive dependem dele para sair pelo WARP.
+  // O WARP é um cliente único no PC: o Archive usa o túnel (Mode: Warp) e o 051 CODE segue
+  // igual. Se o cliente estiver em modo proxy/DoH, volta ao túnel antes da troca.
   ensureTunnelMode: true,
+  // Serviços extras opcionais (fora do 051 CODE). O serviço do 051 sempre entra na lista.
   serviceFiles: [],
   limitsFiles: [],
   patterns: [],
@@ -172,25 +179,11 @@ function normalizeOrigin(raw) {
 }
 
 // ---------- descoberta de serviços ----------
+// Só o serviço do próprio 051 CODE: o arquivo de serviço do Archive e o estado global do
+// OpenCode nunca são lidos, para este daemon não trocar IP nem continuar sessão de outro app.
 function listServiceCandidates(cfg) {
-  const files = new Set();
-  const addDir = dir => {
-    try { for (const name of fs.readdirSync(dir)) if (/^service.*\.json$/i.test(name)) files.add(path.join(dir, name)); } catch {}
-  };
-  if (cfg.discovery !== 'listed') {
-    addDir(path.join(HOME, '.local', 'state', 'opencode'));
-    addDir(path.join(HOME, '.config', 'opencode'));
-    if (process.env.XDG_STATE_HOME) addDir(path.join(process.env.XDG_STATE_HOME, 'opencode'));
-    if (process.env.XDG_CONFIG_HOME) addDir(path.join(process.env.XDG_CONFIG_HOME, 'opencode'));
-    try {
-      for (const app of fs.readdirSync(APPDATA)) {
-        addDir(path.join(APPDATA, app, 'xdg', 'state', 'opencode'));
-        addDir(path.join(APPDATA, app, 'xdg', 'config', 'opencode'));
-      }
-    } catch {}
-  }
+  const files = new Set([path.resolve(OWN_SERVICE_FILE)]);
   for (const f of cfg.serviceFiles || []) if (f) files.add(path.resolve(f));
-  if (process.env.AUTOWARP_SERVICE_FILES) for (const f of process.env.AUTOWARP_SERVICE_FILES.split(';')) if (f.trim()) files.add(path.resolve(f.trim()));
   return [...files];
 }
 
@@ -267,66 +260,7 @@ async function warpConnected(cfg) {
   try { return /Status update:\s*Connected\b/i.test(await warpRun(cfg, ['status'])); } catch { return false; }
 }
 
-// Modo proxy local do Cloudflare WARP (o mesmo que o Infinity usa): o warp-cli anuncia a
-// porta no `settings` ("Mode: WarpProxy on port N") e escuta HTTP CONNECT em 127.0.0.1:N.
-// Nesse modo o tráfego direto não passa pelo túnel: a sonda de IP precisa entrar pelo proxy.
-const WARP_PROXY_PATTERN = /Mode:\s*WarpProxy on port (\d+)\s*$/mi;
-let proxyPortCache = { cli: '', at: 0, port: 0 };
-
-async function warpProxyPort(cfg) {
-  const cli = warpPaths(cfg).cli;
-  if (proxyPortCache.cli === cli && proxyPortCache.at && Date.now() - proxyPortCache.at < 5000) return proxyPortCache.port;
-  let port = 0;
-  try {
-    const match = WARP_PROXY_PATTERN.exec(await warpRun(cfg, ['settings']));
-    const n = match ? Number(match[1]) : 0;
-    if (n >= 1024 && n <= 65535) port = n;
-  } catch {}
-  proxyPortCache = { cli, at: Date.now(), port };
-  return port;
-}
-
-function traceViaProxy(port, url, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    let target;
-    try { target = new URL(url); } catch (error) { reject(error); return; }
-    const host = target.hostname;
-    const secure = target.protocol === 'https:';
-    const targetPort = Number(target.port) || (secure ? 443 : 80);
-    const authority = host + ':' + targetPort;
-    const sockets = [];
-    let settled = false;
-    const finish = (error, value) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      for (const socket of sockets) { try { socket.destroy(); } catch {} }
-      if (error) reject(error); else resolve(value);
-    };
-    const timer = setTimeout(() => finish(new Error('tempo esgotado ao consultar o IP pelo proxy do WARP')), timeoutMs);
-    const req = http.request({ host: '127.0.0.1', port, method: 'CONNECT', path: authority, headers: { Host: authority } });
-    req.on('error', error => finish(error));
-    req.on('connect', (res, socket) => {
-      sockets.push(socket);
-      if (res.statusCode !== 200) { finish(new Error('proxy do WARP recusou CONNECT (HTTP ' + res.statusCode + ')')); return; }
-      const stream = secure ? tls.connect({ socket, servername: host }) : socket;
-      if (secure) sockets.push(stream);
-      stream.on('error', error => finish(error));
-      const begin = () => stream.write('GET ' + ((target.pathname || '/') + (target.search || '')) + ' HTTP/1.0\r\nHost: ' + host + '\r\nUser-Agent: autowarp\r\nAccept: */*\r\n\r\n');
-      if (secure) stream.once('secureConnect', begin); else begin();
-      let raw = '';
-      stream.on('data', chunk => { raw += chunk.toString('utf8'); });
-      stream.on('end', () => {
-        const split = raw.indexOf('\r\n\r\n');
-        if (split < 0) { finish(new Error('resposta vazia do proxy do WARP')); return; }
-        const status = Number(raw.slice(0, raw.indexOf('\r\n')).split(' ')[1]);
-        if (status !== 200) { finish(new Error('verificação de IP pelo proxy retornou HTTP ' + status)); return; }
-        finish(null, raw.slice(split + 4));
-      });
-    });
-    req.end();
-  });
-}
+const WARP_PROXY_PATTERN = /Mode:\s*WarpProxy\b/im;
 
 function parseTraceFields(text) {
   const fields = {};
@@ -346,31 +280,14 @@ async function waitWarp(cfg, want, ms) {
   }
 }
 
+// Sonda o IP de saída pelo tráfego direto (túnel do WARP), igual ao Archive: o cliente WARP
+// é um só no PC e fica em Mode: Warp; ninguém põe o cliente em modo proxy.
 async function traceEgress(cfg, timeoutMs = 8000) {
-  const warpOn = fields => ['on', 'plus'].includes(String(fields?.warp || '').toLowerCase());
-  let direct = null;
-  let directError = null;
-  try {
-    const res = await fetch(cfg.ipProbeUrl, { signal: AbortSignal.timeout(timeoutMs), cache: 'no-store' });
-    if (!res.ok) throw new Error('verificação de IP retornou HTTP ' + res.status);
-    direct = parseTraceFields(await res.text());
-    if (!direct.ip) throw new Error('resposta da verificação de IP sem campo ip');
-  } catch (error) { directError = error; direct = null; }
-  if (direct && warpOn(direct)) return { ip: direct.ip, warp: true };
-  // Sem WARP no tráfego direto: se o cliente estiver em modo proxy HTTP, sonda pelo proxy.
-  const port = await warpProxyPort(cfg);
-  if (port) {
-    try {
-      const fields = parseTraceFields(await traceViaProxy(port, cfg.ipProbeUrl, timeoutMs));
-      if (!fields.ip) throw new Error('resposta da verificação de IP sem campo ip');
-      return { ip: fields.ip, warp: warpOn(fields) };
-    } catch (error) {
-      if (direct) return { ip: direct.ip, warp: false };
-      throw error;
-    }
-  }
-  if (direct) return { ip: direct.ip, warp: false };
-  throw directError || new Error('verificação de IP sem resposta');
+  const res = await fetch(cfg.ipProbeUrl, { signal: AbortSignal.timeout(timeoutMs), cache: 'no-store' });
+  if (!res.ok) throw new Error('verificação de IP retornou HTTP ' + res.status);
+  const fields = parseTraceFields(await res.text());
+  if (!fields.ip) throw new Error('resposta da verificação de IP sem campo ip');
+  return { ip: fields.ip, warp: ['on', 'plus'].includes(String(fields.warp || '').toLowerCase()) };
 }
 
 // Reconecta o túnel até o IP de saída mudar de verdade. Nunca desconecta para valer sem reconectar.
@@ -380,16 +297,19 @@ async function rotateWarp(cfg) {
   try { before = await traceEgress(cfg); base = before.ip; } catch (e) { log('aviso: não li o IP atual antes da troca (' + e.message + ')'); }
 
   let connected = await warpConnected(cfg);
-  const proxyPort = await warpProxyPort(cfg);
-  // Cliente conectado mas tráfego saindo direto = modo DoH (sem túnel): o IP do WARP não afeta o CLI.
-  // No modo proxy HTTP (WarpProxy on port N) o modo fica como está: o proxy é o caminho do WARP.
-  if (connected && before && !before.warp && cfg.ensureTunnelMode && !proxyPort) {
+  let settings = '';
+  try { settings = await warpRun(cfg, ['settings']); } catch {}
+  const inProxy = WARP_PROXY_PATTERN.test(settings);
+  // Cliente em modo proxy (WarpProxy) ou conectado sem túnel (DoH): volta para o túnel para o
+  // tráfego direto (motor do 051, sonda e Archive) sair de novo pelo WARP.
+  if (cfg.ensureTunnelMode && (inProxy || (connected && before && !before.warp))) {
     try {
       await warpRun(cfg, ['mode', 'warp']);
-      log('WARP estava conectado sem túnel (modo proxy/DoH); mudei para o modo túnel');
-      try { await warpRun(cfg, ['disconnect']); await waitWarp(cfg, false, 15000); } catch {}
-      await warpRun(cfg, ['connect']); await waitWarp(cfg, true, 45000);
-      connected = true;
+      if (inProxy) log('WARP estava em modo proxy; voltei para o modo túnel (Warp)');
+      if (connected) {
+        try { await warpRun(cfg, ['disconnect']); await waitWarp(cfg, false, 15000); } catch {}
+      }
+      connected = false;
     } catch (e) {
       log('aviso: não consegui pôr o WARP em modo túnel: ' + e.message);
     }
@@ -426,23 +346,16 @@ async function rotateWarp(cfg) {
   throw new Error(`o WARP reconectou ${cfg.maxRotateAttempts} vezes e voltou sempre o mesmo IP (${last})`);
 }
 
-// ---------- travas de limite de provedor (SpikerCode/forks) ----------
+// ---------- travas de limite de provedor ----------
+// Só arquivos dentro do perfil do 051 CODE: a trava do Archive ou do OpenCode global nunca
+// é editada por este daemon.
 function limitFiles(cfg) {
   const files = new Set();
   const add = f => { if (f) files.add(path.resolve(f)); };
   for (const f of cfg.limitsFiles || []) add(f);
-  add(process.env.SPIKERCODE_LIMITS_FILE);
-  if (process.env.AUTOWARP_LIMITS_FILES) process.env.AUTOWARP_LIMITS_FILES.split(';').forEach(add);
-  if (cfg.discovery !== 'listed') {
-    try {
-      for (const app of fs.readdirSync(APPDATA)) {
-        add(path.join(APPDATA, app, 'state', 'provider-limits.json'));
-        add(path.join(APPDATA, app, 'xdg', 'state', 'provider-limits.json'));
-      }
-    } catch {}
-    add(path.join(HOME, '.local', 'state', 'opencode', 'provider-limits.json'));
-    add(path.join(HOME, '.config', 'opencode', 'provider-limits.json'));
-  }
+  add(path.join(OWN_PROFILE_ROOT, 'state', 'provider-limits.json'));
+  add(path.join(OWN_PROFILE_ROOT, 'xdg', 'state', 'provider-limits.json'));
+  if (OWN_USERDATA_ROOT) add(path.join(OWN_USERDATA_ROOT, 'state', 'provider-limits.json'));
   return [...files].filter(f => { try { return fs.statSync(f).isFile(); } catch { return false; } });
 }
 
@@ -756,7 +669,7 @@ async function cmdStop() {
 async function cmdScan() {
   const cfg = loadConfig();
   const services = await discover(cfg);
-  if (!services.size) { console.log('Nenhum serviço ativo da família OpenCode encontrado.'); return 1; }
+  if (!services.size) { console.log('Nenhum serviço ativo do 051 CODE encontrado.'); return 1; }
   for (const svc of services.values()) {
     console.log(`\n${svc.label} v${svc.version} — ${svc.origin} (pid ${svc.pid}; credencial em ${path.relative(HOME, svc.file)})`);
     let list;
@@ -821,4 +734,4 @@ const selfFile = path.resolve(SCRIPT);
 const isEntry = process.platform === 'win32' ? entryFile.toLowerCase() === selfFile.toLowerCase() : entryFile === selfFile;
 if (isEntry) main().then(code => { process.exitCode = code ?? 0; }).catch(e => { console.error('autowarp: ' + (e?.stack || e)); process.exitCode = 1; });
 
-export { traceEgress, traceViaProxy, warpProxyPort, rotateWarp, parseTraceFields };
+export { traceEgress, rotateWarp, parseTraceFields };

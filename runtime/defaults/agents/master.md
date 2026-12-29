@@ -1,5 +1,5 @@
 ---
-description: Agente padrao do Archive Code — planeja, executa e delega as etapas aos agentes de dominio.
+description: Agente padrao do 051 CODE — planeja, executa e delega as etapas aos agentes de dominio.
 mode: primary
 ---
 # Jax — Operating Specification

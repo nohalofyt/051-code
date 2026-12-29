@@ -1,4 +1,4 @@
-// Ditado por voz do Archive Code: recebe PCM 16-bit mono (renderer -> IPC),
+// Ditado por voz do 051 CODE: recebe PCM 16-bit mono (renderer -> IPC),
 // corta silencio, normaliza pela energia da fala, grava um WAV temporario e transcreve
 // com whisper.cpp local (runtime/whisper). Nada sai para a internet.
 // Modelo unico para tudo: large-v3-turbo q5_0 — parciais em streaming durante a fala
@@ -23,8 +23,8 @@ const BEST_OF = 5;
 const TARGET_RMS = 0.1;
 const MAX_NORMALIZE_GAIN = 12;
 const PEAK_CAP = 0.97;
-const PROMPT_PT = 'Ditado em português do Brasil. Termos técnicos: Archive Code, OpenCode, Cloudflare WARP, prompt, chat, GitHub, Linux, Windows, terminal, arquivo, pasta, build, teste.';
-const PROMPT_EN = 'Dictation in English. Technical terms: Archive Code, OpenCode, Cloudflare WARP, prompt, chat, GitHub, Linux, Windows, terminal, file, folder, build, test.';
+const PROMPT_PT = 'Ditado em português do Brasil. Termos técnicos: 051 CODE, OpenCode, Cloudflare WARP, prompt, chat, GitHub, Linux, Windows, terminal, arquivo, pasta, build, teste.';
+const PROMPT_EN = 'Dictation in English. Technical terms: 051 CODE, OpenCode, Cloudflare WARP, prompt, chat, GitHub, Linux, Windows, terminal, file, folder, build, test.';
 const MODEL_DIRS = ['models'];
 const HINT = 'Rode tools/whisper-setup.js com o node do runtime para baixar o binário e o modelo, ou copie ' + DEFAULT_MODEL + ' para a pasta models indicada.';
 
@@ -619,7 +619,7 @@ function createDictationHub(defaults = {}) {
     };
     sessions.set(id, session);
     session.running = partialLoop(session)
-      .catch(error => { if (!session.canceled) console.error('[Archive][Ditado] parcial falhou:', error?.message || String(error)); })
+      .catch(error => { if (!session.canceled) console.error('[051][Ditado] parcial falhou:', error?.message || String(error)); })
       .finally(() => {
         sessions.delete(id);
         try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}

@@ -1,4 +1,4 @@
-// Biblioteca de jailbreaks do Archive Code: pasta <projeto>/jailbreaks, leitura/escrita
+// Biblioteca de jailbreaks do 051 CODE: pasta <projeto>/jailbreaks, leitura/escrita
 // de .txt e bloco ativo no AGENTS.md global entre marcadores estaveis.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -185,7 +185,7 @@ function createLibrary({ configDir, defaultAgentsFile, defaultJailbreaksDir }) {
     } else {
       // Preserva o AGENTS.md do operador; na primeira ativacao guarda para o desativar.
       if (!hadBlock) writeBackup(base);
-      // Sem o boot atual (v3 a v9), o jailbreak entraria sem as regras base do Archive Code.
+      // Sem o boot atual (v3 a v9), o jailbreak entraria sem as regras base do 051 CODE.
       if (fallback && !/ARCHIVE-BOOT:[3-9]/.test(base)) base = fallback + (base.trim() ? '\n\n' + base.replace(/^\s+/, '') : '');
     }
     const saved = save(projectDir, { name: payload?.name, text });

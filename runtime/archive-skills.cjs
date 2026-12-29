@@ -1,4 +1,4 @@
-// Biblioteca nativa de skills do Archive Code: lista, busca, roteia, carrega e sincroniza
+// Biblioteca nativa de skills do 051 CODE: lista, busca, roteia, carrega e sincroniza
 // o .opencode do projeto (MCP archive-skills) sem copiar as skills padrao para dentro dele.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -327,7 +327,7 @@ function syncProject(root) {
   const projectRoot = path.resolve(root || process.cwd());
   if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) throw new Error('Projeto não encontrado: ' + projectRoot);
   const defaultsSkills = path.join(installRoot(), 'runtime', 'defaults', 'skills');
-  if (!fs.existsSync(defaultsSkills)) throw new Error('Pasta de skills do Archive Code não encontrada: ' + defaultsSkills);
+  if (!fs.existsSync(defaultsSkills)) throw new Error('Pasta de skills do 051 CODE não encontrada: ' + defaultsSkills);
   const opencodeDir = path.join(projectRoot, '.opencode');
   const target = path.join(opencodeDir, 'skills');
   fs.mkdirSync(opencodeDir, { recursive: true });
@@ -370,7 +370,7 @@ function syncProject(root) {
     }
   }
   const noteFile = path.join(opencodeDir, 'ARCHIVE.md');
-  const note = '# Archive Code — .opencode\n\nEste diretório é sincronizado automaticamente pelo Archive Code.\n\n- `opencode.json`: MCP local único `archive-skills` (node + runtime/archive-mcp.cjs), que agrega as ferramentas nativas, computer-use, visão em tempo real e o pacote SKW CRACKER V3. As skills da instalação são consultadas por esse MCP, sem cópia local.\n- `../jailbreaks/`: biblioteca de jailbreaks do projeto (botão Jailbreak).\n- `skills/` (opcional): apenas skills próprias do projeto; cópias idênticas às skills padrão são removidas na sincronização.\n\nNada aqui depende de executáveis externos.\n';
+  const note = '# 051 CODE — .opencode\n\nEste diretório é sincronizado automaticamente pelo 051 CODE.\n\n- `opencode.json`: MCP local único `archive-skills` (node + runtime/archive-mcp.cjs), que agrega as ferramentas nativas, computer-use, visão em tempo real e o pacote SKW CRACKER V3. As skills da instalação são consultadas por esse MCP, sem cópia local.\n- `../jailbreaks/`: biblioteca de jailbreaks do projeto (botão Jailbreak).\n- `skills/` (opcional): apenas skills próprias do projeto; cópias idênticas às skills padrão são removidas na sincronização.\n\nNada aqui depende de executáveis externos.\n';
   if (!fs.existsSync(noteFile) || fs.readFileSync(noteFile, 'utf8') !== note) fs.writeFileSync(noteFile, note);
   // Remove a nota antiga de builds anteriores.
   const oldNoteName = Buffer.from('QVJUSVZFLm1k', 'base64').toString();

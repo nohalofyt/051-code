@@ -1,5 +1,5 @@
 <#
-  Preview headless do skin do Archive Code.
+  Preview headless do skin do 051 CODE.
   Copia os assets que o overlay espera ao lado da pagina (sounds/ e wordmark) e abre o
   tools/preview/index.html no Edge headless, com screenshot ou dump do DOM.
 

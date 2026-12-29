@@ -1,4 +1,4 @@
-// Troca de IP do Archive Code: Cloudflare WARP (metodo padrao) ou comando proprio.
+// Troca de IP do 051 CODE: Cloudflare WARP (metodo padrao) ou comando proprio.
 // - warp: Cloudflare WARP instalado. Estrategias em ordem: reconectar, rotate-keys e endpoints
 //   MASQUE alternativos. Cada estrategia faz UMA reconexao (disconnect/connect), tem espera curta
 //   e o IP novo e confirmado pela sonda cdn-cgi/trace. IP diferente do atual e sempre troca
@@ -47,10 +47,10 @@ const CUSTOM_POLL_MS = 600;
 function defaultProfile() {
   if (process.platform !== 'win32') {
     const share = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
-    return process.env.ARCHIVE_PROFILE_ROOT || path.join(share, 'ai.archive.desktop');
+    return process.env.ARCHIVE_PROFILE_ROOT || path.join(share, 'ai.051code.desktop');
   }
   const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-  return process.env.ARCHIVE_PROFILE_ROOT || path.join(appData, 'ai.archive.desktop');
+  return process.env.ARCHIVE_PROFILE_ROOT || path.join(appData, 'ai.051code.desktop');
 }
 
 function exists(file) {
@@ -311,6 +311,21 @@ function createController({
     return port;
   }
 
+  // O WARP e um cliente unico no PC e o Archive depende do tunel (Mode: Warp). Se o cliente
+  // tiver ficado em WarpProxy (modo proxy HTTP) ou DoH, a rotacao do 051 devolve o tunel:
+  // troca o modo e reconnecta, deixando o trafego direto (motor, sonda e Archive) no WARP.
+  async function ensureTunnelClient() {
+    let port = 0;
+    try { port = parseProxyPort(await command(['settings'])); } catch {}
+    proxyPortCache = { at: now(), port };
+    if (!port) return;
+    try {
+      await command(['mode', 'warp']);
+      proxyPortCache = { at: 0, port: 0 };
+      await reconnectOnce();
+    } catch {}
+  }
+
   function currentIpOptions() {
     let value = null;
     try { value = typeof ipOptions === 'function' ? ipOptions() : ipOptions; } catch {}
@@ -465,6 +480,7 @@ function createController({
   async function rotateWarp() {
     const state = loadState();
     const started = now();
+    await ensureTunnelClient();
     let previous = '';
     try { previous = await trace(); } catch { previous = state.lastAddress || ''; }
     const recentCutoff = now() - RECENT_MS;
@@ -726,8 +742,7 @@ function createController({
       while (now() < deadline) {
         const current = await status();
         if (current.Mode === 'system') {
-          const proxyPort = await warpProxyPort();
-          return { ...current, Busy: false, Reason: '', Changed: false, Message: 'Internet normal ativada. WARP desconectado.' + (proxyPort ? ' Reinicie o Archive Code para o motor voltar a sair direto (modo proxy do WARP).' : '') };
+          return { ...current, Busy: false, Reason: '', Changed: false, Message: 'Internet normal ativada. WARP desconectado.' };
         }
         await sleep(400);
       }

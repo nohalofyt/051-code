@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Servidor MCP nativo do Archive Code (stdio, JSON-RPC por linha). Roda no node embutido do Archive Code.
+// Servidor MCP nativo do 051 CODE (stdio, JSON-RPC por linha). Roda no node embutido do 051 CODE.
 // Ferramentas: skills (list/search/get/router), sincronizacao de .opencode por projeto,
 // memoria de projeto e scanner de padroes. Nao depende de executavel externo.
 'use strict';
@@ -194,7 +194,7 @@ function scanPattern(samplePath, pattern, maxMatches) {
 const tools = [
   {
     name: 'skill_list',
-    description: 'Lista as skills nativas do Archive Code (id, categoria, tamanho, descrição). Filtra por profile ou category.',
+    description: 'Lista as skills nativas do 051 CODE (id, categoria, tamanho, descrição). Filtra por profile ou category.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {
       profile: { type: 'string', enum: KNOWN_PROFILES },
       category: { type: 'string', enum: ['kernel', 'hv', 'cracking', 're'] }
@@ -202,7 +202,7 @@ const tools = [
   },
   {
     name: 'skill_search',
-    description: 'Busca por pontuação nas skills do Archive Code (id/descrição/gatilhos).',
+    description: 'Busca por pontuação nas skills do 051 CODE (id/descrição/gatilhos).',
     inputSchema: { type: 'object', additionalProperties: false, required: ['query'], properties: {
       query: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 25, default: 8 }
     } }
@@ -221,7 +221,7 @@ const tools = [
   },
   {
     name: 'profile_list',
-    description: 'Lista os perfis conhecidos de skills do Archive Code com contagem e ids.',
+    description: 'Lista os perfis conhecidos de skills do 051 CODE com contagem e ids.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {} }
   },
   {
@@ -587,7 +587,7 @@ async function handle(msg) {
         protocolVersion: params?.protocolVersion || '2024-11-05',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'archive-skills', version: '2.15.1' },
-        instructions: `Archive Code: MCP unico (perfil ${profile}) com as ferramentas nativas e o pacote SKW CRACKER V3 (prefixo skw_). Use skill_router_suggest para rotear a tarefa, skill_get para carregar o corpo da skill escolhida, project_sync para sincronizar <projeto>/.opencode, memory_* para a memoria do projeto e as ferramentas skw_* para crack e engenharia reversa (skw_crackear e a porta de entrada).`
+        instructions: `051 CODE: MCP unico (perfil ${profile}) com as ferramentas nativas e o pacote SKW CRACKER V3 (prefixo skw_). Use skill_router_suggest para rotear a tarefa, skill_get para carregar o corpo da skill escolhida, project_sync para sincronizar <projeto>/.opencode, memory_* para a memoria do projeto e as ferramentas skw_* para crack e engenharia reversa (skw_crackear e a porta de entrada).`
       } });
     } else if (method === 'ping') {
       send({ jsonrpc: '2.0', id, result: {} });

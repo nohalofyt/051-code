@@ -1,4 +1,4 @@
-/* Archive × Infinity — skin fiel ao Infinity (tema Ink) para o Archive Code.
+/* Archive × Infinity — skin fiel ao Infinity (tema Ink) para o 051 CODE.
    Carregado depois de archive-custom.css e archive-motion.css e antes do CSS nativo;
    por isso os seletores carregam html[data-archive-skin="infinity"] e !important onde o
    nativo (ou archive-tokens.css) tem a mesma especificidade.
@@ -503,7 +503,7 @@ html[data-archive-skin="infinity"] [data-slot="composer-actions"] > :first-child
   scrollbar-width: none;
 }
 
-/* Barra do Archive dentro do composer: mesma linguagem, sempre em UMA linha.
+/* Barra do 051 CODE dentro do composer: mesma linguagem, sempre em UMA linha.
    Sem quebra/wrap (os botões não descem). Se faltar espaço, rola horizontalmente. */
 html[data-archive-skin="infinity"] .archive-tools {
   flex-wrap: nowrap !important;
@@ -1177,7 +1177,7 @@ html[data-archive-skin="infinity"] [role="dialog"] {
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
-/* --------------------------------------------- widget Rede (paineis do Archive) */
+/* --------------------------------------------- widget Rede (paineis do 051 CODE) */
 html[data-archive-skin="infinity"] .archive-net { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 html[data-archive-skin="infinity"] .archive-net-pill {
   color: #f5f5f7;
@@ -1245,7 +1245,7 @@ html[data-archive-skin="infinity"] .archive-net-panel .archive-net-savecmd:hover
   border-color: #fff;
 }
 
-/* --------------------------------------------- modais do Archive (biblioteca Jailbreak etc.) */
+/* --------------------------------------------- modais do 051 CODE (biblioteca Jailbreak etc.) */
 html[data-archive-skin="infinity"] dialog.archive-modal {
   background: #0b0b0d !important;
   border-color: rgba(255, 255, 255, .12) !important;
@@ -1346,7 +1346,7 @@ html[data-archive-skin="infinity"][data-am="off"] :is(form[data-component="compo
 }
 
 /* ======================================================================
-   Paletas do Archive no skin Ink. O bloco base acima tem especificidade
+   Paletas do 051 CODE no skin Ink. O bloco base acima tem especificidade
    (0,2,1) com !important; estes blocos (0,3,1) ficam no fim do arquivo e
    vencem, trocando tokens v2, legados e kit para a paleta escolhida.
    ====================================================================== */

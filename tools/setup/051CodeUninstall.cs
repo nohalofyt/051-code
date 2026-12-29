@@ -1,8 +1,8 @@
-// Archive Code Uninstall - remove a instalacao por usuario do Archive Code.
+// 051 CODE Uninstall - remove a instalacao por usuario do 051 CODE.
 // Compilado por tools/build-setup.cjs com o csc.exe do .NET Framework 4.x (C# 5).
 // Uso: uninstall.exe [/silent] [/purge]
 //   /silent  sem janelas (codigo 0 = removido, 1 = falha)
-//   /purge   remove tambem os dados do usuario (%APPDATA%\ai.archive.desktop e %USERPROFILE%\.config\archive)
+//   /purge   remove tambem os dados do usuario (%APPDATA%\ai.051code.desktop e %USERPROFILE%\.config\051-code)
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -11,19 +11,19 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Archive Code Uninstall")]
-[assembly: AssemblyProduct("Archive Code")]
-[assembly: AssemblyCompany("Archive Code")]
-[assembly: AssemblyDescription("Desinstalador do Archive Code")]
-[assembly: AssemblyVersion("2.5.4.0")]
-[assembly: AssemblyFileVersion("2.5.4.0")]
-[assembly: AssemblyInformationalVersion("2.5.4")]
+[assembly: AssemblyTitle("051 CODE Uninstall")]
+[assembly: AssemblyProduct("051 CODE")]
+[assembly: AssemblyCompany("051 CODE")]
+[assembly: AssemblyDescription("Desinstalador do 051 CODE")]
+[assembly: AssemblyVersion("2.15.1.0")]
+[assembly: AssemblyFileVersion("2.15.1.0")]
+[assembly: AssemblyInformationalVersion("2.15.1")]
 
 namespace ArchiveUninstall
 {
     internal static class Program
     {
-        private const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\ArchiveCode";
+        private const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\051Code";
 
         [STAThread]
         private static int Main(string[] args)
@@ -55,18 +55,18 @@ namespace ArchiveUninstall
 
                 string self = Assembly.GetExecutingAssembly().Location;
                 string dir = Path.GetDirectoryName(Path.GetFullPath(self)).TrimEnd('\\', '/');
-                if (!IsInstallDir(dir)) return Fail("uninstall.exe precisa estar na pasta de instalacao do Archive Code: " + dir, silent);
+                if (!IsInstallDir(dir)) return Fail("uninstall.exe precisa estar na pasta de instalacao do 051 CODE: " + dir, silent);
 
                 if (!silent)
                 {
                     DialogResult confirm = MessageBox.Show(
-                        "Remover o Archive Code de:\n" + dir + "\n\nO programa, os atalhos e o registro de desinstalacao serao removidos.",
-                        "Archive Code", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+                        "Remover o 051 CODE de:\n" + dir + "\n\nO programa, os atalhos e o registro de desinstalacao serao removidos.",
+                        "051 CODE", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
                     if (confirm != DialogResult.Yes) return 0;
                     DialogResult data = MessageBox.Show(
                         "Remover tambem os dados e configuracoes do usuario?\n\n" + AppProfileDir() + "\n" + ConfigDir() +
                         "\n\nIsso apaga conversas, configuracoes, skills e jailbreaks do usuario.",
-                        "Archive Code", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+                        "051 CODE", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
                     purge = data == DialogResult.Yes;
                 }
 
@@ -75,7 +75,7 @@ namespace ArchiveUninstall
                 RemoveUninstallEntry();
 
                 // A copia em %TEMP% espera este processo sair e apaga a pasta de instalacao.
-                string temp = Path.Combine(Path.GetTempPath(), "ArchiveCode-Uninstall-" + Guid.NewGuid().ToString("N") + ".exe");
+                string temp = Path.Combine(Path.GetTempPath(), "051Code-Uninstall-" + Guid.NewGuid().ToString("N") + ".exe");
                 File.Copy(self, temp, true);
                 string cleanupArgs = "/cleanup \"" + dir + "\" " + Process.GetCurrentProcess().Id +
                                      (purge ? " /purge" : "") + (silent ? " /silent" : " /gui");
@@ -110,16 +110,16 @@ namespace ArchiveUninstall
             RemoveUninstallEntry();
             if (purge)
             {
-                DeleteUserDirectory(AppProfileDir(), "ai.archive.desktop");
-                DeleteUserDirectory(ConfigDir(), "archive");
+                DeleteUserDirectory(AppProfileDir(), "ai.051code.desktop");
+                DeleteUserDirectory(ConfigDir(), "051-code");
             }
 
             if (showGui)
             {
                 string message = ok
-                    ? "Archive Code removido."
-                    : "Archive Code removido, mas alguns arquivos nao puderam ser apagados de:\n" + dir + "\n\nFeche os programas que estejam usando a pasta e apague-a manualmente.";
-                MessageBox.Show(message, "Archive Code", MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                    ? "051 CODE removido."
+                    : "051 CODE removido, mas alguns arquivos nao puderam ser apagados de:\n" + dir + "\n\nFeche os programas que estejam usando a pasta e apague-a manualmente.";
+                MessageBox.Show(message, "051 CODE", MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
             }
             SelfDelete();
             return ok ? 0 : 1;
@@ -134,7 +134,7 @@ namespace ArchiveUninstall
                 string root = Path.GetPathRoot(full);
                 if (string.IsNullOrEmpty(root)) return false;
                 if (full.TrimEnd('\\', '/').Equals(root.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)) return false;
-                return File.Exists(Path.Combine(full, "electron", "ArchiveCode.exe"));
+                return File.Exists(Path.Combine(full, "electron", "051Code.exe"));
             }
             catch { return false; }
         }
@@ -142,10 +142,10 @@ namespace ArchiveUninstall
         private static void StopRunning(string installDir)
         {
             string prefix = Path.GetFullPath(installDir).TrimEnd('\\', '/') + "\\";
-            // O motor CLI roda da copia em %APPDATA%\ai.archive.desktop\cli\<versao> e os MCPs
+            // O motor CLI roda da copia em %APPDATA%\ai.051code.desktop\cli\<versao> e os MCPs
             // sao node.exe filhos usando runtime\node.exe; feche os dois grupos.
-            string cliPrefix = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ai.archive.desktop", "cli") + "\\";
-            string[] names = new string[] { "ArchiveCode", "opencode-cli", "whisper-cli", "node" };
+            string cliPrefix = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ai.051code.desktop", "cli") + "\\";
+            string[] names = new string[] { "051Code", "opencode-cli", "whisper-cli", "node" };
             foreach (string name in names)
             {
                 Process[] processes;
@@ -161,7 +161,7 @@ namespace ArchiveUninstall
                         bool inInstall = path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
                         bool ownCli = name == "opencode-cli" && path.StartsWith(cliPrefix, StringComparison.OrdinalIgnoreCase);
                         if (!inInstall && !ownCli) continue;
-                        if (name == "ArchiveCode")
+                        if (name == "051Code")
                         {
                             p.CloseMainWindow();
                             if (!p.WaitForExit(2500)) p.Kill();
@@ -191,7 +191,7 @@ namespace ArchiveUninstall
                 if (string.IsNullOrEmpty(folder)) continue;
                 try
                 {
-                    string lnk = Path.Combine(folder, "Archive Code.lnk");
+                    string lnk = Path.Combine(folder, "051 CODE.lnk");
                     if (File.Exists(lnk)) File.Delete(lnk);
                 }
                 catch { }
@@ -206,13 +206,13 @@ namespace ArchiveUninstall
         private static string AppProfileDir()
         {
             string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            return string.IsNullOrEmpty(appData) ? null : Path.Combine(appData, "ai.archive.desktop");
+            return string.IsNullOrEmpty(appData) ? null : Path.Combine(appData, "ai.051code.desktop");
         }
 
         private static string ConfigDir()
         {
             string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            return string.IsNullOrEmpty(home) ? null : Path.Combine(home, ".config", "archive");
+            return string.IsNullOrEmpty(home) ? null : Path.Combine(home, ".config", "051-code");
         }
 
         private static void DeleteUserDirectory(string dir, string expectedLeaf)
@@ -272,10 +272,10 @@ namespace ArchiveUninstall
 
         private static int Fail(string message, bool silent)
         {
-            if (!silent) MessageBox.Show(message, "Archive Code", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (!silent) MessageBox.Show(message, "051 CODE", MessageBoxButtons.OK, MessageBoxIcon.Error);
             else
             {
-                try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "ArchiveCode-uninstall.log"), DateTime.Now.ToString("s") + " " + message + Environment.NewLine); } catch { }
+                try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "051Code-uninstall.log"), DateTime.Now.ToString("s") + " " + message + Environment.NewLine); } catch { }
             }
             return 1;
         }

@@ -8,12 +8,14 @@ const VERSION = '2.15.1';
 // Agentes de etapa do produto: selecionaveis no compositor (mode all) e ainda delegaveis
 // pelo master como subagentes. O master continua o default_agent.
 const STAGE_AGENTS = ['analisador', 'roteirista', 'pesquisador', 'diretor-criativo', 'storyboard', 'prompt-visual', 'gerador-imagens', 'animador', 'locutor', 'trilha-sonora', 'editor-video', 'legendas', 'renderizador', 'publicador', 'programador', 'designer-ui', 'redator', 'revisor', 'seguranca-re'];
-const APP_ID = 'ai.archive.desktop';
-const CONFIG_DIRNAME = 'archive';
-const DEFAULT_PORT = 3088;
+// O 051 CODE tem perfil, config e porta proprios: o Archive do operador usa
+// ai.archive.desktop / .config\archive / 3088 e nao pode ser compartilhado nem tocado.
+const APP_ID = 'ai.051code.desktop';
+const CONFIG_DIRNAME = '051-code';
+const DEFAULT_PORT = 3199;
 // Nome do arquivo de estado exigido pelo motor CLI compilado (contrato do binario).
 const SERVICE_FILE = Buffer.from('c2VydmljZS1zcGlrZXJjb2RlLmpzb24=', 'base64').toString();
-// MCP unico do Archive Code: agrega as ferramentas nativas e o pacote SKW por proxy.
+// MCP unico do 051 CODE: agrega as ferramentas nativas e o pacote SKW por proxy.
 // Os nomes antigos ficam so na lista de limpeza para migrar configuracoes existentes.
 const MCP_NAME = 'archive-skills';
 const SKW_MCP_NAME = 'SKW-CRACKER-V3';
@@ -28,7 +30,7 @@ function resolvePaths(options = {}) {
   const home = options.home || os.homedir();
   const isWindows = process.platform === 'win32';
   const appData = options.appData || process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
-  // No Linux o layout e XDG: perfil em ~/.local/share/ai.archive.desktop, config em ~/.config/archive.
+  // No Linux o layout e XDG: perfil em ~/.local/share/ai.051code.desktop, config em ~/.config/051-code.
   const defaultProfile = isWindows
     ? path.join(appData, APP_ID)
     : path.join(process.env.XDG_DATA_HOME || path.join(home, '.local', 'share'), APP_ID);
@@ -91,7 +93,7 @@ function sameFileContent(from, to) {
   } catch { return false; }
 }
 
-// Copia a arvore sobrescrevendo arquivos existentes (usado para os defaults do Archive Code).
+// Copia a arvore sobrescrevendo arquivos existentes (usado para os defaults do 051 CODE).
 function copyOverwrite(source, target) {
   if (!fs.existsSync(source)) return;
   if (!fs.statSync(source).isDirectory()) {
@@ -183,8 +185,8 @@ function normalizeAgentModes(paths) {
     let text;
     try { text = fs.readFileSync(file, 'utf8'); } catch { continue; }
     const next = stage
-      ? text.replace(/^mode:\s*(?:subagent|primary|all)\s*$/m, 'mode: subagent')
-      : text.replace(/^mode:\s*subagent\s*$/m, 'mode: primary');
+      ? text.replace(/^mode:\s*(?:subagent|primary|all)[ \t]*$/m, 'mode: subagent')
+      : text.replace(/^mode:\s*subagent[ \t]*$/m, 'mode: primary');
     if (next !== text) fs.writeFileSync(file, next, 'utf8');
   }
 }
@@ -217,14 +219,14 @@ function initialize(paths) {
 
   // Semeia a partir da configuracao canonica existente do OpenCode. Nunca sobrescreve.
   // Configs com provedores/APIs (config.json, opencode.json, opencode.jsonc) nao sao herdadas:
-  // o Archive Code nasce sem nenhum provedor conectado; o usuario conecta o dele.
+  // o 051 CODE nasce sem nenhum provedor conectado; o usuario conecta o dele.
   // Skills nao entram no seed: as padrao ficam so na instalacao (runtime/defaults/skills) e
   // sao lidas pelo MCP archive-skills; copia-las para a config inflava o system prompt do CLI.
   for (const name of ['cli.json', 'tui.json', 'agents']) {
     copyMissing(path.join(paths.seedConfig, name), path.join(paths.config, name));
   }
 
-  // Conteudo empacotado do Archive Code: AGENTS.md, skills, agentes e tema. Sem prompts.
+  // Conteudo empacotado do 051 CODE: AGENTS.md, skills, agentes e tema. Sem prompts.
   const defaults = path.join(paths.install, 'runtime', 'defaults');
   const agentsTarget = path.join(paths.config, 'AGENTS.md');
   const agentsDefault = path.join(defaults, 'AGENTS.md');
@@ -347,7 +349,7 @@ function initialize(paths) {
     if (!valid) fs.rmSync(paths.service, { force: true });
   }
   // O binario CLI compilado ainda grava um arquivo de estado legado { password } em
-  // ~/.config/archive. Removemos essa sobra; o estado real fica em XDG_STATE_HOME\opencode.
+  // ~/.config/<CONFIG_DIRNAME>. Removemos essa sobra; o estado real fica em XDG_STATE_HOME\opencode.
   const legacyService = path.join(paths.config, SERVICE_FILE);
   if (fs.existsSync(legacyService)) {
     let keep = false;

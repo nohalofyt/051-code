@@ -5,18 +5,21 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 
-// Atualizador do Archive Code: consulta o ultimo release no GitHub, baixa o
-// ArchiveCode-Setup.exe com progresso, confere o SHA-256 publicado e instala por cima
+// Atualizador do 051 CODE: consulta o ultimo release no GitHub, baixa o
+// 051Code-Setup.exe com progresso, confere o SHA-256 publicado e instala por cima
 // (o instalador espera este processo sair via /wait-pid). Sem flag ARCHIVE_DISABLE_UPDATE,
 // nenhuma chamada de rede acontece.
 //
 // Fluxo automatico: ao abrir o app (quando autoUpdate esta ligado em archive-ui.json, padrao),
 // procura release novo; se houver, baixa, confere o hash, dispara o instalador em /silent e
-// fecha o app — o instalador so troca os arquivos do programa e reabre o Archive Code.
+// fecha o app — o instalador so troca os arquivos do programa e reabre o 051 CODE.
 // Chats, configuracoes e perfil ficam fora da pasta de instalacao e nao sao tocados.
-const REPO = "aguiarjj169-spec/archive-code";
-const SETUP_ASSET = "ArchiveCode-Setup.exe";
-const SHA_ASSET = "ArchiveCode-Setup.exe.sha256";
+// FILL: dono/repo do GitHub que publica o 051Code-Setup.exe (ex.: "dono/051-code").
+// Vazio = atualizacao automatica desligada: nenhuma chamada de rede e feita e o app
+// nunca puxa release de outro repositorio.
+const REPO = "";
+const SETUP_ASSET = "051Code-Setup.exe";
+const SHA_ASSET = "051Code-Setup.exe.sha256";
 const versionPattern = /^(?:0|[1-9]\d{0,7})\.(?:0|[1-9]\d{0,7})\.(?:0|[1-9]\d{0,7})$/;
 const AUTO_UPDATE_DELAY_MS = 4000;
 const AUTO_UPDATE_RETRY_MS = 15000;
@@ -37,8 +40,9 @@ function disabled() {
 }
 
 async function fetchLatest() {
+  if (!REPO) throw new Error("REPO nao configurado em overlay/main/archive-updates.js");
   const response = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-    headers: { Accept: "application/vnd.github+json", "User-Agent": "Archive-Code-Updater" },
+    headers: { Accept: "application/vnd.github+json", "User-Agent": "051-CODE-Updater" },
     signal: AbortSignal.timeout(20000)
   });
   if (!response.ok) throw new Error("GitHub respondeu HTTP " + response.status + " ao consultar releases.");
@@ -51,12 +55,12 @@ function findAsset(release, name) {
 
 async function checkLatest() {
   const currentVersion = app.getVersion();
-  if (disabled()) return { ok: true, disabled: disabled(), currentVersion, upToDate: true, message: "Atualização automática desativada (ARCHIVE_DISABLE_UPDATE=1)." };
+  if (disabled() || !REPO) return { ok: true, disabled: Boolean(disabled() || !REPO), currentVersion, upToDate: true, message: disabled() ? "Atualização automática desativada (ARCHIVE_DISABLE_UPDATE=1)." : "Atualização automática desligada: repositório (REPO) não configurado em overlay/main/archive-updates.js." };
   const release = await fetchLatest();
   const latest = String(release.tag_name || "").replace(/^v/, "");
   const setup = findAsset(release, SETUP_ASSET);
   if (!versionPattern.test(latest) || !setup?.browser_download_url) {
-    return { ok: true, disabled: false, currentVersion, upToDate: true, message: "Release mais recente sem ArchiveCode-Setup.exe reconhecível." };
+    return { ok: true, disabled: false, currentVersion, upToDate: true, message: "Release mais recente sem 051Code-Setup.exe reconhecível." };
   }
   const upToDate = !newerVersion(latest, currentVersion);
   let expectedSha = "";
@@ -125,7 +129,7 @@ async function runDownload(info, emit) {
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, SETUP_ASSET);
   const response = await fetch(info.assetUrl, {
-    headers: { "User-Agent": "Archive-Code-Updater" },
+    headers: { "User-Agent": "051-CODE-Updater" },
     signal: AbortSignal.timeout(15 * 60 * 1000)
   });
   if (!response.ok || !response.body) throw new Error("Download do instalador falhou: HTTP " + response.status + ".");
@@ -214,9 +218,9 @@ function setAutoState(payload) {
   broadcastUpdates(autoState);
 }
 
-// A preferencia fica em archive-ui.json (mesmo arquivo das Configuracoes do Archive).
+// A preferencia fica em archive-ui.json (mesmo arquivo das Configuracoes do 051 CODE).
 function autoUpdateEnabled() {
-  if (disabled()) return false;
+  if (disabled() || !REPO) return false;
   try {
     const config = globalThis.archivePaths?.config;
     if (!config) return true;
@@ -274,7 +278,7 @@ async function runAutoUpdate() {
 function startAutoUpdate() {
   if (autoStarted) return;
   autoStarted = true;
-  if (disabled()) {
+  if (disabled() || !REPO) {
     setAutoState({ phase: "auto-none", reason: "disabled" });
     return;
   }

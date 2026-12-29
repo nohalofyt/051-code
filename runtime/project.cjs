@@ -1,4 +1,4 @@
-// Resolve o projeto ativo do Archive Code para a biblioteca de jailbreaks.
+// Resolve o projeto ativo do 051 CODE para a biblioteca de jailbreaks.
 // Ordem: dica do renderer (se existir) -> projeto mais recente no banco do motor -> home.
 // Nao existe projeto padrao criado pelo app: sem projeto aberto, cai na home do usuario.
 const fs = require('node:fs');

@@ -1,6 +1,6 @@
 (() => {
   const api = window.archive;
-  if (!api) { console.error('[Archive] API ausente no preload.'); return; }
+  if (!api) { console.error('[051] API ausente no preload.'); return; }
 
   let settings, original, toastTimer, rotating = false, wallpaperFile = null, wallpaperUrl = '';
 
@@ -97,7 +97,7 @@
 
   async function refreshSettings() {
     try { apply(await api.get()); }
-    catch (error) { console.error('[Archive] Falha ao ler preferências:', error); }
+    catch (error) { console.error('[051] Falha ao ler preferências:', error); }
   }
 
   function closeModal(dialog) {
@@ -118,7 +118,7 @@
     const dialog = document.createElement('dialog');
     dialog.className = 'archive-modal archive-jailbreak-modal';
     dialog.innerHTML = `
-      <h2>Archive Code · Jailbreak</h2>
+      <h2>051 CODE · Jailbreak</h2>
       <p>Escolha um arquivo <code>.txt</code> da pasta <code>jailbreaks</code> do projeto ou cole um jailbreak copiado da internet. O jailbreak ativo é anexado ao <code>AGENTS.md</code> e seguido nas próximas mensagens.</p>
       <div class="archive-jb-status" data-active="false"><span class="archive-jb-dot"></span><span class="archive-jb-status-text">Carregando…</span></div>
       <p class="archive-jb-folder" title=""></p>
@@ -181,7 +181,7 @@
       status.dataset.active = active ? 'true' : 'false';
       statusText.textContent = active
         ? `Ativo agora: ${active} — vale para as próximas mensagens.`
-        : 'Nenhum jailbreak ativo. O AGENTS.md base do Archive Code continua valendo.';
+        : 'Nenhum jailbreak ativo. O AGENTS.md base do 051 CODE continua valendo.';
       folderEl.textContent = state.folder ? 'Pasta: ' + state.folder : '';
       folderEl.title = state.folder || '';
       btnDeactivate.disabled = busy || !state.active;
@@ -315,7 +315,7 @@
         await reloadState(result);
         await refreshSettings();
         toast(result.reloaded
-          ? 'Jailbreak desativado. O AGENTS.md base do Archive Code voltou a valer sozinho.'
+          ? 'Jailbreak desativado. O AGENTS.md base do 051 CODE voltou a valer sozinho.'
           : 'Jailbreak desativado. O serviço recarrega as instruções na próxima chamada.');
       } catch (error) { toast(error.message || String(error)); }
       finally { setBusy(false); }
@@ -344,7 +344,7 @@
     const dialog = document.createElement(host ? 'section' : 'dialog');
     dialog.className = 'archive-modal archive-skills-modal';
     dialog.innerHTML = `
-      <h2>Archive Code · Skills</h2>
+      <h2>051 CODE · Skills</h2>
       <p>Skills nativas carregadas de <code>runtime/defaults/skills</code> e da pasta do usuário <code>~/.config/archive/skills</code>. Filtre por nome, id ou descrição; abra o <code>SKILL.md</code> no editor padrão ou a pasta no Explorador.</p>
       <div class="archive-sk-toolbar">
         <input class="archive-sk-search" type="search" placeholder="Filtrar skills por nome, id ou descrição…" aria-label="Filtrar skills" autocomplete="off">
@@ -484,7 +484,7 @@
     const dialog = document.createElement(host ? 'section' : 'dialog');
     dialog.className = 'archive-modal archive-wallpaper-modal';
     dialog.innerHTML = `
-      <h2>Archive Code · Plano de fundo</h2>
+      <h2>051 CODE · Plano de fundo</h2>
       <p>Escolha uma imagem do seu PC (PNG, JPG, WEBP, GIF, BMP ou AVIF, até 30 MB). O fundo escolhido vale na hora, em toda a interface. “Usar fundo padrão” volta à arte original; “Sem fundo” deixa a tela escura lisa.</p>
       <div class="archive-wp-preview" aria-hidden="true"></div>
       <p class="archive-wp-current"></p>
@@ -514,7 +514,7 @@
       preview.style.backgroundImage = mode === 'custom' && wallpaperUrl ? 'url("' + String(wallpaperUrl).replace(/["\\]/g, '\\$&') + '")' : '';
       if (mode === 'off') current.textContent = 'Sem fundo: a interface usa o fundo escuro liso.';
       else if (mode === 'custom') current.textContent = 'Fundo personalizado: ' + file;
-      else current.textContent = 'Fundo padrão: arte original do Archive Code (Tropa.jpg).';
+      else current.textContent = 'Fundo padrão: arte oficial 051 Vazamentos.';
       current.title = mode === 'custom' ? file : '';
       btnDefault.disabled = busy || mode === 'default';
       btnOff.disabled = busy || mode === 'off';
@@ -629,7 +629,7 @@
       original = { editor, text: before };
       replace(editor, result.text);
       toolbar.querySelector('.archive-undo').hidden = false;
-      if (result.mode === 'local' && result.reason) console.info('[Archive] Melhorar usou o modo local:', result.reason);
+      if (result.mode === 'local' && result.reason) console.info('[051] Melhorar usou o modo local:', result.reason);
       toast(result.mode === 'local'
         ? 'Prompt organizado localmente. Revise antes de enviar.'
         : 'Prompt melhorado por IA. Revise antes de enviar.');
@@ -781,13 +781,13 @@
   const TOR_DOWNLOAD_URL = 'https://www.torproject.org/download/';
   const NET_METHOD_TEXT = {
     auto: 'Detecta a VPN ativa no sistema (WARP, Mullvad, IVPN, Proton, Kaspersky) e rotaciona pelo método dela. Kaspersky e VPNs sem CLI são detectadas, mas a rotação fica no app delas ou no Comando próprio.',
-    warp: 'Cloudflare WARP: cliente oficial, IP novo a cada reconexão. O Archive põe o WARP em modo proxy HTTP (127.0.0.1:<porta>) ao iniciar, como o Infinity: o motor e a sonda saem por esse proxy e a porta vem do próprio cliente. Trocar de método com o app aberto pede reiniciar o Archive Code.',
-    tor: 'Rede Tor: usa o tor.exe do Tor Browser (ou o firefox.exe, binário Tor), sobe SOCKS 127.0.0.1:9050 e proxy HTTP 127.0.0.1:9052 (HTTPTunnelPort), rotaciona o circuito (NEWNYM) e confirma o IP de saída. O motor do Archive sai pelo proxy HTTP do Tor. Trocar de método com o app aberto pede reiniciar o Archive Code.',
+    warp: 'Cloudflare WARP: cliente oficial, IP novo a cada reconexão. O 051 CODE usa o túnel do WARP (modo Warp, o mesmo do Archive): o motor e a sonda saem pelo túnel do sistema e o IP novo é confirmado em cdn-cgi/trace. Trocar de método com o app aberto pede reiniciar o 051 CODE.',
+    tor: 'Rede Tor: usa o tor.exe do Tor Browser (ou o firefox.exe, binário Tor), sobe SOCKS 127.0.0.1:9050 e proxy HTTP 127.0.0.1:9052 (HTTPTunnelPort), rotaciona o circuito (NEWNYM) e confirma o IP de saída. O motor do 051 CODE sai pelo proxy HTTP do Tor. Trocar de método com o app aberto pede reiniciar o 051 CODE.',
     custom: 'Comando próprio: o comando de troca roda em Rotacionar IP; o de restauração roda em Internet normal. O IP novo é confirmado pela sonda cdn-cgi/trace.'
   };
 
   function syncNetPanel(value) {
-    const method = value?.ipMethod || 'tor';
+    const method = value?.ipMethod || 'warp';
     document.querySelectorAll('input[name="archive-net-method"]').forEach(radio => { radio.checked = radio.value === method; });
     document.querySelectorAll('.archive-net-desc').forEach(el => { el.textContent = NET_METHOD_TEXT[method] || ''; });
     document.querySelectorAll('.archive-net-custom').forEach(el => { el.hidden = method !== 'custom'; });
@@ -830,7 +830,7 @@
           apply(await api.save({ ipMethod: radio.value }));
           const proxied = method => method === 'tor' || method === 'warp';
           const needsRestart = proxied(radio.value) || proxied(previous);
-          toast('Método de rede: ' + radio.closest('label').textContent.trim() + '.' + (needsRestart ? ' Reinicie o Archive Code para o motor usar o novo caminho de rede.' : ''));
+          toast('Método de rede: ' + radio.closest('label').textContent.trim() + '.' + (needsRestart ? ' Reinicie o 051 CODE para o motor usar o novo caminho de rede.' : ''));
           await warpStatus();
         } catch (error) { toast(error.message || String(error)); syncNetPanel(settings); }
       };
@@ -841,7 +841,7 @@
       try {
         const result = await api.proxifierProfile();
         toast(result.openedProxifier
-          ? 'Regra Proxifier gerada e aberta: só ArchiveCode.exe/opencode-cli.exe via Tor.'
+          ? 'Regra Proxifier gerada e aberta: só 051Code.exe/opencode-cli.exe via Tor.'
           : 'Regra Proxifier gerada em ' + result.file + ' (instale o Proxifier e abra o arquivo).', 12000);
       } catch (error) { toast(error.message || String(error)); }
       finally { button.disabled = false; }
@@ -896,7 +896,7 @@
           <div class="archive-net-downloads">
             <button type="button" class="archive-net-torchoose">Escolher tor.exe...</button>
             <button type="button" data-net-url="${TOR_DOWNLOAD_URL}" title="${TOR_DOWNLOAD_URL}">Baixar Tor Browser</button>
-            <button type="button" class="archive-net-proxifier" title="Gera regra do Proxifier para rotear só o Archive Code pelo Tor (não mexe no resto do PC)">Regra Proxifier (só Archive)</button>
+            <button type="button" class="archive-net-proxifier" title="Gera regra do Proxifier para rotear só o 051 CODE pelo Tor (não mexe no resto do PC)">Regra Proxifier (só 051 CODE)</button>
           </div>
         </div>
         <div class="archive-net-custom" hidden>
@@ -948,7 +948,7 @@
   let autoWarpDismissTimer = 0;
 
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const autoWarpLog = (...args) => console.info('[Archive][AutoWARP]', ...args);
+  const autoWarpLog = (...args) => console.info('[051][AutoWARP]', ...args);
 
   function applyAutoWarpButtons() {
     document.querySelectorAll('.archive-autowarp').forEach(button => {
@@ -957,8 +957,8 @@
       button.title = autoWarpEnabled
         ? (autoWarpDaemon
           ? 'Auto-rotação ligada (daemon AutoWARP): quando a mensagem de limite grátis aparecer no chat, troca o IP pelo Cloudflare WARP e envia a continuação, insistindo até conseguir'
-          : 'Auto-rotação ligada: quando a mensagem de limite grátis aparecer no chat, troca o IP pelo método escolhido (WARP, Tor ou comando próprio) e envia a continuação, insistindo até conseguir')
-        : 'Auto-rotação desligada: clicar liga a troca do IP pelo método escolhido + envio automático da continuação quando a mensagem de limite grátis aparecer no chat';
+          : 'Auto-rotação ligada: quando a mensagem de limite grátis aparecer no chat, troca o IP pelo Cloudflare WARP e envia a continuação, insistindo até conseguir')
+        : 'Auto-rotação desligada: clicar liga a troca do IP pelo Cloudflare WARP + envio automático da continuação quando a mensagem de limite grátis aparecer no chat';
     });
   }
 
@@ -977,7 +977,7 @@
       toast(autoWarpEnabled
         ? (autoWarpDaemon
           ? 'Auto-rotação ativada (daemon AutoWARP): ao aparecer a mensagem de limite grátis no chat, o daemon troca o IP pelo Cloudflare WARP e envia a continuação até conseguir.'
-          : 'Auto-rotação ativada: ao aparecer a mensagem de limite grátis no chat, troca o IP pelo método escolhido e envia a continuação até conseguir.')
+          : 'Auto-rotação ativada: ao aparecer a mensagem de limite grátis no chat, troca o IP pelo Cloudflare WARP e envia a continuação até conseguir.')
         : 'Auto-rotação desativada.', 9000);
     } catch (error) { toast('Auto WARP: ' + (error?.message || String(error))); }
   }
@@ -1066,7 +1066,7 @@
     if (!verified) {
       let state = null;
       try {
-        state = await api.rotate();
+        state = await api.rotate({ ipMethod: 'warp' });
       } catch (error) {
         autoWarpLog('rotação falhou; nova tentativa em instantes:', error?.message || String(error));
         return { verified: null, sent: false };
@@ -1149,7 +1149,7 @@
   const STOP_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
   const SPIN_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>';
   const MIC_STATES = {
-    idle: { label: 'Ditar por voz', title: 'Ditar por voz: fale o prompt e o Archive Code transcreve no compositor (whisper.cpp local)', icon: MIC_ICON },
+    idle: { label: 'Ditar por voz', title: 'Ditar por voz: fale o prompt e o 051 CODE transcreve no compositor (whisper.cpp local)', icon: MIC_ICON },
     starting: { label: 'Abrindo microfone', title: 'Abrindo o microfone…', icon: SPIN_ICON },
     recording: { label: 'Parar gravação e transcrever', title: 'Gravando… clique para parar e transcrever o prompt', icon: STOP_ICON },
     transcribing: { label: 'Transcrevendo áudio', title: 'Transcrevendo o áudio com o whisper.cpp local…', icon: SPIN_ICON }
@@ -1160,7 +1160,7 @@
   const DICTATION_TAIL_MS = 320;
   const dictation = { state: 'idle', stream: null, ctx: null, source: null, proc: null, mute: null, timer: 0, chunks: [], frames: 0, sampleRate: 16000 };
   let dictationPendingSend = false;
-  const dictationLog = (...args) => console.info('[Archive][Ditado]', ...args);
+  const dictationLog = (...args) => console.info('[051][Ditado]', ...args);
 
   function applyDictationButtons() {
     const meta = MIC_STATES[dictation.state] || MIC_STATES.idle;
@@ -1421,11 +1421,553 @@
         if (anchor && anchor.parentNode === actions) actions.insertBefore(button, anchor);
         else actions.prepend(button);
       } catch (error) {
-        console.warn('[Archive][Ditado] falha ao montar o microfone:', error?.message || String(error));
+        console.warn('[051][Ditado] falha ao montar o microfone:', error?.message || String(error));
       }
     }
     applyDictationButtons();
   }
+
+  // ---------------------------------------------------------------- Falar em voz alta
+  // Botao ao lado do microfone: le a ultima resposta do assistente da conversa aberta
+  // (IPC archive:speak -> runtime\falar.ps1). Clicar enquanto fala interrompe.
+  const SPEAK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.3v5.4h3.6L12.4 19V5L7.6 9.3H4z"/><path class="archive-speak-wave w1" d="M15.5 9.1a4.2 4.2 0 0 1 0 5.8"/><path class="archive-speak-wave w2" d="M18.1 6.5a7.9 7.9 0 0 1 0 11"/></svg>';
+  const speak = { state: 'idle' };
+  let speakRun = 0;
+
+  function currentSessionId() {
+    const m = String(location.href || '').match(/\/session\/(ses_[A-Za-z0-9]+)/);
+    return m ? m[1] : '';
+  }
+
+  function applySpeakButtons() {
+    const speaking = speak.state === 'speaking';
+    document.querySelectorAll('.archive-speak').forEach(button => {
+      button.dataset.state = speak.state;
+      button.setAttribute('aria-pressed', String(speaking));
+      button.setAttribute('aria-label', speaking ? 'Interromper a fala' : 'Falar a última resposta em voz alta');
+      button.title = speaking ? 'Falando a última resposta. Clique para interromper' : 'Falar a última resposta em voz alta (voz neural)';
+      if (button.dataset.icon !== 'speak') {
+        button.innerHTML = SPEAK_ICON;
+        button.dataset.icon = 'speak';
+      }
+    });
+  }
+
+  async function stopSpeaking() {
+    speakRun++;
+    speak.state = 'idle';
+    applySpeakButtons();
+    try { await api.speak?.({ stop: true }); } catch {}
+  }
+
+  async function speakRequest(request) {
+    if (!api.speak) { toast('Falar em voz alta indisponível neste build.'); return { ok: false }; }
+    const runId = ++speakRun;
+    speak.state = 'busy';
+    applySpeakButtons();
+    const pending = api.speak(request);
+    speak.state = 'speaking';
+    applySpeakButtons();
+    try {
+      const result = await pending;
+      if (runId !== speakRun) return { ok: true, stopped: true };
+      if (!result?.ok && !result?.stopped) toast('Falar: ' + (result?.error || 'não deu para falar'));
+      return result || { ok: false };
+    } catch (error) {
+      if (runId === speakRun) toast('Falar: ' + (error?.message || String(error)));
+      return { ok: false, error: error?.message || String(error) };
+    } finally {
+      if (runId === speakRun) { speak.state = 'idle'; applySpeakButtons(); }
+    }
+  }
+
+  function toggleSpeak() {
+    if (!api.speak) return toast('Falar em voz alta indisponível neste build.');
+    if (speak.state === 'busy') return;
+    if (speak.state === 'speaking') { stopSpeaking(); return; }
+    speakRequest({ sessionId: currentSessionId() });
+  }
+
+  // ---------------------------------------------------------------- Modo de voz (orb + microfone + fala)
+  // Botao de voz no compositor: liga o modo de voz explicito (estilo ChatGPT/Claude). Enquanto
+  // ligado: escuta pelo microfone com transcricao ao vivo (hub de parciais), detecta o fim da
+  // fala por silencio, envia o prompt, espera a resposta nova do assistente, fala em voz alta
+  // (skill falar-em-voz -> runtime\falar.ps1) e volta a escutar. Ao encerrar, nada fica ligado.
+  const VOICE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5v3"/><path d="M8 7.5v9"/><path d="M12 4.5v15"/><path d="M16 8v8"/><path d="M20 10.5v3"/></svg>';
+  const VOICE_STATES = {
+    idle: { label: 'Abrindo microfone', hint: 'Preparando o microfone local.' },
+    starting: { label: 'Abrindo microfone', hint: 'Preparando o microfone local.' },
+    listening: { label: 'Ouvindo', hint: 'Fale à vontade. Uma pausa envia o prompt; clique no orb para concluir na hora.' },
+    thinking: { label: 'Pensando', hint: 'Aguardando a resposta do assistente.' },
+    speaking: { label: 'Falando', hint: 'Clique no orb ou em Interromper para responder de novo.' }
+  };
+  const VOICE_SILENCE_MS = 1150;
+  const VOICE_MIN_SPEECH_MS = 280;
+  const VOICE_MAX_MS = 90000;
+  const VOICE_RESTART_MS = 420;
+  const voice = {
+    active: false, state: 'idle', run: 0, sessionId: '', partial: '', finalText: '',
+    stream: null, ctx: null, source: null, proc: null, mute: null, chunks: [], frames: 0, sampleRate: 16000,
+    timer: 0, voicedMs: 0, heardMs: 0, silenceMs: 0, noiseFloor: 0.008, level: 0, pushQueue: Promise.resolve(),
+    unlisten: null
+  };
+  let voiceLevelTimer = 0;
+  let voiceLevelShown = 0;
+  const voiceLog = (...args) => console.info('[051][Voz]', ...args);
+
+  function applyVoiceButtons() {
+    const state = voice.active ? voice.state : 'idle';
+    document.querySelectorAll('.archive-voice').forEach(button => {
+      button.dataset.state = state;
+      button.setAttribute('aria-pressed', String(voice.active));
+      button.setAttribute('aria-label', voice.active ? 'Encerrar modo de voz' : 'Ativar modo de voz');
+      button.title = voice.active
+        ? 'Modo de voz ligado. Clique para encerrar.'
+        : 'Modo de voz (skill falar-em-voz + microfone): fale, o 051 CODE transcreve, envia e fala a resposta. Clique para ligar.';
+      if (button.dataset.icon !== 'voice') {
+        button.innerHTML = VOICE_ICON;
+        button.dataset.icon = 'voice';
+      }
+    });
+  }
+
+  function applyVoiceState() {
+    const layer = document.getElementById('archive-voice-layer');
+    if (layer) {
+      layer.hidden = !voice.active;
+      if (voice.active) {
+        const meta = VOICE_STATES[voice.state] || VOICE_STATES.idle;
+        const visual = voice.state === 'idle' || voice.state === 'starting' ? 'starting' : voice.state;
+        if (layer.dataset.state !== visual) layer.dataset.state = visual;
+        const label = layer.querySelector('.archive-voice-label-text');
+        if (label && label.textContent !== meta.label) label.textContent = meta.label;
+        const hint = layer.querySelector('.archive-voice-hint');
+        if (hint && hint.textContent !== meta.hint) hint.textContent = meta.hint;
+        const primary = layer.querySelector('.archive-voice-primary');
+        const primaryText = voice.state === 'speaking' ? 'Interromper' : voice.state === 'listening' ? 'Concluir fala' : 'Cancelar';
+        if (primary && primary.textContent !== primaryText) primary.textContent = primaryText;
+        const transcript = layer.querySelector('.archive-voice-transcript');
+        if (transcript) {
+          const text = voice.finalText || voice.partial;
+          const shown = text || (voice.state === 'thinking' ? '…' : 'Fale para começar');
+          if (transcript.textContent !== shown) transcript.textContent = shown;
+          transcript.dataset.empty = text ? '0' : '1';
+        }
+      }
+    }
+    applyVoiceButtons();
+  }
+
+  function ensureVoiceOverlay() {
+    let layer = document.getElementById('archive-voice-layer');
+    if (layer) return layer;
+    layer = document.createElement('div');
+    layer.id = 'archive-voice-layer';
+    layer.className = 'archive-voice-layer';
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-modal', 'true');
+    layer.setAttribute('aria-label', 'Modo de voz do 051 CODE');
+    layer.hidden = true;
+    layer.innerHTML = `
+      <div class="archive-voice-head">
+        <span class="archive-voice-badge">051 CODE · MODO DE VOZ</span>
+        <button type="button" class="archive-voice-close" aria-label="Encerrar modo de voz" title="Encerrar modo de voz (Esc)">×</button>
+      </div>
+      <div class="archive-voice-stage">
+        <button type="button" class="archive-voice-orb" aria-label="Orb do modo de voz" title="Clique para concluir a fala, interromper ou cancelar">
+          <span class="archive-voice-ring r1"></span>
+          <span class="archive-voice-ring r2"></span>
+          <span class="archive-voice-ring r3"></span>
+          <span class="archive-voice-core">
+            <span class="archive-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </span>
+        </button>
+        <div class="archive-voice-label"><span class="archive-voice-dot"></span><span class="archive-voice-label-text">Ouvindo</span></div>
+      </div>
+      <div class="archive-voice-panel">
+        <div class="archive-voice-transcript" aria-live="polite" data-empty="1">Fale para começar</div>
+        <div class="archive-voice-hint"></div>
+      </div>
+      <div class="archive-voice-actions">
+        <button type="button" class="archive-voice-action archive-voice-primary">Concluir fala</button>
+        <button type="button" class="archive-voice-action archive-voice-secondary">Encerrar</button>
+      </div>`;
+    layer.querySelector('.archive-voice-orb').onclick = voicePrimaryAction;
+    layer.querySelector('.archive-voice-primary').onclick = voicePrimaryAction;
+    layer.querySelector('.archive-voice-close').onclick = closeVoice;
+    layer.querySelector('.archive-voice-secondary').onclick = closeVoice;
+    document.body.append(layer);
+    return layer;
+  }
+
+  function startVoiceLevelLoop() {
+    if (voiceLevelTimer) return;
+    voiceLevelTimer = setInterval(() => {
+      const layer = document.getElementById('archive-voice-layer');
+      if (!layer || !voice.active) return;
+      let target = 0.08;
+      if (voice.state === 'listening') target = Math.max(0.06, voice.level);
+      else if (voice.state === 'speaking') target = 0.3 + Math.abs(Math.sin(Date.now() / 190)) * 0.48 + Math.random() * 0.14;
+      else if (voice.state === 'thinking') target = 0.1 + Math.abs(Math.sin(Date.now() / 520)) * 0.12;
+      else if (voice.state === 'starting') target = 0.12 + Math.random() * 0.06;
+      voiceLevelShown += (target - voiceLevelShown) * 0.38;
+      layer.style.setProperty('--archive-voice-level', voiceLevelShown.toFixed(3));
+      voice.level *= 0.8;
+    }, 90);
+  }
+
+  function stopVoiceLevelLoop() {
+    clearInterval(voiceLevelTimer);
+    voiceLevelTimer = 0;
+    voiceLevelShown = 0;
+  }
+
+  function setupVoicePartials() {
+    if (voice.unlisten || !api.onVoicePartial) return;
+    voice.unlisten = api.onVoicePartial(payload => {
+      if (!voice.active || voice.state !== 'listening') return;
+      if (!voice.sessionId || payload?.id !== voice.sessionId) return;
+      const text = String(payload.text || '').replace(/\s+/g, ' ').trim();
+      if (!text || text === voice.partial) return;
+      voice.partial = text;
+      applyVoiceState();
+    });
+  }
+
+  function cleanupVoiceAudio() {
+    clearTimeout(voice.timer);
+    voice.timer = 0;
+    const { stream, ctx, source, proc, mute } = voice;
+    voice.stream = voice.ctx = voice.source = voice.proc = voice.mute = null;
+    if (proc) { try { proc.onaudioprocess = null; proc.disconnect(); } catch {} }
+    if (source) { try { source.disconnect(); } catch {} }
+    if (mute) { try { mute.disconnect(); } catch {} }
+    if (stream) { for (const track of stream.getTracks()) { try { track.stop(); } catch {} } }
+    if (ctx) { try { ctx.close(); } catch {} }
+    voice.chunks = [];
+    voice.frames = 0;
+  }
+
+  function pcmBase64FromFloat(input) {
+    const pcm = new Int16Array(input.length);
+    for (let i = 0; i < input.length; i++) {
+      const s = Math.max(-1, Math.min(1, input[i]));
+      pcm[i] = s < 0 ? Math.round(s * 0x8000) : Math.round(s * 0x7fff);
+    }
+    const bytes = new Uint8Array(pcm.buffer);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  }
+
+  function pcmBase64FromChunks(chunks, frames) {
+    const all = new Float32Array(frames);
+    let offset = 0;
+    for (const chunk of chunks) { all.set(chunk, offset); offset += chunk.length; }
+    return pcmBase64FromFloat(all);
+  }
+
+  function voiceFail(message) {
+    toast(message, 12000);
+    if (!voice.active) return;
+    voiceLog('falha:', message);
+    // Erro de microfone/modelo encerra o modo para o operador nao ficar preso na tela.
+    closeVoice();
+  }
+
+  async function startVoiceListening(runId) {
+    if (!voice.active || runId !== voice.run) return;
+    if (voice.state === 'listening' || voice.state === 'starting') return;
+    voice.partial = '';
+    voice.finalText = '';
+    voice.sessionId = '';
+    voice.state = 'starting';
+    applyVoiceState();
+    if (!api.speechTranscribe || !api.speechStatus) return voiceFail('Modo de voz indisponível neste build.');
+    if (!navigator.mediaDevices?.getUserMedia) return voiceFail('Este computador não expôs o microfone para o app.');
+    let status;
+    try { status = await api.speechStatus(); }
+    catch (error) { return voiceFail('Voz: ' + (error?.message || String(error))); }
+    if (runId !== voice.run || !voice.active) return;
+    if (!status?.available) {
+      const detail = status && status.binaryExists === false
+        ? 'binário whisper-cli.exe ausente'
+        : 'modelo do Whisper ausente em ' + ((status?.modelDirs || [])[0] || 'runtime\\whisper\\models');
+      return voiceFail('Modo de voz indisponível: ' + detail + '. Rode tools\\whisper-setup.js para instalar.');
+    }
+    let hub = null;
+    if (api.voiceStart) {
+      try { hub = await api.voiceStart({ language: 'pt' }); } catch { hub = null; }
+    }
+    if (runId !== voice.run || !voice.active) {
+      if (hub?.ok && hub.id) api.voiceCancel?.({ id: hub.id });
+      return;
+    }
+    const hubId = hub?.ok && hub.id ? hub.id : '';
+    voice.sessionId = hubId;
+    if (!hubId) voiceLog('parciais indisponíveis; seguindo só com a transcrição final:', hub?.error || '?');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      if (runId !== voice.run || !voice.active) {
+        for (const track of stream.getTracks()) { try { track.stop(); } catch {} }
+        if (hubId) { api.voiceCancel?.({ id: hubId }); if (voice.sessionId === hubId) voice.sessionId = ''; }
+        return;
+      }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx({ sampleRate: 16000 });
+      await ctx.resume().catch(() => {});
+      const source = ctx.createMediaStreamSource(stream);
+      const proc = ctx.createScriptProcessor(2048, 1, 1);
+      const muteGain = ctx.createGain();
+      muteGain.gain.value = 0;
+      voice.stream = stream; voice.ctx = ctx; voice.source = source; voice.proc = proc; voice.mute = muteGain;
+      voice.chunks = []; voice.frames = 0; voice.sampleRate = ctx.sampleRate || 16000;
+      voice.voicedMs = 0; voice.heardMs = 0; voice.silenceMs = 0; voice.noiseFloor = 0.008;
+      const blockMs = (2048 / voice.sampleRate) * 1000;
+      proc.onaudioprocess = event => {
+        if (voice.proc !== proc || voice.state !== 'listening') return;
+        const input = event.inputBuffer.getChannelData(0);
+        const copy = new Float32Array(input.length);
+        copy.set(input);
+        voice.chunks.push(copy);
+        voice.frames += copy.length;
+        let sum = 0;
+        for (let i = 0; i < copy.length; i += 4) sum += copy[i] * copy[i];
+        const rms = Math.sqrt(sum / Math.max(1, Math.ceil(copy.length / 4)));
+        voice.level = Math.min(1, rms * 11);
+        if (rms > Math.max(0.012, voice.noiseFloor * 3.2)) {
+          voice.voicedMs += blockMs;
+          voice.silenceMs = 0;
+        } else {
+          if (voice.voicedMs < 150) voice.noiseFloor = voice.noiseFloor * 0.92 + rms * 0.08;
+          if (voice.voicedMs >= VOICE_MIN_SPEECH_MS) voice.silenceMs += blockMs;
+        }
+        if (voice.voicedMs >= VOICE_MIN_SPEECH_MS) voice.heardMs = voice.voicedMs;
+        if (voice.sessionId && api.voicePush) {
+          const id = voice.sessionId;
+          const b64 = pcmBase64FromFloat(copy);
+          const rate = voice.sampleRate;
+          voice.pushQueue = voice.pushQueue.then(() => api.voicePush({ id, pcm16Base64: b64, sampleRate: rate })).catch(() => {});
+        }
+        if (voice.heardMs >= VOICE_MIN_SPEECH_MS && voice.silenceMs >= VOICE_SILENCE_MS) finishVoiceTurn();
+      };
+      source.connect(proc);
+      proc.connect(muteGain);
+      muteGain.connect(ctx.destination);
+      for (const track of stream.getAudioTracks()) track.onended = () => { if (voice.state === 'listening' && voice.active) finishVoiceTurn(); };
+      voice.timer = setTimeout(() => {
+        if (voice.state === 'listening' && voice.active) { voiceLog('limite de 90s por fala'); finishVoiceTurn(); }
+      }, VOICE_MAX_MS);
+      voice.state = 'listening';
+      applyVoiceState();
+      voiceLog('escutando | sampleRate:', voice.sampleRate, '| parciais:', voice.sessionId || 'off');
+    } catch (error) {
+      if (hubId) { api.voiceCancel?.({ id: hubId }); if (voice.sessionId === hubId) voice.sessionId = ''; }
+      cleanupVoiceAudio();
+      const name = error?.name || '';
+      voiceFail(name === 'NotAllowedError' || name === 'SecurityError'
+        ? 'Microfone bloqueado: permita o acesso ao microfone nas configurações de privacidade do Windows.'
+        : 'Não foi possível abrir o microfone: ' + (error?.message || String(error)));
+    }
+  }
+
+  async function voiceResumeListening(runId) {
+    if (!voice.active || runId !== voice.run) return;
+    voice.state = 'idle';
+    cleanupVoiceAudio();
+    await sleep(VOICE_RESTART_MS);
+    if (!voice.active || runId !== voice.run) return;
+    startVoiceListening(runId);
+  }
+
+  async function voiceSendPrompt(text) {
+    const editor = composerEditor();
+    if (!editor) return { ok: false, error: 'Abra uma conversa para usar o modo de voz.' };
+    const knownSession = currentSessionId();
+    let baseline = '';
+    if (api.replyId && knownSession) {
+      try { const res = await api.replyId({ sessionId: knownSession }); baseline = res?.id || ''; } catch {}
+    }
+    try {
+      replace(editor, text);
+    } catch (error) {
+      return { ok: false, error: error?.message || 'Não foi possível preencher o compositor.' };
+    }
+    const send = await waitFor(() => {
+      const btn = sendButton();
+      return btn && !btn.disabled ? btn : null;
+    }, 3000, 80);
+    if (!send) return { ok: false, error: 'O botão Enviar não habilitou. Revise o compositor.' };
+    send.click();
+    const sessionId = knownSession || await waitFor(() => currentSessionId(), 5000, 150) || '';
+    if (!sessionId) return { ok: false, error: 'A conversa não abriu depois do envio.' };
+    return { ok: true, sessionId, baseline };
+  }
+
+  async function finishVoiceTurn() {
+    if (voice.state !== 'listening') return;
+    const runId = voice.run;
+    clearTimeout(voice.timer);
+    voice.timer = 0;
+    voice.state = 'thinking';
+    applyVoiceState();
+    const hubId = voice.sessionId;
+    voice.sessionId = '';
+    if (hubId) voice.pushQueue = voice.pushQueue.then(() => api.voiceCancel?.({ id: hubId })).catch(() => {});
+    await sleep(DICTATION_TAIL_MS);
+    if (runId !== voice.run || !voice.active) return;
+    const chunks = voice.chunks;
+    const frames = voice.frames;
+    const rate = voice.sampleRate;
+    cleanupVoiceAudio();
+    if (!frames) return voiceResumeListening(runId);
+    let text = '';
+    try {
+      const result = await api.speechTranscribe({ pcm16Base64: pcmBase64FromChunks(chunks, frames), sampleRate: rate, language: 'pt' });
+      if (runId !== voice.run || !voice.active) return;
+      if (!result?.ok) return voiceFail('Voz: ' + (result?.error || 'falha ao transcrever.'));
+      text = String(result.text || '').replace(/\s+/g, ' ').trim();
+    } catch (error) {
+      if (runId === voice.run && voice.active) voiceFail('Voz: ' + (error?.message || String(error)));
+      return;
+    }
+    if (!text) { voiceLog('nenhuma fala reconhecida; voltando a escutar'); return voiceResumeListening(runId); }
+    voice.finalText = text;
+    voice.partial = '';
+    applyVoiceState();
+    voiceLog('transcrição:', text.slice(0, 140));
+    const sent = await voiceSendPrompt(text);
+    if (runId !== voice.run || !voice.active) return;
+    if (!sent.ok) {
+      toast(sent.error || 'Não foi possível enviar o prompt de voz.', 9000);
+      return voiceResumeListening(runId);
+    }
+    if (!api.replyWait) return voiceResumeListening(runId);
+    const reply = await api.replyWait({ sessionId: sent.sessionId, baseline: sent.baseline || '', timeoutMs: 150000 });
+    if (runId !== voice.run || !voice.active) return;
+    if (!reply?.ok || !reply.text) {
+      if (reply?.error) toast('Voz: ' + reply.error, 9000);
+      return voiceResumeListening(runId);
+    }
+    voice.finalText = String(reply.text);
+    voice.partial = '';
+    voice.state = 'speaking';
+    applyVoiceState();
+    voiceLog('falando resposta | caracteres:', voice.finalText.length);
+    const spoken = await speakRequest({ text: voice.finalText });
+    if (runId !== voice.run || !voice.active) return;
+    if (!spoken?.ok && !spoken?.stopped) toast('Voz: ' + (spoken?.error || 'falha ao falar a resposta.'), 9000);
+    await sleep(280);
+    if (runId === voice.run && voice.active) {
+      voice.state = 'idle';
+      startVoiceListening(runId);
+    }
+  }
+
+  function voicePrimaryAction() {
+    if (!voice.active) return;
+    if (voice.state === 'listening') { finishVoiceTurn(); return; }
+    if (voice.state === 'speaking') {
+      const runId = ++voice.run;
+      api.replyCancel?.();
+      stopSpeaking().then(() => {
+        if (voice.active && runId === voice.run) { voice.state = 'idle'; startVoiceListening(runId); }
+      });
+      return;
+    }
+    // starting/thinking/cancelar: descarta a etapa atual e volta a escutar.
+    const runId = ++voice.run;
+    cleanupVoiceAudio();
+    api.replyCancel?.();
+    if (speak.state !== 'idle') stopSpeaking();
+    voice.sessionId = '';
+    voice.state = 'idle';
+    startVoiceListening(runId);
+  }
+
+  function openVoice() {
+    if (!api.speechTranscribe) return toast('Modo de voz indisponível neste build.');
+    if (voice.active) return;
+    voice.active = true;
+    const runId = ++voice.run;
+    voice.state = 'idle';
+    voice.partial = '';
+    voice.finalText = '';
+    setupVoicePartials();
+    ensureVoiceOverlay();
+    applyVoiceState();
+    startVoiceLevelLoop();
+    voiceLog('modo de voz ligado');
+    startVoiceListening(runId);
+  }
+
+  function closeVoice() {
+    if (!voice.active) return;
+    voice.active = false;
+    voice.run++;
+    voice.state = 'idle';
+    const hubId = voice.sessionId;
+    voice.sessionId = '';
+    if (hubId) api.voiceCancel?.({ id: hubId });
+    api.replyCancel?.();
+    cleanupVoiceAudio();
+    stopVoiceLevelLoop();
+    if (speak.state !== 'idle') stopSpeaking();
+    voice.partial = '';
+    voice.finalText = '';
+    applyVoiceState();
+    voiceLog('modo de voz encerrado');
+  }
+
+  function toggleVoice() {
+    if (voice.active) closeVoice();
+    else openVoice();
+  }
+
+  // Insere os botoes de voz (modo de voz e falar) antes do microfone / Enviar.
+  function mountVoice() {
+    setupVoicePartials();
+    for (const composer of document.querySelectorAll('form[data-component="composer"]')) {
+      try {
+        const actions = composer.querySelector('[data-slot="composer-actions"]');
+        if (!actions) continue;
+        const send = [...actions.querySelectorAll('button[aria-label]')].find(b => /^(Enviar|Send)$/i.test((b.getAttribute('aria-label') || '').trim()));
+        if (!actions.querySelector('.archive-voice')) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'archive-voice';
+          button.onclick = toggleVoice;
+          button.dataset.icon = 'voice';
+          let anchor = actions.querySelector('.archive-speak') || actions.querySelector('.archive-mic') || send || null;
+          while (anchor && anchor.parentNode !== actions) anchor = anchor.parentNode;
+          if (anchor && anchor.parentNode === actions) actions.insertBefore(button, anchor);
+          else actions.prepend(button);
+        }
+        if (!actions.querySelector('.archive-speak')) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'archive-speak';
+          button.onclick = toggleSpeak;
+          button.dataset.icon = 'speak';
+          let anchor = actions.querySelector('.archive-mic') || send || null;
+          while (anchor && anchor.parentNode !== actions) anchor = anchor.parentNode;
+          if (anchor && anchor.parentNode === actions) actions.insertBefore(button, anchor);
+          else actions.prepend(button);
+        }
+      } catch (error) {
+        console.warn('[051][Voz] falha ao montar os botões de voz:', error?.message || String(error));
+      }
+    }
+    applyVoiceButtons();
+    applySpeakButtons();
+  }
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !voice.active) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    closeVoice();
+  }, true);
 
   // ---------------------------------------------------------------- Densidade da barra
   // A barra e nowrap: nunca quebra para segunda linha. Em compositor estreito (ou com label
@@ -1532,7 +2074,7 @@
   const PREFERENCES_TITLE = /^(prefer[êe]ncias|preferences)$/i;
   const ARCHIVE_THEMES = [['tropa', 'Padrão'], ['aurora', 'Aurora'], ['nebula', 'Nebulosa'], ['grid', 'Grade'], ['mono', 'Monocromático']];
   const ARCHIVE_SETTINGS_HTML = `
-    <h3 class="settings-section-title">Archive Code</h3>
+    <h3 class="settings-section-title">051 CODE</h3>
     <div data-component="settings-list">
       <div data-component="settings-row" data-align="start">
         <div data-slot="settings-row-copy">
@@ -1562,11 +2104,11 @@
       </div>
       <div data-component="settings-row">
         <div data-slot="settings-row-copy">
-          <div data-slot="settings-row-title">Tema do Archive</div>
+          <div data-slot="settings-row-title">Tema do 051 CODE</div>
           <div data-slot="settings-row-description">Paleta completa do app: fundo, textos, botões e destaques.</div>
         </div>
         <div data-slot="settings-row-control">
-          <select class="archive-native-select archive-theme" aria-label="Tema do Archive"></select>
+          <select class="archive-native-select archive-theme" aria-label="Tema do 051 CODE"></select>
         </div>
       </div>
       <div data-component="settings-row">
@@ -1625,8 +2167,8 @@
       <div data-component="settings-row" data-align="start">
         <div data-slot="settings-row-copy">
           <div data-slot="settings-row-title">Som do clique</div>
-          <div data-slot="settings-row-description">Escolhe um áudio do PC para cliques, abertura de menus e avisos (MP3, WAV, OGG, M4A, AAC, FLAC, OPUS ou WEBM, até 8 MB). Hover e latido continuam os do Archive.</div>
-          <div class="archive-sound-status"><span class="archive-sound-name">Padrão do Archive</span></div>
+          <div data-slot="settings-row-description">Escolhe um áudio do PC para cliques, abertura de menus e avisos (MP3, WAV, OGG, M4A, AAC, FLAC, OPUS ou WEBM, até 8 MB). Hover e latido continuam os do 051 CODE.</div>
+          <div class="archive-sound-status"><span class="archive-sound-name">Padrão do 051 CODE</span></div>
         </div>
         <div data-slot="settings-row-control">
           <div class="archive-sound-actions">
@@ -1718,7 +2260,7 @@
       const soundClear = section.querySelector('.archive-sound-clear');
       const hasClickSound = !!(settings && settings.clickSound);
       if (soundName) {
-        const label = hasClickSound ? (settings.clickSoundName || 'Som personalizado') : 'Padrão do Archive';
+        const label = hasClickSound ? (settings.clickSoundName || 'Som personalizado') : 'Padrão do 051 CODE';
         if (soundName.textContent !== label) soundName.textContent = label;
       }
       if (soundClear && soundClear.hidden === hasClickSound) soundClear.hidden = !hasClickSound;
@@ -2027,7 +2569,7 @@
     block.className = 'archive-ext-skills';
     block.innerHTML = `
       <div class="archive-ext-skills-head">
-        <span class="settings-extension-heading text-13-medium">Archive Code · Biblioteca de habilidades</span>
+        <span class="settings-extension-heading text-13-medium">051 CODE · Biblioteca de habilidades</span>
         <span class="archive-ext-skills-count text-13-regular">Carregando…</span>
       </div>
       <div class="archive-ext-skills-tools">
@@ -2327,7 +2869,7 @@
       const mark = document.createElement('div');
       mark.className = 'archive-wordmark';
       mark.setAttribute('aria-hidden', 'true');
-      mark.innerHTML = '<span class="archive-wordmark-mark">A</span><span class="archive-wordmark-name">ARCHIVE</span><span class="archive-wordmark-code">CODE</span>';
+      mark.innerHTML = '<span class="archive-wordmark-mark">051</span><span class="archive-wordmark-name">CODE</span><span class="archive-wordmark-code">VAZAMENTOS</span>';
       host.append(mark);
     }
   }
@@ -2341,11 +2883,11 @@
       const bar = document.createElement('div');
       bar.className = 'archive-tools';
       bar.setAttribute('role', 'toolbar');
-      bar.setAttribute('aria-label', 'Archive Code');
+      bar.setAttribute('aria-label', '051 CODE');
       bar.innerHTML = `
         <span class="archive-proxy" title="Estado da rede (WARP/Tor)">…</span>
         <button type="button" class="archive-rotate" title="Rotacionar o IP pelo método escolhido no botão Rede (na barra)">Rotacionar IP</button>
-        <button type="button" class="archive-autowarp" aria-pressed="false" title="Auto-rotação: ao aparecer a mensagem de limite grátis no chat, troca o IP pelo método escolhido e envia a continuação">Auto-rotação</button>
+        <button type="button" class="archive-autowarp" aria-pressed="false" title="Auto-rotação: ao aparecer a mensagem de limite grátis no chat, troca o IP pelo Cloudflare WARP e envia a continuação">Auto-rotação</button>
         <button type="button" class="archive-system" title="Voltar à conexão normal do computador (sem WARP/Tor/VPN)">Internet normal</button>
         <button type="button" class="archive-jailbreak" title="Cria uma conversa nova com a skill jailbreak-creator-v12: entrevista curta com persona, apelido e nível de agressividade personalizados">Criar Jailbreak</button>
         <button type="button" class="archive-improve" title="Reescreve o prompt do compositor: usa o modelo conectado e cai para organização local se a IA falhar">✦ Melhorar</button>
@@ -2360,6 +2902,7 @@
       if (settings) apply(settings);
     }
     mountMic();
+    mountVoice();
     mountNativeSettings();
     mountExtensions();
     pruneDesktopMenu();
@@ -2398,5 +2941,5 @@
   setInterval(warpStatus, 15000);
   setInterval(checkAutoWarp, 5000);
 
-  window.addEventListener('error', event => { console.error('[Archive] erro na página:', event.message); });
+  window.addEventListener('error', event => { console.error('[051] erro na página:', event.message); });
 })();

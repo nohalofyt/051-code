@@ -1,4 +1,4 @@
-// Archive Code — camada visual do skin Infinity:
+// 051 CODE — camada visual do skin Infinity:
 // canvas ambiente, halo/onda de cor, hero (icone do EXE + titulo com scramble),
 // sidebar, tela de boas-vindas (primeira execucao), Aparência e desempenho
 // (8 temas do Infinity, desempenho, conta), splash e persistencia de aparencia.
@@ -15,7 +15,7 @@
   const LOGO_SRC = './archive-icon.png';
   const BRAND_SRC = './archive-wordmark.svg';
   const CHAR_SET = '!@#$%^*_+=-<>/?[]01#X';
-  const PHRASES = ['Archive Code', 'Criar.', 'Perguntar.', 'Construir.', 'Explorar.'];
+  const PHRASES = ['051 CODE', 'Criar.', 'Perguntar.', 'Construir.', 'Explorar.'];
 
   // Os 8 temas do Infinity (mesmas paletas do app original).
   const INFINITY_THEMES = [
@@ -818,9 +818,9 @@
     const row = document.createElement('div');
     row.className = 'gb-v6-sb-brand-row';
     row.innerHTML = [
-      '<button type="button" class="gb-v6-sb-brand" aria-label="Archive Code">',
+      '<button type="button" class="gb-v6-sb-brand" aria-label="051 CODE">',
       '<span class="gb-v6-sb-logo-box"><img class="gb-v6-sb-logo-img" alt="" src="' + LOGO_SRC + '"></span>',
-      '<span class="gb-v6-sb-brand-copy"><span class="gb-v6-sb-brand-name">Archive Code</span></span>',
+      '<span class="gb-v6-sb-brand-copy"><span class="gb-v6-sb-brand-name">051 CODE</span></span>',
       '</button>',
       '<button type="button" class="gb-v6-sb-collapse-btn" aria-label="Recolher barra lateral" title="Recolher barra lateral">',
       '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M8.75 3.5 5.25 7l3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -869,7 +869,7 @@
       if (!foot) {
         foot = document.createElement('div');
         foot.className = 'gb-inf-settings-footer';
-        foot.innerHTML = '<span>Archive Code</span><span data-gb-skin-label></span>';
+        foot.innerHTML = '<span>051 CODE</span><span data-gb-skin-label></span>';
         nav.append(foot);
       }
       const label = foot.querySelector('[data-gb-skin-label]');
@@ -1377,7 +1377,7 @@
     return [
       '<div class="gb-welcome-card" role="dialog" aria-modal="true" aria-labelledby="gb-welcome-title">',
       '<div class="gb-welcome-head">',
-      '<span class="gb-welcome-brand"><img src="' + LOGO_SRC + '" alt=""><span>Archive Code</span></span>',
+      '<span class="gb-welcome-brand"><img src="' + LOGO_SRC + '" alt=""><span>051 CODE</span></span>',
       '<button type="button" class="gb-welcome-skip" data-gb-welcome="skip">Pular configuração</button>',
       '</div>',
       '<div class="gb-welcome-dots" aria-hidden="true">' + Array.from({ length: WELCOME_STEPS }, (_, i) => '<i data-gb-welcome-dot="' + (i + 1) + '"></i>').join('') + '</div>',
@@ -1385,7 +1385,7 @@
       '<section class="gb-welcome-step" data-gb-welcome-step="1">',
       '<div class="gb-welcome-hero"><span class="gb-welcome-hero-ring"></span><img class="gb-welcome-hero-icon" src="' + LOGO_SRC + '" alt=""></div>',
       '<p class="gb-welcome-kicker">Primeira execução</p>',
-      '<h1 class="gb-welcome-title" id="gb-welcome-title">Bem-vindo ao Archive Code</h1>',
+      '<h1 class="gb-welcome-title" id="gb-welcome-title">Bem-vindo ao 051 CODE</h1>',
       '<p class="gb-welcome-lead">Seu workspace de código e criação neste PC. Em menos de um minuto: seu nome, sua foto e o que está tocando agora.</p>',
       '<div class="gb-welcome-list"><span><i>1</i> Nome e foto</span><span><i>2</i> Música no PC</span><span><i>3</i> Versão do app</span></div>',
       '<div class="gb-welcome-actions"><button type="button" class="gb-welcome-primary" data-gb-welcome="next">Começar <span aria-hidden="true">→</span></button></div>',
@@ -1423,11 +1423,11 @@
       '<p class="gb-welcome-lead">Seu perfil está salvo. Boa sessão.</p>',
       '<div class="gb-welcome-update" data-gb-welcome-update data-state="idle">',
       '<img src="' + LOGO_SRC + '" alt="">',
-      '<span class="gb-welcome-update-copy"><span class="gb-welcome-update-title">Archive Code <span data-gb-welcome-version>v2.15.1</span></span><span class="gb-welcome-update-sub" data-gb-welcome-update-msg>Procurando atualizações…</span></span>',
+      '<span class="gb-welcome-update-copy"><span class="gb-welcome-update-title">051 CODE <span data-gb-welcome-version>v2.15.1</span></span><span class="gb-welcome-update-sub" data-gb-welcome-update-msg>Procurando atualizações…</span></span>',
       '<span class="gb-welcome-update-dot" aria-hidden="true"></span>',
       '</div>',
       '<div class="gb-welcome-summary" data-gb-welcome-summary></div>',
-      '<div class="gb-welcome-actions"><button type="button" class="gb-welcome-back" data-gb-welcome="back">Voltar</button><button type="button" class="gb-welcome-primary gb-welcome-finish" data-gb-welcome="finish">Abrir o Archive Code <span aria-hidden="true">→</span></button></div>',
+      '<div class="gb-welcome-actions"><button type="button" class="gb-welcome-back" data-gb-welcome="back">Voltar</button><button type="button" class="gb-welcome-primary gb-welcome-finish" data-gb-welcome="finish">Abrir o 051 CODE <span aria-hidden="true">→</span></button></div>',
       '</section>',
       '</div>'
     ].join('');
@@ -1678,7 +1678,7 @@
         '<div class="gb-hero-logo-wrap" data-infinity>',
         '<div class="gb-hero-logo-aura" aria-hidden="true"></div>',
         '<img alt="" aria-hidden="true" class="gb-hero-logo-slice">',
-        '<img class="gb-hero-logo-img" alt="Archive Code">',
+        '<img class="gb-hero-logo-img" alt="051 CODE">',
         '</div>',
         '<div class="gb-glitch-title-row"><span class="gb-glitch-title"></span></div>',
       ].join('');
@@ -1862,7 +1862,7 @@
     rail.className = 'gb-v6-sb-rail';
     rail.innerHTML = [
       '<div class="gb-v6-sb-rail-top">',
-      '<span class="gb-v6-sb-rail-logo"><img alt="Archive Code" src="' + LOGO_SRC + '"></span>',
+      '<span class="gb-v6-sb-rail-logo"><img alt="051 CODE" src="' + LOGO_SRC + '"></span>',
       '<button type="button" class="gb-v6-sb-rail-expand" data-gb-sb-rail="expand" aria-label="Expandir barra lateral" title="Expandir barra lateral"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5.25 3.5 8.75 7l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>',
       '<button type="button" class="gb-v6-sb-rail-avatar" data-gb-sb-rail="account" aria-label="Perfil e configurações" title="Perfil e configurações"><img alt=""></button>',
       '</div>',

@@ -1,4 +1,4 @@
-// Instala o motor de ditado do Archive Code (whisper.cpp) e o modelo ggml no local esperado.
+// Instala o motor de ditado do 051 CODE (whisper.cpp) e o modelo ggml no local esperado.
 // Uso: <node> tools/whisper-setup.js [--install <dir>] [--model ggml-large-v3-turbo-q5_0.bin] [--force]
 // - Binario + DLLs vao para <source>/runtime/whisper (o build copia para a instalacao).
 // - Modelo vai para <install>/runtime/whisper/models (o build nao apaga essa pasta).
@@ -24,7 +24,7 @@ const KEEP = /^(whisper-cli\.exe|whisper\.dll|ggml\.dll|ggml-base\.dll|ggml-cpu-
 const project = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const flag = name => { const i = args.indexOf(name); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : null; };
-const install = typeof flag('--install') === 'string' ? flag('--install') : (process.env.ARCHIVE_INSTALL || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Programs', 'ArchiveOpencode'));
+const install = typeof flag('--install') === 'string' ? flag('--install') : (process.env.ARCHIVE_INSTALL || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Programs', '051Code'));
 const modelName = typeof flag('--model') === 'string' ? flag('--model') : 'ggml-large-v3-turbo-q5_0.bin';
 const force = !!flag('--force');
 const binDir = path.join(project, 'runtime', 'whisper');

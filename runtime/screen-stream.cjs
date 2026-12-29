@@ -1,4 +1,4 @@
-// Archive Code - visao em tempo real: stream continuo de tela em processo persistente.
+// 051 CODE - visao em tempo real: stream continuo de tela em processo persistente.
 // Mantem um unico PowerShell (screen-stream.ps1) capturando em thread propria e servindo
 // JPEG/MJPEG em 127.0.0.1; frame() le o ultimo frame ja codificado (sem spawn por acao).
 'use strict';

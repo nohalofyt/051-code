@@ -42,9 +42,10 @@ module.exports = function createSettings(profile) {
       instructions: text,
       instructionsRevision: hash(text),
       instructionsPath: instructionsFile,
-      // Troca de IP: 'warp' usa o Cloudflare WARP; 'tor' usa o proxy HTTP do Tor;
-      // 'custom' executa um comando do operador. Metodo local aposentado cai em 'tor'.
-      ipMethod: IP_METHODS.includes(saved.ipMethod) ? saved.ipMethod : 'tor',
+      // Troca de IP: 'warp' (padrão, igual ao Archive) usa o Cloudflare WARP pelo túnel;
+      // 'tor' usa o proxy HTTP do Tor; 'custom' executa um comando do operador. Metodo
+      // local aposentado cai em 'warp'.
+      ipMethod: IP_METHODS.includes(saved.ipMethod) ? saved.ipMethod : 'warp',
       autoUpdate: saved.autoUpdate !== false,
       ipCommand: command(saved.ipCommand),
       ipRestore: command(saved.ipRestore),
@@ -101,7 +102,7 @@ module.exports = function createSettings(profile) {
       wallpaper: value.wallpaper === undefined ? current.wallpaper : !!value.wallpaper,
       compact: value.compact === undefined ? current.compact : !!value.compact,
       instructionsEnabled: value.instructionsEnabled === undefined ? current.instructionsEnabled : !!value.instructionsEnabled,
-      ipMethod: value.ipMethod === undefined ? current.ipMethod : (IP_METHODS.includes(value.ipMethod) ? value.ipMethod : 'tor'),
+      ipMethod: value.ipMethod === undefined ? current.ipMethod : (IP_METHODS.includes(value.ipMethod) ? value.ipMethod : 'warp'),
       autoUpdate: value.autoUpdate === undefined ? current.autoUpdate : !!value.autoUpdate,
       ipCommand: value.ipCommand === undefined ? current.ipCommand : command(value.ipCommand),
       ipRestore: value.ipRestore === undefined ? current.ipRestore : command(value.ipRestore),

@@ -1,4 +1,4 @@
-// Tor do Archive Code: sobe o tor.exe do Tor Browser (ou o firefox.exe renomeado indicado pelo
+// Tor do 051 CODE: sobe o tor.exe do Tor Browser (ou o firefox.exe renomeado indicado pelo
 // operador), rotaciona o circuito com NEWNYM no ControlPort e confirma o IP de saida pelo SOCKS.
 // Nenhum driver proprio: o tor.exe e o binario oficial do Tor Project, lancado como processo
 // comum do usuario. O estado (ultimo IP e a senha de controle) fica em <profile>/tor-state.json
@@ -24,10 +24,10 @@ const DEFAULT_HTTP_PORT = 9052;
 function defaultProfile() {
   if (process.platform !== 'win32') {
     const share = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
-    return process.env.ARCHIVE_PROFILE_ROOT || path.join(share, 'ai.archive.desktop');
+    return process.env.ARCHIVE_PROFILE_ROOT || path.join(share, 'ai.051code.desktop');
   }
   const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-  return process.env.ARCHIVE_PROFILE_ROOT || path.join(appData, 'ai.archive.desktop');
+  return process.env.ARCHIVE_PROFILE_ROOT || path.join(appData, 'ai.051code.desktop');
 }
 
 // O Tor Browser atual guarda o binario do Tor em Browser\TorBrowser\Tor\tor.exe e o navegador
@@ -296,7 +296,7 @@ function createTorController({
         await sleep(1500);
       }
       adopted = false;
-      throw Error('O Tor que ja estava rodando nao concluiu o bootstrap em 90 s' + (lastError ? ': ' + lastError.message : '') + '. Veja tor.log no perfil do Archive Code.');
+      throw Error('O Tor que ja estava rodando nao concluiu o bootstrap em 90 s' + (lastError ? ': ' + lastError.message : '') + '. Veja tor.log no perfil do 051 CODE.');
     }
     const hash = await ensurePassword(torExe);
     fs.mkdirSync(dataDir, { recursive: true });
@@ -325,7 +325,7 @@ function createTorController({
         if (portConflict) {
           throw Error('Ja existe outro Tor usando as portas ' + socksPort + '/' + httpPort + '/' + controlPort + '. Feche o outro Tor ou use o que ja esta rodando. Log do Tor: ' + tail);
         }
-        throw Error('O tor.exe encerrou antes de bootstrapar. Veja tor.log no perfil do Archive Code.' + (tail ? ' Ultimas linhas: ' + tail : ''));
+        throw Error('O tor.exe encerrou antes de bootstrapar. Veja tor.log no perfil do 051 CODE.' + (tail ? ' Ultimas linhas: ' + tail : ''));
       }
       try {
         const out = await control(['GETINFO status/bootstrap-phase']);
@@ -409,7 +409,7 @@ function createTorController({
           Reason: observed ? 'unchanged' : 'network', Attempts: attempts, Strategy: 'tor-newnym',
           Message: observed
             ? 'O circuito nao mudou o IP de saida (' + observed + '). Tente rotacionar de novo em alguns segundos.'
-            : 'O Tor subiu, mas a sonda nao confirmou o IP de saida. Veja tor.log no perfil do Archive Code.'
+            : 'O Tor subiu, mas a sonda nao confirmou o IP de saida. Veja tor.log no perfil do 051 CODE.'
         };
       }
       lastIp = observed;

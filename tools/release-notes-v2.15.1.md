@@ -1,4 +1,4 @@
-## Archive Code 2.15.1
+## 051 CODE 2.15.1
 
 ### Configurações
 - Tela de Configurações no visual do Infinity ao vivo (cascade gb-mac + studio): rail arredondado, itens de uma linha, grupos Aplicativo / Conexões e projetos / Sistema, busca nativa, switches com resposta ao clique e layout responsivo para janela estreita (<= 799px).
@@ -18,5 +18,5 @@
 - Barra do compositor em uma linha (nowrap), Novo chat real, Marketplace e Suporte fora da lateral.
 
 ### Instalação
-Baixe o `ArchiveCode-Setup.exe` abaixo e execute. O SHA-256 está em `ArchiveCode-Setup.exe.sha256` e no `digest` do asset no GitHub.
+Baixe o `051Code-Setup.exe` abaixo e execute. O SHA-256 está em `051Code-Setup.exe.sha256` e no `digest` do asset no GitHub.
 SHA-256: `9de16f89730cc7a8bd7164388055fdd39300ec01f420549a8b55f5ca963133d1` (988062208 bytes)

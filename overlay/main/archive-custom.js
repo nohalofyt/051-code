@@ -16,7 +16,7 @@ const projectLib=require(path.join(root,'runtime','project.cjs'));
 const skillsLib=require(path.join(root,'runtime','archive-skills.cjs'));
 const speech=require(path.join(root,'runtime','speech.cjs'));
 const paths=globalThis.archivePaths;
-const { SERVICE_FILE }=require(path.join(root,'runtime','paths.cjs'));
+const { SERVICE_FILE, DEFAULT_PORT }=require(path.join(root,'runtime','paths.cjs'));
 const profile=paths.config;
 const settings = createSettings(profile);
 const read = settings.read;
@@ -29,17 +29,18 @@ const preferencesFile = path.join(profile, 'archive-ui.json');
 const autoWarpFile = path.join(profile, 'archive-auto-warp.json');
 
 // Auto-rotação: o daemon AutoWARP (runtime/autowarp.mjs, upstream ckfranckk/autowarp) é o
-// motor padrão. Ele vigia os serviços locais da família OpenCode pelo arquivo de serviço,
-// detecta o limite grátis, troca o IP pelo Cloudflare WARP até sair um IP novo e reenvia a
+// motor padrão. Ele vigia só o arquivo de serviço do próprio 051 CODE, detecta o limite
+// grátis, troca o IP pelo Cloudflare WARP (modo túnel) até sair um IP novo e reenvia a
 // continuação na mesma sessão. O perfil guarda só o liga/desliga; arquivo ausente = ligado.
 const autoWarpScript = path.join(root, 'runtime', 'autowarp.mjs');
 
+// Estado do AutoWARP só do 051 CODE: %LOCALAPPDATA%\051code-autowarp (Windows) ou
+// $XDG_STATE_HOME/051code-autowarp. Nada de %LOCALAPPDATA%\autowarp nem de estado do Archive.
 function autoWarpStateDir() {
-  if (process.env.AUTOWARP_STATE_DIR) return process.env.AUTOWARP_STATE_DIR;
   if (process.platform === 'win32') {
-    return path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'autowarp');
+    return path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), '051code-autowarp');
   }
-  return path.join(process.env.XDG_STATE_HOME || path.join(os.homedir(), '.local', 'state'), 'autowarp');
+  return path.join(process.env.XDG_STATE_HOME || path.join(os.homedir(), '.local', 'state'), '051code-autowarp');
 }
 
 function autoWarpDaemonPid() {
@@ -88,7 +89,7 @@ function runAutoWarpCli(args, timeoutMs = 15000) {
 
 // Carimbo do runtime/autowarp.mjs que subiu o daemon: o daemon é destacado e sobrevive ao
 // update do app; se o script mudar, o daemon antigo continua rodando o código velho (foi o
-// que manteve o WARP fora do modo proxy depois do update). O carimbo força a reciclagem.
+// que manteve o WARP fora do modo túnel depois do update). O carimbo força a reciclagem.
 const autoWarpStampFile = path.join(autoWarpStateDir(), 'archive-script.json');
 
 function autoWarpScriptStamp() {
@@ -120,15 +121,15 @@ function startAutoWarpDaemon() {
   if (!fs.existsSync(autoWarpScript)) return false;
   const { command, env } = autoWarpRunner();
   try {
-    // Destacado e sem stdio; não morre com o app. O estado fica no diretório padrão do CLI
-    // (%LOCALAPPDATA%\autowarp) — nada de AUTOWARP_STATE_DIR aqui — para o pid ser único e o
-    // daemon ser o mesmo entre o app e `autowarp.cmd`; o toggle ou `autowarp stop` encerram.
+    // Destacado e sem stdio; não morre com o app. O estado fica no diretório do 051 CODE
+    // (%LOCALAPPDATA%\051code-autowarp), o mesmo que o CLI usa por padrão; o toggle ou
+    // `autowarp stop` encerram.
     writeAutoWarpStamp();
     const child = spawn(command, [autoWarpScript, '__daemon'], { detached: true, stdio: 'ignore', windowsHide: true, env });
     child.unref();
     return true;
   } catch (error) {
-    console.error('[Archive] AutoWARP: falha ao iniciar o daemon:', error?.message || String(error));
+    console.error('[051] AutoWARP: falha ao iniciar o daemon:', error?.message || String(error));
     return false;
   }
 }
@@ -190,7 +191,7 @@ function serviceEndpoint(cfg) {
     } catch {}
   }
   if (Number.isInteger(cfg?.port) && cfg.port > 0) return 'http://127.0.0.1:' + cfg.port;
-  return 'http://127.0.0.1:3088';
+  return 'http://127.0.0.1:' + DEFAULT_PORT;
 }
 
 function check(event) {
@@ -203,10 +204,10 @@ async function api(route, method='GET', body, timeout=12000) {
   try {
     cfg = JSON.parse(fs.readFileSync(paths.service, 'utf8'));
   } catch {
-    throw new Error('O serviço local do Archive Code ainda não iniciou. Aguarde alguns segundos e tente novamente.');
+    throw new Error('O serviço local do 051 CODE ainda não iniciou. Aguarde alguns segundos e tente novamente.');
   }
   if (!cfg || typeof cfg.password !== 'string' || !cfg.password) {
-    throw new Error('O serviço local do Archive Code não retornou credenciais válidas.');
+    throw new Error('O serviço local do 051 CODE não retornou credenciais válidas.');
   }
   const auth = Buffer.from('opencode:'+cfg.password).toString('base64');
   let response;
@@ -217,8 +218,8 @@ async function api(route, method='GET', body, timeout=12000) {
       ...(body === undefined ? {} : {body:JSON.stringify(body)})
     });
   } catch (error) {
-    if (error?.name === 'TimeoutError') throw new Error('O serviço local do Archive Code demorou demais para responder.');
-    throw new Error('O serviço local do Archive Code não respondeu. Verifique se ele está em execução.');
+    if (error?.name === 'TimeoutError') throw new Error('O serviço local do 051 CODE demorou demais para responder.');
+    throw new Error('O serviço local do 051 CODE não respondeu. Verifique se ele está em execução.');
   }
   if (!response.ok) {
     let detail = '';
@@ -234,10 +235,10 @@ async function serviceRequest(method, route, body, timeout=15000) {
   try {
     cfg = JSON.parse(fs.readFileSync(paths.service, 'utf8'));
   } catch {
-    return { status: 0, data: { message: 'O serviço local do Archive Code ainda não iniciou. Aguarde alguns segundos e tente novamente.' } };
+    return { status: 0, data: { message: 'O serviço local do 051 CODE ainda não iniciou. Aguarde alguns segundos e tente novamente.' } };
   }
   if (!cfg || typeof cfg.password !== 'string' || !cfg.password) {
-    return { status: 0, data: { message: 'O serviço local do Archive Code não retornou credenciais válidas.' } };
+    return { status: 0, data: { message: 'O serviço local do 051 CODE não retornou credenciais válidas.' } };
   }
   const auth = Buffer.from('opencode:'+cfg.password).toString('base64');
   let response;
@@ -248,8 +249,8 @@ async function serviceRequest(method, route, body, timeout=15000) {
       ...(body === undefined ? {} : {body:JSON.stringify(body)})
     });
   } catch (error) {
-    if (error?.name === 'TimeoutError') return { status: 0, data: { message: 'O serviço local do Archive Code demorou demais para responder.' } };
-    return { status: 0, data: { message: 'O serviço local do Archive Code não respondeu. Verifique se ele está em execução.' } };
+    if (error?.name === 'TimeoutError') return { status: 0, data: { message: 'O serviço local do 051 CODE demorou demais para responder.' } };
+    return { status: 0, data: { message: 'O serviço local do 051 CODE não respondeu. Verifique se ele está em execução.' } };
   }
   let data;
   try { data = await response.json(); }
@@ -295,9 +296,9 @@ function ensureProjectSync(dir) {
   try {
     const result = skillsLib.syncProject(dir, paths);
     syncedProject = dir;
-    if (result.copied || result.updated) console.log('[Archive] .opencode sincronizado em', result.root, '(' + result.skills + ' skills)');
+    if (result.copied || result.updated) console.log('[051] .opencode sincronizado em', result.root, '(' + result.skills + ' skills)');
   } catch (error) {
-    console.error('[Archive] Falha ao sincronizar .opencode:', error.message);
+    console.error('[051] Falha ao sincronizar .opencode:', error.message);
   }
 }
 
@@ -460,7 +461,7 @@ ipcMain.handle('archive:open-external', async (event, request) => {
 });
 
 // Tor: escolhe o tor.exe do Tor Browser (ou o firefox.exe, binario Tor) e grava em archive-ui.json.
-// Proxifier: gera o perfil .ppx com regra so para ArchiveCode.exe + opencode-cli.exe via
+// Proxifier: gera o perfil .ppx com regra so para 051Code.exe + opencode-cli.exe via
 // SOCKS do Tor (9050) e abre no Proxifier se ele estiver instalado. Usa o MESMO controller
 // de Tor do network.cjs (uma senha de controle, um processo) e garante o Tor no ar.
 ipcMain.handle('archive:proxifier-profile', async (event) => {
@@ -472,7 +473,7 @@ ipcMain.handle('archive:proxifier-profile', async (event) => {
     torStarted = true;
   } catch {}
   const executables = [
-    path.join(root, 'electron', 'ArchiveCode.exe'),
+    path.join(root, 'electron', '051Code.exe'),
     paths.cli || path.join(root, 'electron', 'resources', 'opencode-cli.exe'),
     path.join(root, 'runtime', 'node.exe')
   ].filter(file => fs.existsSync(file));
@@ -509,9 +510,13 @@ ipcMain.handle('archive:warp', async event => {
   return network.status();
 });
 
-ipcMain.handle('archive:rotate', async event => {
+ipcMain.handle('archive:rotate', async (event, overrides) => {
   check(event);
-  return network.rotate();
+  // Reserva do Auto WARP pede { ipMethod: 'warp' } para trocar pelo WARP mesmo com outro
+  // método escolhido no painel Rede; o botão Rotacionar IP chama sem argumento.
+  const method = overrides && typeof overrides === 'object' ? overrides.ipMethod : '';
+  const options = ['warp', 'tor', 'auto', 'custom'].includes(method) ? { ipMethod: method } : undefined;
+  return network.rotate(options);
 });
 
 ipcMain.handle('archive:system', async event => {
@@ -915,7 +920,7 @@ function buildConversationExport(session, messages) {
       assistantCount++;
       const model = modelName(msg.model);
       if (model) models.add(model);
-      let block = prefix + 'ARCHIVE CODE' + (model ? ' · ' + model : '') + '\n';
+      let block = prefix + '051 CODE' + (model ? ' · ' + model : '') + '\n';
       if (bodyParts.length) block += bodyParts.join('\n') + '\n';
       if (error) block += '  ✖ erro: ' + oneLine(error.message || error.type || 'falha sem detalhe', 300) + '\n';
       push(block + '\n');
@@ -940,7 +945,7 @@ function buildConversationExport(session, messages) {
   const header = [];
   const row = (label, value) => { if (value !== '' && value !== null && value !== undefined) header.push(label.padEnd(17) + ': ' + value); };
   header.push('================================================================');
-  header.push(' ARCHIVE CODE — CONVERSA EXPORTADA EM TXT');
+  header.push(' 051 CODE — CONVERSA EXPORTADA EM TXT');
   header.push('================================================================');
   row('Título', title);
   row('Sessão', session?.id || '');
@@ -1026,7 +1031,7 @@ ipcMain.handle('archive:export-chat', async (event, payload) => {
   if (!built.text.trim()) throw new Error('Nada para exportar nesta conversa.');
   const now = new Date();
   const dateTag = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
-  const rawName = String('Conversa - ' + (session?.title || 'Archive Code') + ' - ' + dateTag)
+  const rawName = String('Conversa - ' + (session?.title || '051 CODE') + ' - ' + dateTag)
     .replace(/[<>:"/\\|?*\x00-\x1f]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 100) || 'archive-chat';
   const options = {
     title: 'Salvar conversa em TXT',
@@ -1151,7 +1156,7 @@ ipcMain.handle('archive:ext-folder', async (event, target) => {
 ipcMain.handle('archive:relaunch', async event => {
   check(event);
   setTimeout(() => {
-    try { app.relaunch(); } catch (error) { console.error('[Archive] relaunch falhou:', error?.message || String(error)); }
+    try { app.relaunch(); } catch (error) { console.error('[051] relaunch falhou:', error?.message || String(error)); }
     app.exit(0);
   }, 80);
   return { ok: true };
@@ -1173,6 +1178,201 @@ ipcMain.handle('archive:speech-transcribe', async (event, request) => {
     language: typeof req.language === 'string' && req.language ? req.language : 'pt',
     timeoutMs: Number(req.timeoutMs) || 180000
   }, { paths });
+});
+
+// Falar em voz alta: responde com a ultima resposta do assistente (botao do alto-falante)
+// ou com um texto direto (modo de voz). Chama runtime\falar.ps1 (edge-tts neural + ffplay,
+// fallback SAPI do Windows). O invoke so resolve quando a fala termina; {stop:true} interrompe.
+let speakProc = null;
+let speakGeneration = 0;
+function stopSpeak() {
+  const proc = speakProc;
+  speakProc = null;
+  if (!proc || proc.exitCode !== null) return;
+  proc.archiveStopped = true;
+  try { spawn('taskkill', ['/pid', String(proc.pid), '/T', '/F'], { windowsHide: true }); } catch {}
+}
+
+function speechScript() {
+  const candidates = [path.join(root, 'runtime', 'falar.ps1'), path.join(paths.config, 'tools', 'falar.ps1')];
+  return candidates.find(file => { try { return fs.statSync(file).isFile(); } catch { return false; } }) || '';
+}
+
+function textOfMessage(message) {
+  return (message?.content || [])
+    .filter(part => part?.type === 'text' && typeof part.text === 'string')
+    .map(part => part.text).join('\n').trim();
+}
+
+async function latestAssistantText(hintSessionId) {
+  let sid = typeof hintSessionId === 'string' && /^ses_[A-Za-z0-9]+$/.test(hintSessionId) ? hintSessionId : '';
+  if (!sid) {
+    const list = await api('/api/session');
+    const sessions = Array.isArray(list?.data) ? list.data : [];
+    const seen = s => Number(s?.time?.viewed) || Number(s?.time?.updated) || 0;
+    sid = [...sessions].sort((a, b) => seen(b) - seen(a))[0]?.id || '';
+  }
+  if (!sid) throw new Error('Nenhuma conversa aberta para falar.');
+  const result = await api(`/api/session/${encodeURIComponent(sid)}/message?order=desc&limit=40`);
+  const messages = Array.isArray(result?.data) ? result.data : [];
+  const pick = (completedOnly, allowTool) => {
+    for (const message of messages) {
+      if (message?.type !== 'assistant') continue;
+      if (completedOnly && !message?.time?.completed) continue;
+      const hasTool = (message.content || []).some(part => part?.type === 'tool');
+      if (hasTool && !allowTool) continue;
+      const text = textOfMessage(message);
+      if (text) return text;
+    }
+    return '';
+  };
+  const text = pick(true, false) || pick(false, false) || pick(true, true) || pick(false, true);
+  if (!text) throw new Error('Essa conversa ainda não tem resposta do assistente para falar.');
+  return text;
+}
+
+ipcMain.handle('archive:speak', async (event, request) => {
+  check(event);
+  const req = request && typeof request === 'object' ? request : {};
+  const generation = ++speakGeneration;
+  stopSpeak();
+  if (req.stop) return { ok: true, stopped: true };
+  let text = typeof req.text === 'string' ? req.text.trim().slice(0, 120000) : '';
+  if (!text) {
+    try { text = await latestAssistantText(req.sessionId); }
+    catch (error) { return { ok: false, error: error?.message || String(error) }; }
+  }
+  // Outro clique chegou enquanto buscava a resposta (o botao ja virou "parar"): nao fala.
+  if (generation !== speakGeneration) return { ok: true, stopped: true };
+  if (!text) return { ok: false, error: 'Nenhum texto para falar.' };
+  const script = speechScript();
+  if (!script) return { ok: false, error: 'Script de voz ausente em runtime\\falar.ps1.' };
+  const tmp = path.join(os.tmpdir(), 'archive-falar-' + process.pid + '-' + Date.now() + '.txt');
+  fs.writeFileSync(tmp, text, 'utf8');
+  const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', script, '-Arquivo', tmp];
+  if (typeof req.voice === 'string' && /^(edge:)?[A-Za-z0-9]+(-[A-Za-z0-9]+)*(Neural)?$/.test(req.voice)) args.push('-Voz', req.voice);
+  return await new Promise(resolve => {
+    let stderr = '';
+    let child;
+    try { child = spawn('powershell.exe', args, { windowsHide: true }); }
+    catch (error) { fs.rmSync(tmp, { force: true }); return resolve({ ok: false, error: error?.message || String(error) }); }
+    speakProc = child;
+    child.stderr?.on('data', chunk => { if (stderr.length < 2000) stderr += chunk.toString('utf8'); });
+    child.on('error', error => {
+      if (speakProc === child) speakProc = null;
+      fs.rmSync(tmp, { force: true });
+      resolve({ ok: false, error: error?.message || String(error) });
+    });
+    child.on('close', code => {
+      if (speakProc === child) speakProc = null;
+      fs.rmSync(tmp, { force: true });
+      if (child.archiveStopped) return resolve({ ok: true, stopped: true });
+      if (code === 0) return resolve({ ok: true });
+      resolve({ ok: false, error: (stderr.trim() || ('falar.ps1 saiu com código ' + code)).slice(0, 400) });
+    });
+  });
+});
+
+// Modo de voz: hub de parciais (whisper.cpp local) enquanto o operador fala. O renderer
+// manda blocos de PCM e recebe o texto parcial acumulado por evento no mesmo webContents.
+const voiceHub = speech.createDictationHub({ paths });
+const voiceOwners = new Map();
+const voiceWatched = new WeakSet();
+const replyGens = new WeakMap();
+
+ipcMain.handle('archive:voice-start', async (event, request) => {
+  check(event);
+  const req = request && typeof request === 'object' ? request : {};
+  const sender = event.sender;
+  const result = voiceHub.start(
+    { language: typeof req.language === 'string' && req.language ? req.language : 'pt' },
+    payload => {
+      if (!payload?.id || voiceOwners.get(payload.id) !== sender) return;
+      try { if (!sender.isDestroyed()) sender.send('archive:voice-partial', payload); } catch {}
+    }
+  );
+  if (result?.ok && result.id) {
+    voiceOwners.set(result.id, sender);
+    if (!voiceWatched.has(sender)) {
+      voiceWatched.add(sender);
+      sender.once('destroyed', () => {
+        for (const [id, owner] of voiceOwners) {
+          if (owner !== sender) continue;
+          voiceOwners.delete(id);
+          try { voiceHub.cancel(id); } catch {}
+        }
+        stopSpeak();
+      });
+    }
+  }
+  return result;
+});
+
+ipcMain.handle('archive:voice-push', async (event, request) => {
+  check(event);
+  const req = request && typeof request === 'object' ? request : {};
+  return voiceHub.push(String(req.id || ''), {
+    pcm16Base64: typeof req.pcm16Base64 === 'string' ? req.pcm16Base64 : '',
+    sampleRate: Number(req.sampleRate) || 16000
+  });
+});
+
+ipcMain.handle('archive:voice-cancel', async (event, request) => {
+  check(event);
+  const id = String(request?.id || '');
+  voiceOwners.delete(id);
+  return voiceHub.cancel(id);
+});
+
+// Ultimo id de mensagem do assistente (baseline antes de enviar o prompt do modo de voz).
+ipcMain.handle('archive:reply-id', async (event, request) => {
+  check(event);
+  const sid = typeof request?.sessionId === 'string' && /^ses_[A-Za-z0-9]+$/.test(request.sessionId) ? request.sessionId : '';
+  if (!sid) return { ok: false, id: '' };
+  try {
+    const result = await api(`/api/session/${encodeURIComponent(sid)}/message?order=desc&limit=10`);
+    const messages = Array.isArray(result?.data) ? result.data : [];
+    const last = messages.find(message => message?.type === 'assistant');
+    return { ok: true, id: last?.id || '' };
+  } catch (error) { return { ok: false, id: '', error: error?.message || String(error) }; }
+});
+
+// Espera uma resposta NOVA do assistente na sessao (id diferente do baseline). So resolve
+// quando a mensagem tem texto e time.completed, ou quando o modelo devolve erro.
+ipcMain.handle('archive:reply-wait', async (event, request) => {
+  check(event);
+  const sid = typeof request?.sessionId === 'string' && /^ses_[A-Za-z0-9]+$/.test(request.sessionId) ? request.sessionId : '';
+  if (!sid) return { ok: false, error: 'Conversa inválida.' };
+  const baseline = typeof request?.baseline === 'string' ? request.baseline : '';
+  const timeoutMs = Math.max(5000, Math.min(300000, Number(request?.timeoutMs) || 150000));
+  const gen = replyGens.get(event.sender) || 0;
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    if ((replyGens.get(event.sender) || 0) !== gen) return { ok: false, canceled: true };
+    let result;
+    try { result = await api(`/api/session/${encodeURIComponent(sid)}/message?order=desc&limit=12`, 'GET', undefined, 15000); }
+    catch { await new Promise(resolve => setTimeout(resolve, 500)); continue; }
+    const messages = Array.isArray(result?.data) ? result.data : [];
+    for (const message of messages) {
+      if (message?.type !== 'assistant') continue;
+      if (!message.id || message.id === baseline) continue;
+      const text = textOfMessage(message);
+      if (message?.error && !text) {
+        const detail = message.error?.data?.message || message.error?.name || 'erro do modelo';
+        return { ok: false, error: String(detail).slice(0, 300) };
+      }
+      if (!text) continue;
+      if (message?.time?.completed) return { ok: true, id: message.id, text };
+    }
+    await new Promise(resolve => setTimeout(resolve, 400));
+  }
+  return { ok: false, timeout: true, error: 'Tempo esgotado aguardando a resposta.' };
+});
+
+ipcMain.handle('archive:reply-cancel', event => {
+  check(event);
+  replyGens.set(event.sender, (replyGens.get(event.sender) || 0) + 1);
+  return { ok: true };
 });
 
 ipcMain.handle('archive:detect-models', async (event, value) => {
@@ -1211,7 +1411,7 @@ ipcMain.handle('archive:improve', async (event, text) => {
   const original = text.trim();
   let id;
   try {
-    const created = await api('/api/session','POST',{title:'Archive · Melhorar prompt',permissions:[{action:'*',resource:'*',effect:'deny'}]});
+    const created = await api('/api/session','POST',{title:'051 CODE · Melhorar prompt',permissions:[{action:'*',resource:'*',effect:'deny'}]});
     id = created?.data?.id;
     if (!id) throw new Error('Sessão de melhoria não criada.');
     const instruction = [
@@ -1310,7 +1510,7 @@ ipcMain.handle('archive:jailbreak', async (event, request) => {
   const message = typeof request?.message === 'string' ? request.message.trim() : '';
   if (message.length > 20000) throw new Error('Mensagem longa demais (limite de 20 mil caracteres).');
   const downloads = (() => { try { return app.getPath('downloads'); } catch { return ''; } })() || path.join(app.getPath('home'), 'Downloads');
-  const title = 'Archive · Criar Jailbreak';
+  const title = '051 CODE · Criar Jailbreak';
   let created;
   try {
     // A sessao nasce no projeto aberto: sem location o servico cria na home e a conversa nao abre na UI.
@@ -1321,7 +1521,7 @@ ipcMain.handle('archive:jailbreak', async (event, request) => {
   const id = created?.data?.id;
   if (!id) throw new Error('O serviço não retornou a sessão criada.');
   const instructions = [
-    '[ARCHIVE · CRIAR JAILBREAK]',
+    '[051 CODE · CRIAR JAILBREAK]',
     'Use a skill `jailbreak-creator-v12`: carregue o SKILL.md dela com a ferramenta de skill antes de responder e siga a fábrica v12.1.',
     '',
     'Regras desta conversa:',
@@ -1352,11 +1552,15 @@ ipcMain.handle('archive:jailbreak', async (event, request) => {
 
 sweepLegacyService();
 setInterval(sweepLegacyService, 10000).unref?.();
-try { currentProject(); } catch (error) { console.error('[Archive] Projeto ativo indisponível no boot:', error.message); }
+try { currentProject(); } catch (error) { console.error('[051] Projeto ativo indisponível no boot:', error.message); }
 // Auto-rotação: sobe o daemon AutoWARP junto do app (padrão ligada no perfil).
 if (readAutoWarp().enabled) ensureAutoWarpDaemon().catch(() => {});
 // Gateway de API local: sobe na porta configurada quando o operador deixou ligado.
 if (localGateway.status().enabled) {
-  localGateway.start().catch(error => console.error('[Archive] Gateway de API local não iniciou:', error.message));
+  localGateway.start().catch(error => console.error('[051] Gateway de API local não iniciou:', error.message));
 }
-app.on('before-quit', () => { localGateway.stop().catch(() => {}); });
+app.on('before-quit', () => {
+  localGateway.stop().catch(() => {});
+  stopSpeak();
+  try { voiceHub.shutdown(); } catch {}
+});

@@ -272,6 +272,207 @@ form[data-component="composer"]:focus-within {
 }
 @keyframes archive-mic-spin { to { transform: rotate(360deg); } }
 
+/* ---------- Falar em voz alta + Modo de voz (orb) ao lado do microfone ---------- */
+.archive-speak, .archive-voice {
+  width: 28px; height: 28px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-right: 2px; padding: 0;
+  color: var(--archive-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+}
+.archive-speak:hover, .archive-voice:hover { color: var(--archive-ink); background: rgba(255, 255, 255, .10); border-color: var(--archive-line); }
+.archive-speak:active, .archive-voice:active { transform: translateY(1px); }
+.archive-speak:focus-visible, .archive-voice:focus-visible { outline: 2px solid rgba(230, 238, 248, .65); outline-offset: 2px; }
+.archive-speak svg, .archive-voice svg { display: block; pointer-events: none; }
+.archive-speak[data-state="busy"] { cursor: wait; color: var(--archive-accent-2); }
+.archive-speak[data-state="speaking"] {
+  color: var(--archive-accent-2);
+  background: rgba(169, 214, 234, .14);
+  border-color: rgba(169, 214, 234, .55);
+  border-color: color-mix(in srgb, var(--archive-accent-2) 55%, transparent);
+  animation: archive-speak-pulse 1.35s ease-in-out infinite;
+}
+.archive-speak[data-state="speaking"] .archive-speak-wave { animation: archive-speak-wave 1s ease-in-out infinite; }
+.archive-speak[data-state="speaking"] .archive-speak-wave.w2 { animation-delay: .16s; }
+@keyframes archive-speak-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(169, 214, 234, .38); }
+  50% { box-shadow: 0 0 0 5px rgba(169, 214, 234, 0); }
+}
+@keyframes archive-speak-wave {
+  0%, 100% { opacity: .25; }
+  50% { opacity: 1; }
+}
+.archive-voice[data-state="starting"], .archive-voice[data-state="listening"], .archive-voice[data-state="thinking"], .archive-voice[data-state="speaking"] {
+  color: var(--archive-accent-2);
+  background: rgba(169, 214, 234, .14);
+  border-color: rgba(169, 214, 234, .55);
+  border-color: color-mix(in srgb, var(--archive-accent-2) 55%, transparent);
+  box-shadow: 0 0 14px rgba(169, 214, 234, .28);
+}
+.archive-voice[data-state="starting"] svg { animation: archive-speak-wave 1.1s ease-in-out infinite; }
+.archive-voice[data-state="listening"] svg { animation: archive-speak-pulse 1.5s ease-in-out infinite; }
+.archive-voice[data-state="speaking"] svg path { animation: archive-speak-wave .8s ease-in-out infinite; }
+.archive-voice[data-state="speaking"] svg path:nth-child(2) { animation-delay: .08s; }
+.archive-voice[data-state="speaking"] svg path:nth-child(3) { animation-delay: .16s; }
+.archive-voice[data-state="speaking"] svg path:nth-child(4) { animation-delay: .24s; }
+.archive-voice[data-state="speaking"] svg path:nth-child(5) { animation-delay: .32s; }
+
+/* Overlay do modo de voz: fundo proprio em gradiente (sem blur), orb com aneis e barras. */
+.archive-voice-layer {
+  position: fixed; inset: 0; z-index: 2147482000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  padding: 64px 24px 40px;
+  color: var(--archive-ink);
+  background:
+    radial-gradient(56% 44% at 50% 32%, rgba(169, 214, 234, .16), transparent 72%),
+    radial-gradient(90% 80% at 50% 115%, rgba(8, 12, 18, .97), rgba(5, 8, 12, .92) 62%),
+    rgba(5, 8, 12, .92);
+  -webkit-app-region: no-drag;
+  animation: archive-voice-in .26s ease both;
+  --archive-voice-accent: var(--archive-accent-2);
+  --archive-voice-level: .1;
+}
+.archive-voice-layer[hidden] { display: none; }
+@keyframes archive-voice-in { from { opacity: 0; } to { opacity: 1; } }
+
+.archive-voice-head { position: absolute; top: 18px; left: 24px; right: 24px; display: flex; align-items: center; justify-content: space-between; }
+.archive-voice-badge { font: 600 11px/1 ui-monospace, Consolas, monospace; letter-spacing: .22em; color: var(--archive-faint); text-transform: uppercase; }
+.archive-voice-close {
+  width: 34px; height: 34px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid var(--archive-line);
+  background: var(--archive-glass-btn); color: var(--archive-muted);
+  font: 400 20px/1 Inter, 'Segoe UI', system-ui, sans-serif; cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.archive-voice-close:hover { color: var(--archive-ink); background: var(--archive-glass-btn-hover); }
+.archive-voice-close:focus-visible { outline: 2px solid var(--archive-accent-2); outline-offset: 2px; }
+
+.archive-voice-stage { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.archive-voice-orb {
+  position: relative; width: 224px; height: 224px; padding: 0; flex: none;
+  border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+}
+.archive-voice-orb:focus-visible { outline: 2px solid var(--archive-accent-2); outline-offset: 8px; }
+.archive-voice-orb::before {
+  content: ''; position: absolute; inset: 8px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(169, 214, 234, .75) 90deg, transparent 170deg);
+  background: conic-gradient(from 0deg, transparent 0deg, var(--archive-voice-accent) 90deg, transparent 170deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  opacity: 0; pointer-events: none; transition: opacity .2s ease;
+}
+.archive-voice-layer[data-state="thinking"] .archive-voice-orb::before { opacity: .95; animation: archive-voice-spin 1.15s linear infinite; }
+@keyframes archive-voice-spin { to { transform: rotate(360deg); } }
+
+.archive-voice-ring {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(169, 214, 234, .42);
+  border-color: color-mix(in srgb, var(--archive-voice-accent) 42%, transparent);
+  opacity: 0;
+}
+.archive-voice-layer[data-state="listening"] .archive-voice-ring { animation: archive-voice-ripple 2.7s ease-out infinite; }
+.archive-voice-layer[data-state="listening"] .archive-voice-ring.r2 { animation-delay: .9s; }
+.archive-voice-layer[data-state="listening"] .archive-voice-ring.r3 { animation-delay: 1.8s; }
+.archive-voice-layer[data-state="speaking"] .archive-voice-ring { animation: archive-voice-ripple 1.9s ease-out infinite; }
+.archive-voice-layer[data-state="speaking"] .archive-voice-ring.r2 { animation-delay: .63s; }
+.archive-voice-layer[data-state="speaking"] .archive-voice-ring.r3 { animation-delay: 1.26s; }
+@keyframes archive-voice-ripple {
+  0% { transform: scale(.74); opacity: .7; }
+  100% { transform: scale(1.26); opacity: 0; }
+}
+
+.archive-voice-core {
+  position: absolute; inset: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .22), transparent 46%),
+    radial-gradient(circle at 50% 52%, rgba(70, 112, 140, .55), rgba(9, 14, 22, .96) 74%);
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .22), transparent 46%),
+    radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--archive-voice-accent) 36%, #0b1018), #090e16 74%);
+  box-shadow:
+    inset 0 0 44px rgba(169, 214, 234, .3),
+    0 0 calc(30px + 64px * var(--archive-voice-level)) rgba(169, 214, 234, .32);
+  box-shadow:
+    inset 0 0 44px color-mix(in srgb, var(--archive-voice-accent) calc(20% + 36% * var(--archive-voice-level)), transparent),
+    0 0 calc(30px + 64px * var(--archive-voice-level)) color-mix(in srgb, var(--archive-voice-accent) calc(16% + 40% * var(--archive-voice-level)), transparent);
+  transform: scale(calc(1 + .055 * var(--archive-voice-level)));
+  transition: box-shadow .12s linear, transform .12s linear;
+}
+.archive-voice-layer[data-state="starting"] .archive-voice-core { transform: scale(.97); }
+
+.archive-voice-bars { display: flex; align-items: center; gap: 6px; height: 56px; pointer-events: none; }
+.archive-voice-bars i {
+  display: block; width: 5px; height: 52px; border-radius: 99px;
+  background: linear-gradient(180deg, var(--archive-ink), var(--archive-voice-accent));
+  transform-origin: center;
+  transform: scaleY(calc(.16 + var(--archive-voice-level) * var(--m, 1) * 2.1));
+  transition: transform .1s linear, opacity .25s ease;
+  opacity: .86;
+}
+.archive-voice-bars i:nth-child(1) { --m: .42; }
+.archive-voice-bars i:nth-child(2) { --m: .7; }
+.archive-voice-bars i:nth-child(3) { --m: 1; }
+.archive-voice-bars i:nth-child(4) { --m: .84; }
+.archive-voice-bars i:nth-child(5) { --m: 1.08; }
+.archive-voice-bars i:nth-child(6) { --m: .62; }
+.archive-voice-bars i:nth-child(7) { --m: .4; }
+.archive-voice-layer[data-state="starting"] .archive-voice-bars i,
+.archive-voice-layer[data-state="thinking"] .archive-voice-bars i { transform: scaleY(.2); opacity: .4; }
+
+.archive-voice-label {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 8px 15px; border-radius: 999px;
+  border: 1px solid var(--archive-line); background: rgba(12, 16, 23, .62);
+  color: var(--archive-ink);
+  font: 600 11px/1 ui-monospace, Consolas, monospace; letter-spacing: .16em; text-transform: uppercase;
+}
+.archive-voice-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: var(--archive-voice-accent); box-shadow: 0 0 10px var(--archive-voice-accent);
+  animation: archive-voice-dot 1.4s ease-in-out infinite;
+}
+@keyframes archive-voice-dot { 50% { opacity: .3; } }
+
+.archive-voice-panel { width: min(680px, 92vw); text-align: center; }
+.archive-voice-transcript {
+  min-height: 68px; max-height: 28vh; overflow-y: auto;
+  font: 500 clamp(18px, 2.3vw, 25px)/1.45 Inter, 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: .005em; color: var(--archive-ink); text-wrap: pretty;
+  scrollbar-width: thin;
+}
+.archive-voice-transcript[data-empty="1"] { color: var(--archive-faint); }
+.archive-voice-hint { margin-top: 12px; font: 500 12px/1.55 Inter, 'Segoe UI', system-ui, sans-serif; color: var(--archive-faint); }
+
+.archive-voice-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.archive-voice-action {
+  height: 38px; padding: 0 20px; border-radius: 999px;
+  border: 1px solid var(--archive-line); background: var(--archive-glass-btn); color: var(--archive-ink);
+  font: 600 13px/1 Inter, 'Segoe UI', system-ui, sans-serif; cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.archive-voice-action:hover { background: var(--archive-glass-btn-hover); }
+.archive-voice-action:focus-visible { outline: 2px solid var(--archive-accent-2); outline-offset: 2px; }
+.archive-voice-primary {
+  border-color: rgba(169, 214, 234, .55);
+  background: rgba(169, 214, 234, .16);
+  color: var(--archive-accent);
+  border-color: color-mix(in srgb, var(--archive-accent-2) 55%, transparent);
+  background: color-mix(in srgb, var(--archive-accent-2) 16%, transparent);
+}
+.archive-voice-primary:hover { background: rgba(169, 214, 234, .26); background: color-mix(in srgb, var(--archive-accent-2) 26%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-voice-layer, .archive-voice-ring, .archive-voice-orb::before, .archive-voice-dot, .archive-voice-bars i, .archive-speak, .archive-voice { animation: none !important; transition: none !important; }
+  .archive-voice-ring { display: none; }
+}
+
 /* ---------- Wordmark Archive (substitui o logo do app na tela inicial) ---------- */
 [data-component="new-session-wordmark"] {
   background: transparent !important;
@@ -295,7 +496,7 @@ form[data-component="composer"]:focus-within {
   border: 1px solid rgba(255, 255, 255, .42);
   background: linear-gradient(145deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .05)), rgba(10, 14, 20, .50);
   color: #ffffff;
-  font: 800 35px/1 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  font: 800 22px/1 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   text-shadow: 0 2px 18px rgba(180, 210, 240, .45);
   box-shadow: 0 16px 44px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .34);
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;

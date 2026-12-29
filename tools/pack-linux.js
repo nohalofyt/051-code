@@ -17,14 +17,14 @@ const base = process.env.ARCHIVE_LINUX_BASE || path.join(os.tmpdir(), 'opencode'
 const appDir = process.env.ARCHIVE_LINUX_OUT || path.join(base, 'build', 'AppDir');
 const originalAppImage = process.env.ARCHIVE_LINUX_APPIMAGE || path.join(base, 'v2.5.1', 'opencode-desktop-linux-x86_64.AppImage');
 const sqBinDir = process.env.ARCHIVE_LINUX_SQ || path.join(base, 'sq', 'usr', 'bin');
-const outFile = process.env.ARCHIVE_PACK_OUT || path.join(project, 'dist', 'ArchiveCode-linux-x86_64.AppImage');
+const outFile = process.env.ARCHIVE_PACK_OUT || path.join(project, 'dist', '051Code-linux-x86_64.AppImage');
 const workDir = path.join(path.dirname(appDir), 'pack');
-const squashFile = path.join(workDir, 'ArchiveCode-linux.squashfs');
+const squashFile = path.join(workDir, '051Code-linux.squashfs');
 const pseudoFile = path.join(workDir, 'pseudo.txt');
 
 const PREFIX_SIZE = 188392;
 const SQUASHFS_OFFSET = 188392;
-const ICON_TARGET = 'usr/share/icons/hicolor/128x128/apps/ai.archive.desktop.png';
+const ICON_TARGET = 'usr/share/icons/hicolor/128x128/apps/ai.051code.desktop.png';
 const EXECUTABLES = [
   'AppRun',
   'archive-code',
@@ -39,8 +39,8 @@ const EXECUTABLES = [
 ];
 const REQUIRED = [
   '.DirIcon',
-  'ai.archive.desktop.png',
-  'ai.archive.desktop.desktop',
+  'ai.051code.desktop.png',
+  'ai.051code.desktop.desktop',
   'AppRun',
   'archive-code',
   'resources/app/package.json',
@@ -61,9 +61,9 @@ const REQUIRED = [
   'runtime/whisper/samples/jfk.wav',
   'runtime/whisper/models/ggml-large-v3-turbo-q5_0.bin',
   'runtime/whisper/models/ggml-small-q5_1.bin',
-  'usr/share/icons/hicolor/32x32/apps/ai.archive.desktop.png',
-  'usr/share/icons/hicolor/64x64/apps/ai.archive.desktop.png',
-  'usr/share/icons/hicolor/128x128/apps/ai.archive.desktop.png'
+  'usr/share/icons/hicolor/32x32/apps/ai.051code.desktop.png',
+  'usr/share/icons/hicolor/64x64/apps/ai.051code.desktop.png',
+  'usr/share/icons/hicolor/128x128/apps/ai.051code.desktop.png'
 ];
 const FORBIDDEN = [
   'ai.opencode',
@@ -123,7 +123,7 @@ log('prefixo ELF:', PREFIX_SIZE, 'bytes, sha256', prefixSha);
 // ---------- 3. Pseudo-defs (modos e symlinks da raiz) ----------
 const pseudoLines = [
   '.DirIcon s 777 0 0 ' + ICON_TARGET,
-  'ai.archive.desktop.png s 777 0 0 ' + ICON_TARGET
+  'ai.051code.desktop.png s 777 0 0 ' + ICON_TARGET
 ];
 for (const rel of EXECUTABLES) pseudoLines.push(rel + ' m 755 0 0');
 fs.writeFileSync(pseudoFile, pseudoLines.join('\n') + '\n', 'ascii');
@@ -211,7 +211,7 @@ for (const rel of EXECUTABLES) {
   if (e.perms !== '-rwxr-xr-x') fail('modo errado em ' + rel + ': ' + e.perms + ' (esperado -rwxr-xr-x)');
   if (e.owner !== '0/0') fail('owner errado em ' + rel + ': ' + e.owner);
 }
-for (const rel of ['.DirIcon', 'ai.archive.desktop.png']) {
+for (const rel of ['.DirIcon', 'ai.051code.desktop.png']) {
   const e = entries.get(rel);
   if (!e) fail('symlink ausente no AppImage: ' + rel);
   if (!e.perms.startsWith('l')) fail(rel + ' nao e symlink: ' + e.perms);

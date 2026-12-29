@@ -1,6 +1,6 @@
-// Archive Code Setup - instalador do Archive Code (OpenCode modificado + Auto WARP).
+// 051 CODE Setup - instalador do 051 CODE (OpenCode modificado + Auto WARP).
 // Compilado por tools/build-setup.cjs com o csc.exe do .NET Framework 4.x (C# 5).
-// Uso: ArchiveCode-Setup.exe [/dir=<pasta>] [/silent] [/no-shortcuts] [/no-warp] [/no-launch] [/wait-pid=<pid>] [/log=<arquivo>]
+// Uso: 051Code-Setup.exe [/dir=<pasta>] [/silent] [/no-shortcuts] [/no-warp] [/no-launch] [/wait-pid=<pid>] [/log=<arquivo>]
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -15,10 +15,10 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Archive Code Setup")]
-[assembly: AssemblyProduct("Archive Code")]
-[assembly: AssemblyDescription("Instalador do Archive Code: OpenCode modificado + Auto WARP")]
-[assembly: AssemblyCompany("Archive Code")]
+[assembly: AssemblyTitle("051 CODE Setup")]
+[assembly: AssemblyProduct("051 CODE")]
+[assembly: AssemblyDescription("Instalador do 051 CODE: OpenCode modificado + Auto WARP")]
+[assembly: AssemblyCompany("051 CODE")]
 [assembly: AssemblyVersion("2.15.1.0")]
 [assembly: AssemblyFileVersion("2.15.1.0")]
 [assembly: AssemblyInformationalVersion("2.15.1")]
@@ -87,7 +87,7 @@ namespace ArchiveSetup
 
         private static SetupOptions ParseArgs(string[] args)
         {
-            string defaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "ArchiveOpencode");
+            string defaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "051Code");
             SetupOptions o = new SetupOptions();
             o.InstallDir = defaultDir;
             foreach (string raw in args)
@@ -130,7 +130,7 @@ namespace ArchiveSetup
     {
         private static readonly string[] RequiredFiles = new string[]
         {
-            "electron\\ArchiveCode.exe",
+            "electron\\051Code.exe",
             "electron\\resources\\opencode-cli.exe",
             "runtime\\node.exe",
             "runtime\\warp.cjs",
@@ -163,7 +163,7 @@ namespace ArchiveSetup
         };
 
         // Chave em HKCU (instalacao por usuario) exibida em Aplicativos / Programas e Recursos.
-        internal const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\ArchiveCode";
+        internal const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\051Code";
 
         private static string Mb(long bytes)
         {
@@ -295,7 +295,7 @@ namespace ArchiveSetup
             try
             {
                 Process p = Process.GetProcessById(pid);
-                progress(-1, "Aguardando o Archive Code fechar para atualizar...");
+                progress(-1, "Aguardando o 051 CODE fechar para atualizar...");
                 if (!p.WaitForExit(20000))
                 {
                     try { p.Kill(); p.WaitForExit(5000); } catch { }
@@ -309,10 +309,10 @@ namespace ArchiveSetup
         private static void StopRunning(string installDir, Action<int, string> progress)
         {
             string prefix = installDir + "\\";
-            // O motor CLI se copia para %APPDATA%\ai.archive.desktop\cli\<versao> e roda de la,
+            // O motor CLI se copia para %APPDATA%\ai.051code.desktop\cli\<versao> e roda de la,
             // e os MCPs sao node.exe filhos segurando runtime\node.exe. Feche todos antes de extrair.
-            string cliPrefix = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ai.archive.desktop", "cli") + "\\";
-            string[] names = new string[] { "ArchiveCode", "opencode-cli", "whisper-cli", "node" };
+            string cliPrefix = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ai.051code.desktop", "cli") + "\\";
+            string[] names = new string[] { "051Code", "opencode-cli", "whisper-cli", "node" };
             bool announced = false;
             foreach (string name in names)
             {
@@ -329,12 +329,12 @@ namespace ArchiveSetup
                     if (!inInstall && !ownCli) continue;
                     if (!announced)
                     {
-                        progress(-1, "Fechando Archive Code em execucao (" + installDir + ")...");
+                        progress(-1, "Fechando 051 CODE em execucao (" + installDir + ")...");
                         announced = true;
                     }
                     try
                     {
-                        if (name == "ArchiveCode")
+                        if (name == "051Code")
                         {
                             p.CloseMainWindow();
                             if (!p.WaitForExit(2500)) p.Kill();
@@ -355,13 +355,13 @@ namespace ArchiveSetup
         private static void CreateShortcuts(string installDir)
         {
             string wscript = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "wscript.exe");
-            string vbs = Path.Combine(installDir, "shortcuts", "ArchiveCode.vbs");
+            string vbs = Path.Combine(installDir, "shortcuts", "051Code.vbs");
             string icon = Path.Combine(installDir, "shortcuts", "icon.ico") + ",0";
             if (!File.Exists(vbs) || !File.Exists(wscript)) throw new InvalidOperationException("launcher ausente em shortcuts");
             string[] targets = new string[]
             {
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Archive Code.lnk"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Archive Code.lnk")
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "051 CODE.lnk"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "051 CODE.lnk")
             };
             Type shellType = Type.GetTypeFromProgID("WScript.Shell");
             if (shellType == null) throw new InvalidOperationException("WScript.Shell indisponivel");
@@ -374,13 +374,13 @@ namespace ArchiveSetup
                 t.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, new object[] { "\"" + vbs + "\"" });
                 t.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { installDir });
                 t.InvokeMember("IconLocation", BindingFlags.SetProperty, null, shortcut, new object[] { icon });
-                t.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "Archive Code" });
+                t.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "051 CODE" });
                 t.InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, new object[0]);
             }
         }
 
         // Grava a entrada de desinstalacao em HKCU: Aplicativos e Programas e Recursos
-        // listam "Archive Code" e chamam uninstall.exe.
+        // listam "051 CODE" e chamam uninstall.exe.
         private static string RegisterUninstall(string installDir, long installedBytes)
         {
             try
@@ -389,9 +389,9 @@ namespace ArchiveSetup
                 {
                     if (key == null) return "Registro: chave de desinstalacao indisponivel";
                     string uninstaller = Path.Combine(installDir, "uninstall.exe");
-                    key.SetValue("DisplayName", "Archive Code", RegistryValueKind.String);
+                    key.SetValue("DisplayName", "051 CODE", RegistryValueKind.String);
                     key.SetValue("DisplayVersion", Program.Version, RegistryValueKind.String);
-                    key.SetValue("Publisher", "Archive Code", RegistryValueKind.String);
+                    key.SetValue("Publisher", "051 CODE", RegistryValueKind.String);
                     key.SetValue("Comments", "OpenCode modificado + Auto WARP, visao em tempo real e ditado local", RegistryValueKind.String);
                     key.SetValue("InstallLocation", installDir, RegistryValueKind.String);
                     key.SetValue("DisplayIcon", Path.Combine(installDir, "shortcuts", "icon.ico") + ",0", RegistryValueKind.String);
@@ -401,9 +401,8 @@ namespace ArchiveSetup
                     key.SetValue("EstimatedSize", (int)Math.Min(int.MaxValue, Math.Max(1024L, installedBytes / 1024L)), RegistryValueKind.DWord);
                     key.SetValue("NoModify", 1, RegistryValueKind.DWord);
                     key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
-                    key.SetValue("URLInfoAbout", "https://github.com/aguiarjj169-spec/archive-code", RegistryValueKind.String);
                 }
-                return "Registro: Archive Code listado em Aplicativos/Programas e Recursos";
+                return "Registro: 051 CODE listado em Aplicativos/Programas e Recursos";
             }
             catch (Exception ex)
             {
@@ -422,7 +421,7 @@ namespace ArchiveSetup
                 ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
                 using (WebClient client = new WebClient())
                 {
-                    client.Headers.Add("User-Agent", "ArchiveCodeSetup/" + Program.Version);
+                    client.Headers.Add("User-Agent", "051CodeSetup/" + Program.Version);
                     client.DownloadFile(Program.WarpMsiUrl, msi);
                 }
                 if (!File.Exists(msi) || new FileInfo(msi).Length < 1024 * 1024) return "WARP: download invalido; instale o Cloudflare WARP manualmente";
@@ -477,7 +476,7 @@ namespace ArchiveSetup
         public SetupForm(SetupOptions options)
         {
             this.options = options;
-            Text = "Archive Code Setup";
+            Text = "051 CODE Setup";
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -486,8 +485,25 @@ namespace ArchiveSetup
             BackColor = Color.FromArgb(20, 22, 27);
             ForeColor = Color.FromArgb(232, 235, 240);
 
+            // Arte do instalador: icone/logo 051 CODE extraido do proprio executavel.
+            try
+            {
+                Icon exeIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                if (exeIcon != null)
+                {
+                    Icon = exeIcon;
+                    PictureBox logo = new PictureBox();
+                    logo.Image = new Bitmap(exeIcon.ToBitmap(), new Size(72, 72));
+                    logo.SizeMode = PictureBoxSizeMode.Zoom;
+                    logo.Location = new Point(504, 16);
+                    logo.Size = new Size(72, 72);
+                    Controls.Add(logo);
+                }
+            }
+            catch { }
+
             titleLabel = new Label();
-            titleLabel.Text = "Archive Code";
+            titleLabel.Text = "051 CODE";
             titleLabel.Font = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Point);
             titleLabel.ForeColor = Color.FromArgb(240, 243, 248);
             titleLabel.AutoSize = true;
@@ -499,7 +515,7 @@ namespace ArchiveSetup
             subLabel.ForeColor = Color.FromArgb(160, 168, 180);
             subLabel.AutoSize = false;
             subLabel.Location = new Point(26, 56);
-            subLabel.Size = new Size(550, 20);
+            subLabel.Size = new Size(460, 20);
             Controls.Add(subLabel);
 
             statusLabel = new Label();
@@ -519,7 +535,7 @@ namespace ArchiveSetup
             Controls.Add(bar);
 
             openButton = new Button();
-            openButton.Text = "Abrir Archive Code";
+            openButton.Text = "Abrir 051 CODE";
             openButton.Location = new Point(330, 178);
             openButton.Size = new Size(150, 30);
             openButton.Visible = false;
@@ -528,14 +544,14 @@ namespace ArchiveSetup
             {
                 try
                 {
-                    ProcessStartInfo psi = new ProcessStartInfo(Path.Combine(options.InstallDir, "electron", "ArchiveCode.exe"));
+                    ProcessStartInfo psi = new ProcessStartInfo(Path.Combine(options.InstallDir, "electron", "051Code.exe"));
                     psi.UseShellExecute = true;
                     psi.WorkingDirectory = Path.Combine(options.InstallDir, "electron");
                     Process.Start(psi);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "Nao foi possivel abrir o Archive Code: " + ex.Message, "Archive Code Setup", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, "Nao foi possivel abrir o 051 CODE: " + ex.Message, "051 CODE Setup", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 Close();
             };
@@ -618,7 +634,7 @@ namespace ArchiveSetup
             {
                 exitCode = 1;
                 statusLabel.Text = "Falha: " + errorMessage;
-                MessageBox.Show(this, "A instalacao falhou:\n\n" + errorMessage, "Archive Code Setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, "A instalacao falhou:\n\n" + errorMessage, "051 CODE Setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

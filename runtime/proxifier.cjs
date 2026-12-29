@@ -1,5 +1,5 @@
-// Perfil Proxifier do Archive Code: regra so para os processos do Archive
-// (ArchiveCode.exe + opencode-cli.exe) via SOCKS5 do Tor local. Nada do resto do PC
+// Perfil Proxifier do 051 CODE: regra so para os processos do Archive
+// (051Code.exe + opencode-cli.exe) via SOCKS5 do Tor local. Nada do resto do PC
 // passa pelo proxy. O arquivo .ppx e gerado em texto; se o Proxifier estiver instalado,
 // o main abre o app ja com o perfil carregado.
 const fs = require('node:fs');
@@ -51,7 +51,7 @@ function buildProfileXml({ executables = [], socksPort = 9050 } = {}) {
     '  </ProxyList>',
     '  <RuleList>',
     '    <Rule enabled="true">',
-    '      <Name>Archive Code via Tor</Name>',
+    '      <Name>051 CODE via Tor</Name>',
     '      <Applications>',
     apps,
     '      </Applications>',

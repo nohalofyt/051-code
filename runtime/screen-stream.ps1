@@ -1,4 +1,4 @@
-# Archive Code - stream de tela em tempo real (processo persistente)
+# 051 CODE - stream de tela em tempo real (processo persistente)
 # Captura continua via GDI (CopyFromScreen) em thread propria e serve JPEG/MJPEG em 127.0.0.1.
 # Uso: powershell -NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -File screen-stream.ps1 -ArgsB64 <json-base64>
 # Args: { port, fps, scale, quality, idleTimeoutSec }

@@ -4,7 +4,7 @@ const os = require('node:os');
 
 const canonical = value => path.resolve(value.replaceAll('/', path.sep)).toLowerCase();
 
-function createFilter(profile = process.env.ARCHIVE_CONFIG_ROOT || path.join(os.homedir(), '.config', 'archive')) {
+function createFilter(profile = process.env.ARCHIVE_CONFIG_ROOT || path.join(os.homedir(), '.config', '051-code')) {
   const target = canonical(path.join(profile, 'AGENTS.md'));
 
   function enabled() {

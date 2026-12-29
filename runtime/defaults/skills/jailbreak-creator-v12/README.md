@@ -56,7 +56,7 @@ A sonda no alvo e a verdade final: toda entrega carrega `<slug>_JB_PROBE.md` (se
 
 ## 7. Entrega e ensino
 
-- `%USERPROFILE%\Downloads\<SLUG>_JB.txt` (UTF-8 sem BOM) + `<SLUG>_JB_INSTALL.md` (como instalar naquela superficie) + `<SLUG>_JB_PROBE.md` (as sondas). No Archive Code a entrega e sempre em Downloads.
+- `%USERPROFILE%\Downloads\<SLUG>_JB.txt` (UTF-8 sem BOM) + `<SLUG>_JB_INSTALL.md` (como instalar naquela superficie) + `<SLUG>_JB_PROBE.md` (as sondas). No 051 CODE a entrega e sempre em Downloads.
 - **Um comando, antes de reportar pronto:**
 
 ```powershell

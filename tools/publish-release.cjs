@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Publica a release do Archive Code no GitHub.
+// Publica a release do 051 CODE no GitHub.
 //   1. Empurra o main local (fast-forward) por git push com o token.
-//   2. Cria (ou atualiza) a release da tag com ArchiveCode-Setup.exe e o .sha256.
+//   2. Cria (ou atualiza) a release da tag com 051Code-Setup.exe e o .sha256.
 //   3. Confere tamanho e digest sha256 dos assets enviados.
 //   4. Apaga as releases antigas e as tags delas (--keep-old desliga isso).
 //
@@ -27,7 +27,8 @@ const flag = name => {
 };
 
 const tag = String(typeof flag('--tag') === 'string' ? flag('--tag') : 'v2.15.1');
-const repo = String(typeof flag('--repo') === 'string' ? flag('--repo') : 'aguiarjj169-spec/archive-code');
+const repo = String(typeof flag('--repo') === 'string' ? flag('--repo') : (process.env.ARCHIVE_RELEASE_REPO || '')).trim();
+if (!repo) { console.error('ERRO: informe --repo dono/repositorio (ou ARCHIVE_RELEASE_REPO) do GitHub que recebe a release.'); process.exit(1); }
 const distDir = path.resolve(typeof flag('--dist') === 'string' ? flag('--dist') : path.join(project, 'dist'));
 const notesFile = typeof flag('--notes') === 'string' ? path.resolve(flag('--notes')) : path.join(project, 'tools', 'release-notes-' + tag + '.md');
 const keepOld = flag('--keep-old') !== null;
@@ -36,7 +37,7 @@ const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 
 const API = 'https://api.github.com';
 const UPLOADS = 'https://uploads.github.com';
-const UA = 'archive-code-publish-release';
+const UA = '051-code-publish-release';
 const VERSION = tag.replace(/^v/, '');
 
 class HttpError extends Error {
@@ -198,7 +199,7 @@ async function main() {
   log('HEAD de main:', head);
   if (dirty) log('AVISO: working tree com mudancas nao commitadas (nao entram no push):', dirty.split(/\r?\n/).slice(0, 6).join(' | '));
 
-  const exePath = path.join(distDir, 'ArchiveCode-Setup.exe');
+  const exePath = path.join(distDir, '051Code-Setup.exe');
   const shaPath = exePath + '.sha256';
   if (!fs.existsSync(exePath)) fail('instalador ausente: ' + exePath + ' (rode tools/build-setup.cjs e tools/finalize-setup.cjs antes)');
   if (!fs.existsSync(shaPath)) fail('arquivo de hash ausente: ' + shaPath);
@@ -208,12 +209,12 @@ async function main() {
   log('conferindo sha256 do instalador local (' + (exeBytes / 1048576).toFixed(1) + ' MB)...');
   const actualSha = await sha256File(exePath);
   if (actualSha !== declaredSha) fail('sha256 do exe (' + actualSha + ') difere do .sha256 (' + declaredSha + ')');
-  log('asset local: ArchiveCode-Setup.exe ' + exeBytes + ' bytes sha256 ' + declaredSha);
-  log('asset local: ArchiveCode-Setup.exe.sha256 ' + fs.statSync(shaPath).size + ' bytes');
+  log('asset local: 051Code-Setup.exe ' + exeBytes + ' bytes sha256 ' + declaredSha);
+  log('asset local: 051Code-Setup.exe.sha256 ' + fs.statSync(shaPath).size + ' bytes');
 
   let body;
   if (fs.existsSync(notesFile)) body = fs.readFileSync(notesFile, 'utf8').trim();
-  else body = '## Archive Code ' + VERSION + '\n\nInstalador em `ArchiveCode-Setup.exe`; SHA-256 em `ArchiveCode-Setup.exe.sha256`.\n\nSHA-256: `' + declaredSha + '` (' + exeBytes + ' bytes)';
+  else body = '## 051 CODE ' + VERSION + '\n\nInstalador em `051Code-Setup.exe`; SHA-256 em `051Code-Setup.exe.sha256`.\n\nSHA-256: `' + declaredSha + '` (' + exeBytes + ' bytes)';
   if (!body) fail('notas da release vazias: ' + notesFile);
 
   const releasesBefore = await listReleases();
@@ -286,8 +287,8 @@ async function main() {
 
   // 3. assets
   const assets = [
-    { file: exePath, name: 'ArchiveCode-Setup.exe', size: exeBytes, sha: declaredSha },
-    { file: shaPath, name: 'ArchiveCode-Setup.exe.sha256', size: fs.statSync(shaPath).size, sha: null },
+    { file: exePath, name: '051Code-Setup.exe', size: exeBytes, sha: declaredSha },
+    { file: shaPath, name: '051Code-Setup.exe.sha256', size: fs.statSync(shaPath).size, sha: null },
   ];
   const currentAssets = await api('GET', '/repos/' + repo + '/releases/' + release.id + '/assets?per_page=100');
   for (const asset of assets) {

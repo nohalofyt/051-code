@@ -1,4 +1,4 @@
-// Roteiro CDP de verificacao do Archive Code: tela inicial, wordmark, barra unica,
+// Roteiro CDP de verificacao do 051 CODE: tela inicial, wordmark, barra unica,
 // biblioteca de jailbreaks (listar/ler/salvar/ativar/desativar), melhorar/desfazer,
 // chip Auto WARP (toggle persistido) e criar jailbreak.
 // Uso: node tools/archive-probe.js <porta> <dir-saida>
@@ -9,9 +9,9 @@ const os = require('node:os');
 const port = process.argv[2] || '9333';
 const outDir = process.argv[3] || path.join(os.tmpdir(), 'archive-probe');
 fs.mkdirSync(outDir, { recursive: true });
-const agentsFile = path.join(os.homedir(), '.config', 'archive', 'AGENTS.md');
-const autoWarpFile = path.join(os.homedir(), '.config', 'archive', 'archive-auto-warp.json');
-const serviceFile = path.join(os.homedir(), 'AppData', 'Roaming', 'ai.archive.desktop', 'xdg', 'state', 'opencode', Buffer.from('c2VydmljZS1zcGlrZXJjb2RlLmpzb24=', 'base64').toString());
+const agentsFile = path.join(os.homedir(), '.config', '051-code', 'AGENTS.md');
+const autoWarpFile = path.join(os.homedir(), '.config', '051-code', 'archive-auto-warp.json');
+const serviceFile = path.join(os.homedir(), 'AppData', 'Roaming', 'ai.051code.desktop', 'xdg', 'state', 'opencode', Buffer.from('c2VydmljZS1zcGlrZXJjb2RlLmpzb24=', 'base64').toString());
 
 // Apaga pelo servico local a sessao criada pelo roteiro (Criar Jailbreak), para nao deixar lixo no historico.
 async function deleteSession(id) {
@@ -128,8 +128,8 @@ async function main() {
         title: document.title,
         wordmark: document.querySelector('.archive-wordmark')?.innerText?.replace(/\\s+/g, ' ').trim() || '',
         mark: document.querySelector('.archive-tools .archive-mark')?.innerText?.replace(/\\s+/g, ' ').trim() || '',
-        hasOldBrand: /ARCHIVE CODE/.test(text) || /Archive Code/.test(document.title),
-        hasArchive: /ARCHIVE CODE/i.test(text) || /Archive Code/i.test(text)
+        hasOldBrand: /ARCHIVE CODE/.test(text) || /051 CODE/.test(document.title),
+        hasArchive: /ARCHIVE CODE/i.test(text) || /051 CODE/i.test(text)
       };
     })()`);
     return info;

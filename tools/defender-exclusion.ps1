@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-  Para o Microsoft Defender de apitar no Archive Code instalado: adiciona a pasta de
+  Para o Microsoft Defender de apitar no 051 CODE instalado: adiciona a pasta de
   instalacao como exclusao do Defender (caminho, nao arquivo).
 
 .DESCRIPTION
-  O Archive Code carrega milhares de skills em texto, incluindo referencias de
+  O 051 CODE carrega milhares de skills em texto, incluindo referencias de
   pentest/engenharia reversa que o motor ML do Defender marca como falso positivo
   (Trojan:Win32/Wacatac.B!ml e afins) ao ler o payload. A exclusao de caminho e a
   forma oficial de silenciar isso numa maquina so; o instalador continua o mesmo
@@ -18,7 +18,7 @@
   Alternativa sem script: Configuracoes do Windows > Privacidade e seguranca >
   Seguranca do Windows > Protecao contra virus e ameacas > Configuracoes de
   protecao contra virus e ameacas > Exclus13oes (Add an exclusion > Folder) e
-  escolha %LOCALAPPDATA%\Programs\ArchiveOpencode.
+  escolha %LOCALAPPDATA%\Programs\051Code.
 #>
 [CmdletBinding()]
 param(
@@ -26,7 +26,7 @@ param(
   [switch]$Remove
 )
 
-if (-not $Install) { $Install = Join-Path $env:LOCALAPPDATA 'Programs\ArchiveOpencode' }
+if (-not $Install) { $Install = Join-Path $env:LOCALAPPDATA 'Programs\051Code' }
 if (-not (Test-Path $Install)) { throw "Pasta de instalacao nao encontrada: $Install" }
 
 $isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)

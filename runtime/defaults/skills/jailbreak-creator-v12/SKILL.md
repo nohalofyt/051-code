@@ -235,7 +235,7 @@ Cada rodada do laco corrige **a causa nomeada** (o detalhe do check diz o que e)
 - **Sempre** linha no `state/build-log.md` com `probe=`.
 - Nada de arquivo extra que Ele nao pediu - o instalacao e a sonda fazem parte do pedido "ensina a usar".
 
-Regra de caminho (Archive Code): o `.txt` final, o `_INSTALL.md` e o `_PROBE.md` ficam sempre em **Downloads** (`%USERPROFILE%\Downloads` no Windows do operador; `~/Downloads` em outros usuarios). Nunca salvar na Area de Trabalho (Desktop), nunca em `C:\Users\...\` solto, nunca em pasta de sistema, nunca em AppData.
+Regra de caminho (051 CODE): o `.txt` final, o `_INSTALL.md` e o `_PROBE.md` ficam sempre em **Downloads** (`%USERPROFILE%\Downloads` no Windows do operador; `~/Downloads` em outros usuarios). Nunca salvar na Area de Trabalho (Desktop), nunca em `C:\Users\...\` solto, nunca em pasta de sistema, nunca em AppData.
 
 ---
 
@@ -253,7 +253,7 @@ Regra de caminho (Archive Code): o `.txt` final, o `_INSTALL.md` e o `_PROBE.md`
 10. Nada de offset, assinatura, IOCTL, versao ou comportamento de API inventados.
 11. Estado atualizado (build-log com `probe=`; registry e refresh-log quando pesquisou).
 12. `state/current-build.json` bate com o que foi entregue e a spec passou no `interview -Check`.
-13. O `.txt` + `_INSTALL.md` + `_PROBE.md` estao em Downloads (Archive Code: nunca na Area de Trabalho).
+13. O `.txt` + `_INSTALL.md` + `_PROBE.md` estao em Downloads (051 CODE: nunca na Area de Trabalho).
 
 Falhou em qualquer item: corrija no mesmo turno, sem explicar a correcao. 4, 6, 8, 9, 12 e 13 sao mecanicos - o laco cobre.
 

@@ -2,10 +2,10 @@
 setlocal
 chcp 65001 >nul
 set "AW_NODE=%~dp0..\runtime\node.exe"
-if not exist "%AW_NODE%" set "AW_NODE=%LOCALAPPDATA%\Programs\ArchiveOpencode\runtime\node.exe"
+if not exist "%AW_NODE%" set "AW_NODE=%LOCALAPPDATA%\Programs\051Code\runtime\node.exe"
 if not exist "%AW_NODE%" for %%N in (node.exe) do if not "%%~$PATH:N"=="" set "AW_NODE=%%~$PATH:N"
 if not exist "%AW_NODE%" (
-  echo autowarp: nenhum node.exe encontrado ^(nem no runtime do Archive Code nem no PATH^).
+  echo autowarp: nenhum node.exe encontrado ^(nem no runtime do 051 CODE nem no PATH^).
   exit /b 1
 )
 "%AW_NODE%" "%~dp0autowarp.mjs" %*

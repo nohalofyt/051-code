@@ -112,7 +112,7 @@ function listConfiguredProviders(config){
 // Remove um provedor personalizado do Archive e apaga o segredo associado. Entradas fora do
 // padrao custom-* (embutidas ou escritas a mao) nao sao tocadas.
 function removeProvider(config,id){
- if(typeof id!=='string'||!/^custom-[a-z0-9-]{1,80}$/.test(id))throw Error('Só é possível remover provedores personalizados criados pelo Archive Code.');
+ if(typeof id!=='string'||!/^custom-[a-z0-9-]{1,80}$/.test(id))throw Error('Só é possível remover provedores personalizados criados pelo 051 CODE.');
  let removedFrom='';
  for(const file of configFiles(config).reverse()){
   const {text,data}=readDocument(file);

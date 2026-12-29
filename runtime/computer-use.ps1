@@ -1,4 +1,4 @@
-# Archive Code - Computer Use (controle de tela, mouse, teclado, janelas e UI Automation)
+# 051 CODE - Computer Use (controle de tela, mouse, teclado, janelas e UI Automation)
 # Uso: powershell -NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -File computer-use.ps1 -Action <acao> -ArgsB64 <json-base64>
 # Saida: um unico objeto JSON no stdout. Erros voltam como { "ok": false, "error": "..." }.
 param(

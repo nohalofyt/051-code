@@ -77,7 +77,7 @@ $ArtifactsDir = if ($Artifacts) { $Artifacts } elseif ($cfg -and $cfg.artifacts_
 if (-not [System.IO.Path]::IsPathRooted($ArtifactsDir)) { $ArtifactsDir = Join-Path $Here $ArtifactsDir }
 
 function Resolve-DesktopDir {
-    # Archive Code: entrega sempre em Downloads (C:\Users\<usuario>\Downloads). O nome do parametro
+    # 051 CODE: entrega sempre em Downloads (C:\Users\<usuario>\Downloads). O nome do parametro
     # e da config (DesktopDir/desktop_dir) foi mantido por compatibilidade com os testes.
     if ($cfg -and $cfg.desktop_dir -and $cfg.desktop_dir -ne 'AUTO' -and $cfg.desktop_dir -ne '~') {
         $d = $cfg.desktop_dir
@@ -229,7 +229,7 @@ if ($NoStore) {
 }
 
 # ---- passou nos quatro: garantir Downloads, arquivar + manifest + ensino + sonda ----
-# regra Archive Code: o artefato final vive em Downloads
+# regra 051 CODE: o artefato final vive em Downloads
 if ((Split-Path -Parent $File) -ne $DesktopDir) {
     $desktopCopy = Join-Path $DesktopDir (Split-Path -Leaf $File)
     Copy-Item -LiteralPath $File -Destination $desktopCopy -Force

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Archive Code — preview do skin Infinity</title>
+<title>051 CODE — preview do skin Infinity</title>
 <!-- Ordem igual a do app: overlay do Archive primeiro, CSS nativo depois (chunks lazy por ultimo). -->
 <link rel="stylesheet" href="../../overlay/renderer/archive-custom.css" />
 <link rel="stylesheet" href="../../overlay/renderer/archive-motion.css" />
@@ -75,7 +75,7 @@
       bannerClear: () => { window.__pvBanner = ''; state.userBanner = ''; return ok({ settings: { ...state } }); },
       exportChat: (payload) => {
         window.__pvExport = payload;
-        return ok({ canceled: false, path: 'C:/Users/Operador/Documents/Conversa - Archive Code - 2026-12-28.txt', title: 'Conversa', stats: { total: 42, user: 12, assistant: 30, tools: 17 }, bytes: 51234 });
+        return ok({ canceled: false, path: 'C:/Users/Operador/Documents/Conversa - 051 CODE - 2026-12-28.txt', title: 'Conversa', stats: { total: 42, user: 12, assistant: 30, tools: 17 }, bytes: 51234 });
       },
       warp: () => ok({ Connected: true, Mode: 'warp', Method: 'warp', Address: '104.28.12.34', Message: 'Status update: Connected' }),
       rotate: () => ok({ ok: true, Reason: 'ok', Method: 'warp', Address: '104.28.99.10' }),
@@ -313,7 +313,7 @@
             </form>
           </div>
         </div>
-        <p data-component="new-session-tip">Conecte-se a mais de 75 provedores gratuitos e pagos com o Archive Code.</p>
+        <p data-component="new-session-tip">Conecte-se a mais de 75 provedores gratuitos e pagos com o 051 CODE.</p>
       </div>
 
       <div id="pv-settings-root" hidden>
@@ -396,7 +396,7 @@
                 <div class="settings-tab-header"><div class="settings-tab-header-row">
                   <div class="flex min-w-0 flex-col gap-1">
                     <h2 class="settings-tab-title">Extensões</h2>
-                    <span class="pv-sub">Servidores MCP, plug-ins e habilidades do Archive Code.</span>
+                    <span class="pv-sub">Servidores MCP, plug-ins e habilidades do 051 CODE.</span>
                   </div>
                   <div class="settings-tab-header-actions"></div>
                 </div></div>
@@ -465,7 +465,7 @@
       <span class="pv-menu-caption">Raiz (depois do prune)</span>
       <div data-component="menu-v2-content" class="desktop-app-menu">
         <div class="pv-menu-group">
-          <div data-slot="menu-v2-group-label">Archive Code</div>
+          <div data-slot="menu-v2-group-label">051 CODE</div>
           <div data-component="menu-v2-item" role="menuitem" tabindex="0"><span data-slot="menu-v2-item-content">Arquivo</span><svg data-slot="menu-v2-item-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4L10 8L6 12V4Z" fill="currentColor"/></svg></div>
           <div data-component="menu-v2-item" role="menuitem" tabindex="0"><span data-slot="menu-v2-item-content">Editar</span><svg data-slot="menu-v2-item-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4L10 8L6 12V4Z" fill="currentColor"/></svg></div>
           <div data-component="menu-v2-item" role="menuitem" tabindex="0"><span data-slot="menu-v2-item-content">Visualizar</span><svg data-slot="menu-v2-item-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4L10 8L6 12V4Z" fill="currentColor"/></svg></div>
@@ -713,7 +713,7 @@
         clear.click();
         return wait(120);
       }).then(function () {
-        ok('som: limpar volta ao padrao', nameEl.textContent === 'Padrão do Archive', nameEl.textContent);
+        ok('som: limpar volta ao padrao', nameEl.textContent === 'Padrão do 051 CODE', nameEl.textContent);
         ok('som: limpar esconde botao', clear.hidden === true);
         ok('som: motor limpo', !!(window.ArchiveMotion && window.ArchiveMotion.clickSound === ''), window.ArchiveMotion ? String(window.ArchiveMotion.clickSound) : 'sem ArchiveMotion');
         // 6. Extensoes: botao de pasta segue a subaba ativa

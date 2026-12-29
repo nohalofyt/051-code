@@ -1,4 +1,4 @@
-// Build do Archive Code para Linux (AppDir staging a partir do AppImage oficial v2.5.1).
+// Build do 051 CODE para Linux (AppDir staging a partir do AppImage oficial v2.5.1).
 // Substitui resources/app.asar por resources/app desempacotado, aplica rebrand/overlay/runtime
 // e deixa o AppDir pronto para tools/pack-linux.js gerar o AppImage.
 //
@@ -18,7 +18,7 @@ const nodeLinux = process.env.ARCHIVE_LINUX_NODE || path.join(base, 'node-linux'
 const whisperSrc = process.env.ARCHIVE_LINUX_WHISPER || path.join(base, 'whisper-linux', 'whisper-bin-ubuntu-x64');
 const modelsSrc = process.env.ARCHIVE_WHISPER_MODELS || path.join(
   process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'),
-  'Programs', 'ArchiveOpencode', 'runtime', 'whisper', 'models'
+  'Programs', '051Code', 'runtime', 'whisper', 'models'
 );
 const stage = process.env.ARCHIVE_LINUX_OUT || path.join(base, 'build', 'AppDir');
 
@@ -165,10 +165,10 @@ log('app pristine copiado para resources/app');
 const appPkgPath = path.join(appDir, 'package.json');
 const appPkg = JSON.parse(readText(appPkgPath));
 if (appPkg.type !== 'module') fail('package.json pristine sem type=module');
-appPkg.name = 'archive-desktop';
-appPkg.productName = 'Archive Code';
+appPkg.name = '051-code-desktop';
+appPkg.productName = '051 CODE';
 appPkg.version = APP_VERSION;
-appPkg.desktopName = 'ai.archive.desktop.desktop';
+appPkg.desktopName = 'ai.051code.desktop.desktop';
 appPkg.author = { name: 'Archive' };
 delete appPkg.homepage;
 writeText(appPkgPath, JSON.stringify(appPkg, null, 2) + '\n');
@@ -194,14 +194,14 @@ index = swapOnce(
   'function A(e){return!e.packaged||e.channel===`beta`||process.env.ARCHIVE_DEBUG===`1`||!!process.env.OPENCODE_DESKTOP_REMOTE_DEBUGGING_PORT}',
   'index debug anchor'
 );
-index = swapOnce(index, 'prod:`OpenCode`', 'prod:`Archive Code`', 'index prod');
-index = swapOnce(index, 'title:`OpenCode`', 'title:`Archive Code`', 'index title');
+index = swapOnce(index, 'prod:`OpenCode`', 'prod:`051 CODE`', 'index prod');
+index = swapOnce(index, 'title:`OpenCode`', 'title:`051 CODE`', 'index title');
 if (index.includes("'./archive-env.js'")) fail('index.js pristine ja importa archive-env');
 index = "import './archive-env.js';\nimport './archive-custom.js';\nimport {registerArchiveUpdates} from './archive-updates.js';\n" + index + '\nregisterArchiveUpdates();\n';
 writeText(indexPath, index);
-log('index.js patchado (debug + imports archive + registerArchiveUpdates + titulo Archive Code)');
+log('index.js patchado (debug + imports archive + registerArchiveUpdates + titulo 051 CODE)');
 
-// Chunk desktop: XDG_STATE_HOME, porta 3088, onboarding sem projeto padrao e titulo da janela.
+// Chunk desktop: XDG_STATE_HOME, porta 3199, onboarding sem projeto padrao e titulo da janela.
 const desktopFiles = fs.readdirSync(path.join(outDir, 'main')).filter(name => /^desktop-.*\.js$/.test(name));
 if (desktopFiles.length !== 1) fail('chunk desktop-*.js esperado 1, encontrado ' + desktopFiles.length);
 const desktopName = desktopFiles[0];
@@ -213,7 +213,7 @@ desktop = swapOnce(desktop, xdgAnchor, xdgPatched, 'desktop XDG anchor (' + desk
 desktop = swapOnce(
   desktop,
   '...n.isolated?[`--hostname`,`0.0.0.0`,`--port`,`3084`]:[]',
-  '...n.isolated?[`--hostname`,`0.0.0.0`,`--port`,`3084`]:[`--port`,`3088`]',
+  '...n.isolated?[`--hostname`,`0.0.0.0`,`--port`,`3084`]:[`--port`,`3199`]',
   'desktop porta anchor'
 );
 desktop = swapOnce(
@@ -222,9 +222,9 @@ desktop = swapOnce(
   'AppFinishFirstLaunchOnboarding:()=>Kg(false).pipe(Mt)',
   'desktop onboarding anchor'
 );
-desktop = swapOnce(desktop, 'title:`OpenCode`', 'title:`Archive Code`', 'desktop title');
+desktop = swapOnce(desktop, 'title:`OpenCode`', 'title:`051 CODE`', 'desktop title');
 writeText(desktopPath, desktop);
-log('desktop patchado:', desktopName, '(XDG_STATE_HOME + porta 3088 + onboarding sem projeto + titulo)');
+log('desktop patchado:', desktopName, '(XDG_STATE_HOME + porta 3199 + onboarding sem projeto + titulo)');
 
 // Renderer: store de projetos sem a home, titulo da janela, cabecalho do menu e titulos dinamicos.
 let rendererMain = readText(rendererEntryPath);
@@ -233,9 +233,9 @@ const projectStorePatched = 'project:{list(){return Object.values(c.project.info
 rendererMain = swapOnce(rendererMain, projectStoreAnchor, projectStorePatched, 'renderer projectStore anchor');
 const homeHelper = '\nfunction archiveHomeProject(e){let t=String(e?.canonical??e?.worktree??\'\').replaceAll(\'\\\\\',\'/\').replace(/\\/+$/, \'\');return /^(?:\\/Users\\/[^/]+|\\/home\\/[^/]+|\\/root|[A-Za-z]:\\/Users\\/[^/]+)$/.test(t)}\n';
 if (!rendererMain.includes('function archiveHomeProject(')) rendererMain += homeHelper;
-rendererMain = swapOnce(rendererMain, 'I(zK,{children:`OpenCode`})', 'I(zK,{children:`Archive Code`})', 'renderer title');
-rendererMain = swapOnce(rendererMain, 'desktop-app-menu-heading`,children:`OpenCode`', 'desktop-app-menu-heading`,children:`Archive Code`', 'renderer menu heading');
-rendererMain = swapOnce(rendererMain, ' · OpenCode`', ' · Archive Code`', 'renderer dot title');
+rendererMain = swapOnce(rendererMain, 'I(zK,{children:`OpenCode`})', 'I(zK,{children:`051 CODE`})', 'renderer title');
+rendererMain = swapOnce(rendererMain, 'desktop-app-menu-heading`,children:`OpenCode`', 'desktop-app-menu-heading`,children:`051 CODE`', 'renderer menu heading');
+rendererMain = swapOnce(rendererMain, ' · OpenCode`', ' · 051 CODE`', 'renderer dot title');
 writeText(rendererEntryPath, rendererMain);
 // O outro titulo dinamico fica no chunk de route (fora do entry).
 let otherDots = 0;
@@ -245,7 +245,7 @@ for (const file of walk(path.join(outDir, 'renderer'))) {
   const n = countOf(text, ' · OpenCode`');
   if (n === 0) continue;
   otherDots += n;
-  writeText(file, text.split(' · OpenCode`').join(' · Archive Code`'));
+  writeText(file, text.split(' · OpenCode`').join(' · 051 CODE`'));
 }
 if (otherDots !== 1) fail('titulos dinamicos " · OpenCode" fora do entry do renderer: ' + otherDots + ' (esperado 1)');
 log('renderer patchado:', rendererEntryRel, '+ 1 chunk de route');
@@ -293,7 +293,7 @@ const iconSizes = { '32x32': '32x32.png', '64x64': '64x64.png', '128x128': '128x
 for (const [size, file] of Object.entries(iconSizes)) {
   const dir = path.join(stage, 'usr', 'share', 'icons', 'hicolor', size, 'apps');
   removeIfExists(path.join(dir, 'ai.opencode.png'));
-  copyFile(path.join(overlay, 'assets', 'linux', file), path.join(dir, 'ai.archive.desktop.png'));
+  copyFile(path.join(overlay, 'assets', 'linux', file), path.join(dir, 'ai.051code.desktop.png'));
 }
 for (const old of ['ai.opencode.png', '.DirIcon']) removeIfExists(path.join(stage, old));
 copyFile(path.join(overlay, 'assets', 'archive-256.png'), path.join(stage, 'resources', 'icons', 'icon.png'));
@@ -301,18 +301,18 @@ copyFile(path.join(overlay, 'assets', 'archive-256.png'), path.join(stage, 'reso
 removeIfExists(path.join(stage, 'ai.opencode.desktop.desktop'));
 const desktopEntry = [
   '[Desktop Entry]',
-  'Name=Archive Code',
+  'Name=051 CODE',
   'Exec=AppRun --no-sandbox %U',
   'Terminal=false',
   'Type=Application',
-  'Icon=ai.archive.desktop',
+  'Icon=ai.051code.desktop',
   'StartupWMClass=archive-code',
   'X-AppImage-Version=' + APP_VERSION,
   'MimeType=x-scheme-handler/opencode;',
   'Categories=Development;',
   ''
 ].join('\n');
-writeText(path.join(stage, 'ai.archive.desktop.desktop'), desktopEntry);
+writeText(path.join(stage, 'ai.051code.desktop.desktop'), desktopEntry);
 
 let appRun = readText(path.join(stage, 'AppRun')).replaceAll('\r\n', '\n');
 if (appRun.includes('ARCHIVE_INSTALL_ROOT')) fail('AppRun original ja contem ARCHIVE_INSTALL_ROOT');
@@ -367,7 +367,7 @@ for (const rel of [
 // route patchado tambem precisa parsear
 for (const file of walk(path.join(outDir, 'renderer'))) {
   if (!file.endsWith('.js') || file === rendererEntryPath) continue;
-  if (readText(file).includes(' · Archive Code`')) checkSyntax(file, path.basename(file));
+  if (readText(file).includes(' · 051 CODE`')) checkSyntax(file, path.basename(file));
 }
 
 // runtime: sintaxe de todos os .cjs/.js fora de node_modules; plugins em ESM.
@@ -461,13 +461,13 @@ const indexFinal = readText(path.join(outDir, 'main', 'index.js'));
 const updatesFinal = readText(path.join(outDir, 'main', 'archive-updates.js'));
 if (!/import\s*\{[^}]*\bregisterArchiveUpdates\b[^}]*\}\s*from\s*['"]\.\/archive-updates\.js['"]/.test(indexFinal) || !/\bregisterArchiveUpdates\s*\(\)/.test(indexFinal) || !/export\s+function\s+registerArchiveUpdates\b/.test(updatesFinal)) fail('export registerArchiveUpdates divergente entre index.js e archive-updates.js');
 if (!indexFinal.includes('process.env.ARCHIVE_DEBUG')) fail('patch ARCHIVE_DEBUG ausente em index.js');
-if (!indexFinal.includes('prod:`Archive Code`') || !indexFinal.includes('title:`Archive Code`')) fail('titulo de produto Archive Code ausente em index.js');
+if (!indexFinal.includes('prod:`051 CODE`') || !indexFinal.includes('title:`051 CODE`')) fail('titulo de produto 051 CODE ausente em index.js');
 if (/prod:`OpenCode`|title:`OpenCode`/.test(indexFinal)) fail('titulo OpenCode restante em index.js');
 const desktopFinal = readText(desktopPathFinal);
 if (!desktopFinal.includes('globalThis.archivePaths&&(process.env.XDG_STATE_HOME')) fail('patch XDG_STATE_HOME ausente em ' + desktopName);
-if (!desktopFinal.includes(':[`--port`,`3088`]')) fail('patch de porta 3088 ausente em ' + desktopName);
+if (!desktopFinal.includes(':[`--port`,`3199`]')) fail('patch de porta 3199 ausente em ' + desktopName);
 if (!desktopFinal.includes('AppFinishFirstLaunchOnboarding:()=>Kg(false).pipe(Mt)')) fail('patch de onboarding sem projeto ausente em ' + desktopName);
-if (!desktopFinal.includes('title:`Archive Code`') || desktopFinal.includes('title:`OpenCode`')) fail('titulo de janela Archive Code ausente em ' + desktopName);
+if (!desktopFinal.includes('title:`051 CODE`') || desktopFinal.includes('title:`OpenCode`')) fail('titulo de janela 051 CODE ausente em ' + desktopName);
 const customMainFinal = readText(path.join(outDir, 'main', 'archive-custom.js'));
 const customPreloadFinal = readText(path.join(outDir, 'preload', 'index.cjs'));
 const customRendererFinal = readText(path.join(outDir, 'renderer', 'archive-custom.js'));
@@ -483,24 +483,24 @@ if (!customRendererFinal.includes('queueDictationSend') || !customRendererFinal.
 if (!customCssFinal.includes('.archive-mic')) fail('botao de microfone sem estilo no CSS');
 const rendererFinal = readText(rendererEntryPath);
 if (!rendererFinal.includes('archiveHomeProject(e)') || !rendererFinal.includes('function archiveHomeProject(')) fail('filtro do projeto home ausente na store project do renderer');
-if (!rendererFinal.includes('I(zK,{children:`Archive Code`})')) fail('titulo da janela (solid-meta) sem Archive Code no renderer');
-if (!rendererFinal.includes('desktop-app-menu-heading`,children:`Archive Code`')) fail('cabecalho do menu do app sem Archive Code no renderer');
+if (!rendererFinal.includes('I(zK,{children:`051 CODE`})')) fail('titulo da janela (solid-meta) sem 051 CODE no renderer');
+if (!rendererFinal.includes('desktop-app-menu-heading`,children:`051 CODE`')) fail('cabecalho do menu do app sem 051 CODE no renderer');
 if (/I\(zK,\{children:`OpenCode`\}\)/.test(rendererFinal)) fail('titulo da janela ainda esta OpenCode no renderer');
 let dotCount = 0;
 for (const file of walk(path.join(outDir, 'renderer'))) {
   if (!file.endsWith('.js')) continue;
   const text = readText(file);
   if (text.includes(' · OpenCode`')) fail('titulo dinamico ainda termina em OpenCode: ' + path.basename(file));
-  dotCount += countOf(text, ' · Archive Code`');
+  dotCount += countOf(text, ' · 051 CODE`');
 }
-if (dotCount !== 2) fail('titulos dinamicos " · Archive Code" no renderer: ' + dotCount + ' (esperado 2)');
+if (dotCount !== 2) fail('titulos dinamicos " · 051 CODE" no renderer: ' + dotCount + ' (esperado 2)');
 const finalHtml = readText(overlayIndexPath);
-if (!finalHtml.includes('<title data-sm>Archive Code</title>')) fail('index.html do renderer sem titulo Archive Code');
+if (!finalHtml.includes('<title data-sm>051 CODE</title>')) fail('index.html do renderer sem titulo 051 CODE');
 if (!finalHtml.includes('./' + rendererEntryRel)) fail('index.html do renderer nao aponta para o entry Linux ' + rendererEntryRel);
 if (finalHtml.includes('main-BRR-kxQm.js')) fail('index.html do renderer ainda aponta para o entry Windows');
 if (!finalHtml.includes('./assets/main-BRR-kxQm.js') && /assets\/main-[^"]+\.js/.test(finalHtml) && !finalHtml.includes('./' + rendererEntryRel)) fail('entry do renderer inconsistente no index.html');
 const finalPkg = JSON.parse(readText(appPkgPath));
-if (finalPkg.name !== 'archive-desktop' || finalPkg.productName !== 'Archive Code' || finalPkg.version !== APP_VERSION || finalPkg.desktopName !== 'ai.archive.desktop.desktop' || finalPkg.type !== 'module') fail('package.json do app fora do esperado');
+if (finalPkg.name !== '051-code-desktop' || finalPkg.productName !== '051 CODE' || finalPkg.version !== APP_VERSION || finalPkg.desktopName !== 'ai.051code.desktop.desktop' || finalPkg.type !== 'module') fail('package.json do app fora do esperado');
 if (finalPkg.homepage !== undefined) fail('homepage ainda presente no package.json do app');
 
 // Arquivos/icones/executaveis do AppDir
@@ -513,11 +513,11 @@ if (exists(path.join(stage, 'resources', 'app.asar')) || exists(path.join(stage,
 if (!exists(path.join(stage, 'resources', 'icons', 'icon.png'))) fail('resources/icons/icon.png ausente');
 for (const size of Object.keys(iconSizes)) {
   const dir = path.join(stage, 'usr', 'share', 'icons', 'hicolor', size, 'apps');
-  if (!exists(path.join(dir, 'ai.archive.desktop.png'))) fail('icone Linux ausente: ' + size);
+  if (!exists(path.join(dir, 'ai.051code.desktop.png'))) fail('icone Linux ausente: ' + size);
   if (exists(path.join(dir, 'ai.opencode.png'))) fail('icone antigo ai.opencode.png ainda presente: ' + size);
 }
-const desktopFileFinal = readText(path.join(stage, 'ai.archive.desktop.desktop'));
-for (const expected of ['Name=Archive Code', 'Exec=AppRun --no-sandbox %U', 'Icon=ai.archive.desktop', 'StartupWMClass=archive-code', 'X-AppImage-Version=' + APP_VERSION]) {
+const desktopFileFinal = readText(path.join(stage, 'ai.051code.desktop.desktop'));
+for (const expected of ['Name=051 CODE', 'Exec=AppRun --no-sandbox %U', 'Icon=ai.051code.desktop', 'StartupWMClass=archive-code', 'X-AppImage-Version=' + APP_VERSION]) {
   if (!desktopFileFinal.includes(expected)) fail('desktop file sem linha esperada: ' + expected);
 }
 const appRunFinal = readText(path.join(stage, 'AppRun'));

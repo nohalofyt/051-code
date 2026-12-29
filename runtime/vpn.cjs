@@ -340,7 +340,7 @@ function createVpnController({
       Message: candidate
         ? (acted
           ? 'Desconexao solicitada a VPN detectada (' + candidate.name + ').'
-          : 'Desconecte a VPN no proprio app (' + candidate.name + ') — o Archive nao tem comando de parada para ela.')
+          : 'Desconecte a VPN no proprio app (' + candidate.name + ') — o 051 CODE nao tem comando de parada para ela.')
         : 'Internet normal do computador (nenhuma VPN detectada).'
     };
   }
