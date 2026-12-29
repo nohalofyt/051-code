@@ -9,6 +9,12 @@ runtime/defaults/skills/jailbreak-creator-v12/state/
 # Dados de execucao do MCP SKW
 runtime/skw-cracker/data/
 
+# Dependencias do MCP SKW: instaladas no build (npm install), fora do historico
+runtime/skw-cracker/node_modules/
+
+# Jailbreaks e arquivos locais do operador
+/jailbreaks/
+
 # Logs e sobras locais
 *.log
 runtime/defaults/skills/jailbreak-creatorsk-v12/state/
