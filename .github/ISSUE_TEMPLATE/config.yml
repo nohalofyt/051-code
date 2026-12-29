@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discord do 051 CODE
+    url: https://discord.gg/m9aDQCtHK
+    about: Instalação, dúvidas rápidas e conversa com a comunidade.
+  - name: Última release
+    url: https://github.com/nohalofyt/051-code/releases/latest
+    about: Baixe o 051Code-Setup.exe mais recente e confira o SHA-256 publicado.

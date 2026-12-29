@@ -1,0 +1,46 @@
+name: Ideia
+description: Proposta de recurso ou melhoria para o 051 CODE
+title: "[Ideia] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que incomoda hoje
+      description: O problema concreto que a ideia resolve.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Como deveria funcionar
+      description: O que o botão/tela/recurso faz. Rótulos em português do Brasil.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Barra do compositor
+        - Configurações / Aparência
+        - Rede (WARP, Tor, VPN)
+        - Jailbreaks
+        - Modos
+        - Agentes e skills
+        - Ditado e voz
+        - Atualização / instalador
+        - Outra
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas que já tentei
+  - type: checkboxes
+    id: contribuir
+    attributes:
+      label: Posso ajudar?
+      options:
+        - label: Posso enviar um PR com essa implementação

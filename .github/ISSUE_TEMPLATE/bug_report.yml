@@ -1,0 +1,72 @@
+name: Bug
+description: Algo não funciona como deveria no 051 CODE
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de abrir: rode `node tests/runtime.test.js` na versão instalada (se for do código) e confira se o problema continua na última release.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do 051 CODE
+      description: Aparece em Configurações ou no nome do 051Code-Setup.exe baixado.
+      placeholder: "2.15.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Sistema
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux (AppImage 2.5.4)
+        - Outro
+    validations:
+      required: true
+  - type: input
+    id: rede
+    attributes:
+      label: Estado da rede
+      description: Método ativo na hora do problema (WARP, Tor, VPN, Internet normal, comando próprio).
+      placeholder: "WARP / Tor / Internet normal"
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      description: O que você clicou ou digitou, em ordem.
+      placeholder: |
+        1. Abri o app
+        2. Cliquei em ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria acontecer
+    validations:
+      required: true
+  - type: textarea
+    id: obtido
+    attributes:
+      label: O que aconteceu de fato
+      description: Texto do erro, print da tela ou código do erro.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Use Ajuda → Exportar logs… no menu ≡ e cole o trecho relevante (sem chaves de API, tokens ou dados pessoais).
+      render: text
+  - type: checkboxes
+    id: conferido
+    attributes:
+      label: Conferido
+      options:
+        - label: Removi chaves de API, tokens e dados pessoais dos logs e prints.
+          required: true

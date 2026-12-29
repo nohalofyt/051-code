@@ -1,0 +1,55 @@
+# Changelog
+
+Mudanças visíveis do 051 CODE. O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); as versões são as do instalador (`051Code-Setup.exe`).
+
+## Não lançado
+
+### Barra do compositor
+- Barra redesenhada em uma linha, com grupos: rede (`WARP ON`, `Rotacionar IP`, `Auto-rotação`, `Internet normal`), prompt (`Criar Jailbreak`, `Melhorar`, `Desfazer`) e biblioteca (`Jailbreak`, `Rede WARP`, `Modos`, `Atualizar vX`).
+- Todos os botões viraram pills com ícone SVG de 13 px e rótulo; verde = ligado (`Internet normal`, `Jailbreak`), âmbar = automático (`Auto-rotação`), branco discreto = `Criar Jailbreak`, branco sólido = `Atualizar vX`.
+- O pill de rede dentro da barra virou o botão `Rede WARP`, que abre o mesmo painel de métodos (WARP, Tor, VPN, comando próprio).
+- Densidades `wide`/`narrow`/`tight` da barra preservadas: em `tight` os separadores somem, os ícones encolhem e, com o pill `Atualizar` visível, o chip `WARP ON` sai e o rótulo vira `Atualizar` para caber sem rolagem.
+
+### Atualização
+- **Atualizar vX** na barra: a checagem ao abrir não baixa nem fecha mais o app sozinho. Ela para quando encontra versão nova e mostra o botão `Atualizar vX`; o clique baixa o `051Code-Setup.exe` com progresso no próprio rótulo (`Atualizando N%`, `Conferindo…`, `Instalando…`), confere o SHA-256 e instala em silêncio.
+- `Atualizar automaticamente ao abrir` continua desligável em **Configurações → Preferências**; o botão de checagem manual segue lá.
+
+### Jailbreak
+- **Importar de Downloads** no modal Jailbreak: lista os `.txt` de `Downloads` e copia o escolhido para `jailbreaks/` do projeto (validação de nome, extensão, 2 MB e cópia atômica).
+- `Criar Jailbreak` agora manda salvar o arquivo direto em `jailbreaks/` do projeto, não em `Downloads`.
+
+### Painel de Contexto
+- Nova aba **Contexto** no painel lateral da sessão (`Ctrl+Alt+C` ou **Adicionar guia → Contexto**), com:
+  - anel de uso + `CONTEXTO DA SESSÃO` (tokens usados / limite, modelo, número de mensagens, % do limite);
+  - `COMPOSIÇÃO DO CONSUMO` com barras por tipo: cache leitura, entrada, raciocínio, saída e cache escrita, além do restante do limite.
+- Item **Contexto** injetado no menu "Adicionar guia" com a mesma estrutura nativa (`menu-v2-item`) e o anel de progresso da sessão.
+- Campo de endereço do navegador com placeholder `Pesquisar ou digitar endereço`.
+
+### Aparência
+- **Escala da interface** em Configurações → Aparência: controle de 80% a 130% (passo de 5) que aplica zoom no app em tempo real e salva em `archive-ui.json`.
+- Botão **Restaurar padrão** volta papel de parede, opacidade, desfoque e escala ao padrão.
+
+### Repositório
+- Kit público: `CONTRIBUTING.md`, `CREDITS.md`, `CHANGELOG.md`, issue templates em `.github/ISSUE_TEMPLATE/`, banner e preview em `docs/assets/`.
+- `.gitignore` passa a excluir `runtime/skw-cracker/node_modules/` (dependências de runtime instaladas no build).
+
+## 2.15.1
+
+Primeiro release público: OpenCode 2.5.2 com marca própria, skin Infinity, troca de IP (WARP/Tor/VPN), ditado offline, computer-use, MCP com skills e agentes.
+
+### Modos
+- Botão **Modos** na barra com dois cartões:
+  - **Invadir site** — abre conversa nova com a skill `performing-web-application-penetration-test` e entrevista curta; entrega relatório por severidade.
+  - **Crackear programas** — abre conversa nova com a skill `crack-anything` e entrevista curta; backup do original antes de qualquer alteração.
+
+### Interface
+- Skin Infinity com a marca 051 CODE, wordmark com scramble na tela inicial.
+- Tela de Configurações no visual Infinity, rail de 68 px com a barra lateral fechada.
+- Aparência e desempenho: 8 temas, papel de parede, foto de perfil, banner animado, sons e som de clique personalizado, exportação em TXT.
+- Splash `051 CODE — Preparando o workspace` e menu ≡ enxuto.
+
+### Rede e runtime
+- Cloudflare WARP (modo túnel), rede Tor via `tor.exe`, detecção automática de VPN e comando próprio; auto-rotação no limite grátis pelo daemon AutoWARP.
+- Gateway local OpenAI-compatível em `127.0.0.1:4199` (configurável).
+- MCP único `archive-skills` (51 ferramentas: 33 nativas + 18 `skw_`) e 2.597 skills indexadas.
+- 20 agentes (`master` + 19 de etapa), ditado offline com `whisper.cpp` e computer-use completo.

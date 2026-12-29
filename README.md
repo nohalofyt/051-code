@@ -1,10 +1,19 @@
 # 051 CODE
 
+[![Release](https://img.shields.io/github/v/release/nohalofyt/051-code?label=release&color=1f6feb)](https://github.com/nohalofyt/051-code/releases)
+[![Licença](https://img.shields.io/github/license/nohalofyt/051-code?label=licen%C3%A7a&color=2ea44f)](LICENSE)
+[![Windows](https://img.shields.io/badge/Windows-10%2F11%20x64-0078d4)](#instalar-no-windows)
+[![Discord](https://img.shields.io/badge/Discord-051%20VAZAMENTOS-5865f2)](https://discord.gg/m9aDQCtHK)
+
+[![Banner do 051 CODE](docs/assets/banner.png)](docs/assets/preview.png)
+
 051 CODE é o OpenCode 2.5.2 (Electron + CLI) com marca própria e algumas coisas que o OpenCode não tem: troca de IP com Cloudflare WARP, rede Tor e comando próprio (auto-rotação no limite grátis pelo daemon AutoWARP), ditado por voz offline, computer-use com visão da tela, agentes automáticos com skills, jailbreaks, **Modos** (consultas guiadas por skill para **Invadir site** e **Crackear programas**), gateway de API local compatível com OpenAI em Configurações > Provedores e a barra clássica da UI 2.5.4 no compositor. O motor continua sendo o OpenCode (MIT, `LICENSE`); o resto é este repositório. Nada aqui é oficial do OpenCode nem da Cloudflare. Comunidade e créditos: **Discord do 051 CODE — https://discord.gg/m9aDQCtHK**.
+
+Mudanças por versão: [CHANGELOG.md](CHANGELOG.md) · Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md) · Créditos de terceiros: [CREDITS.md](CREDITS.md)
 
 ## Instalar no Windows
 
-Baixe o `051Code-Setup.exe` no release mais recente do repositório (uns 900 MB, com o payload embutido) e dê duplo clique. Se o SmartScreen reclamar — o exe não tem assinatura digital — clique em **Mais informações** e depois **Executar assim mesmo**. Veja "Assinatura e falsos positivos" abaixo. Quem já está numa versão anterior só abre o app: ao iniciar, ele consulta o último release do GitHub no repositório configurado em `overlay/main/archive-updates.js` (`REPO`), baixa o `051Code-Setup.exe`, confere o SHA-256 publicado, instala por cima em silêncio e reabre sozinho — chats, configurações e perfil ficam fora da pasta do programa e não são tocados. A checagem manual fica em **Configurações → Preferências** (seção 051 CODE).
+Baixe o `051Code-Setup.exe` no release mais recente do repositório (uns 900 MB, com o payload embutido) e dê duplo clique. Se o SmartScreen reclamar — o exe não tem assinatura digital — clique em **Mais informações** e depois **Executar assim mesmo**. Veja "Assinatura e falsos positivos" abaixo. Quem já está numa versão anterior só abre o app: ao iniciar, ele consulta o último release do GitHub no repositório configurado em `overlay/main/archive-updates.js` (`REPO`) e, se houver versão maior, mostra o botão **Atualizar vX** na barra do compositor — o clique baixa o `051Code-Setup.exe`, confere o SHA-256 publicado, instala por cima em silêncio e reabre sozinho — chats, configurações e perfil ficam fora da pasta do programa e não são tocados. A checagem manual fica em **Configurações → Preferências** (seção 051 CODE).
 
 O instalador extrai tudo em `%LOCALAPPDATA%\Programs\051Code`, cria os atalhos `051 CODE.lnk` na Área de Trabalho e no Menu Iniciar, registra o app em Aplicativos instalados e confere o Cloudflare WARP: se estiver faltando, baixa o MSI oficial e pede UAC só para instalar em silêncio. Se tiver um 051 CODE aberto na pasta de destino, ele fecha as instâncias antes de sobrescrever.
 
@@ -22,19 +31,40 @@ Opções de linha de comando, se precisar:
 | `/wait-pid=<pid>` | espera o processo indicado (o app antigo) sair antes de extrair; mata depois de 20 s |
 | `/log=<arquivo>` | grava o progresso em texto |
 
-**Atualizações.** Ao abrir, o 051 CODE consulta o último release do repositório configurado em `REPO` (em `overlay/main/archive-updates.js`, hoje `nohalofyt/051-code`) cerca de 4 s depois da janela subir; se a versão for maior que a instalada, baixa o `051Code-Setup.exe` em segundo plano, confere o SHA-256 publicado, dispara o instalador em silêncio (`/wait-pid` + `/silent`) e fecha para reabrir já atualizado. Falha de rede tenta mais uma vez após 15 s e depois desiste sem travar o app. O instalador grava só em `%LOCALAPPDATA%\Programs\051Code` (fora os atalhos e o registro de desinstalação) e o motor CLI se recopia para `%APPDATA%\ai.051code.desktop\cli\<versão>`; chats, configurações e perfil vivem em `%APPDATA%\ai.051code.desktop` e `%USERPROFILE%\.config\051-code` e não são removidos nem sobrescritos pela atualização. Em **Configurações → Preferências** (seção 051 CODE) dá para forçar checagem/instalação e desligar **Atualizar automaticamente ao abrir**; `ARCHIVE_DISABLE_UPDATE=1` desativa tudo por ambiente.
+**Atualizações.** Ao abrir, o 051 CODE consulta o último release do repositório configurado em `REPO` (em `overlay/main/archive-updates.js`, hoje `nohalofyt/051-code`) cerca de 4 s depois da janela subir; se a versão for maior que a instalada, para nesse ponto e mostra o botão **Atualizar vX** no fim da barra do compositor (nada é baixado nem o app fecha sozinho). O clique no botão baixa o `051Code-Setup.exe` com progresso no próprio rótulo (`Atualizando N%`, `Conferindo…`, `Instalando…`), confere o SHA-256 publicado, dispara o instalador em silêncio (`/wait-pid` + `/silent`) e fecha para reabrir já atualizado. Falha de rede tenta mais uma vez após 15 s e depois desiste sem travar o app. O instalador grava só em `%LOCALAPPDATA%\Programs\051Code` (fora os atalhos e o registro de desinstalação) e o motor CLI se recopia para `%APPDATA%\ai.051code.desktop\cli\<versão>`; chats, configurações e perfil vivem em `%APPDATA%\ai.051code.desktop` e `%USERPROFILE%\.config\051-code` e não são removidos nem sobrescritos pela atualização. Em **Configurações → Preferências** (seção 051 CODE) dá para forçar checagem/instalação e desligar **Atualizar automaticamente ao abrir**; `ARCHIVE_DISABLE_UPDATE=1` desativa tudo por ambiente.
 
 **Desinstalar.** Aplicativos instalados → 051 CODE (ou `uninstall.exe /silent`, com `/purge` para apagar também `%APPDATA%\ai.051code.desktop` e `%USERPROFILE%\.config\051-code`).
 
 ## O que tem dentro
 
-A interface veste o **skin do Infinity** (tema Ink) com a **marca 051 CODE**: a tela inicial traz o logo pixelado (o "A" em anel octogonal) e o wordmark `051 CODE` com scramble, sobre a estrutura do 051 CODE no compositor — sem o hub OLED e sem o indicador de uso de tokens/custo no cabeçalho. A barra do compositor traz o estado de rede, `Rotacionar IP`, `Auto-rotação`, `Internet normal`, `Criar Jailbreak`, `Melhorar`, `Desfazer` e `Jailbreak` (biblioteca do projeto). O microfone fica ao lado de Enviar. O seletor de agente do compositor lista só `master` (persona padrão); os 19 agentes de etapa são `subagent`, acionados pelo `master` — o seletor de variante/esforço nativo fica visível. As Configurações de provedor ficam no modal "Adicionar provedor customizado" (nome, URL, chave e modelo; `Detectar modelos` e `Salvar`).
+A interface veste o **skin do Infinity** (tema Ink) com a **marca 051 CODE**: a tela inicial traz o logo pixelado (o "A" em anel octogonal) e o wordmark `051 CODE` com scramble, sobre a estrutura do 051 CODE no compositor — sem o hub OLED e sem o indicador de uso de tokens/custo no cabeçalho. A barra do compositor é uma linha de pills com ícone, em três grupos: rede (`WARP ON`, `Rotacionar IP`, `Auto-rotação`, `Internet normal`), prompt (`Criar Jailbreak`, `Melhorar`, `Desfazer`) e biblioteca (`Jailbreak`, `Rede WARP`, `Modos`, `Atualizar vX`). Verde marca o que está ligado (`Internet normal`, `Jailbreak`), âmbar o automático (`Auto-rotação`) e branco sólido o botão de atualização. O **Rede WARP** abre o painel de métodos (WARP, Tor, VPN, comando próprio). O microfone fica ao lado de Enviar. O seletor de agente do compositor lista só `master` (persona padrão); os 19 agentes de etapa são `subagent`, acionados pelo `master` — o seletor de variante/esforço nativo fica visível. As Configurações de provedor ficam no modal "Adicionar provedor customizado" (nome, URL, chave e modelo; `Detectar modelos` e `Salvar`).
 
-As configurações do 051 CODE moram nas telas nativas — nada de engrenagem ou modal próprio na barra: em **Preferências → Aparência** ficam **Atualização** (verifica o último release no GitHub, baixa com progresso, confere o SHA-256 e instala), **Tema do 051 CODE** (paleta completa do app: remapeia fundo, textos, botões e destaques — `Padrão`, `Aurora`, `Nebulosa`, `Grade`, `Monocromático`), **papel de parede** (foto do PC em PNG/JPG/WEBP/GIF/BMP/AVIF até 30 MB, fundo padrão ou sem fundo, opacidade e desfoque só na foto), **efeitos e sons** — com **som de clique personalizado**: escolhe qualquer arquivo de áudio do PC para tocar nos cliques da interface (o som padrão volta pelo botão de limpar) — e **Atualização**. Em **Extensões** a aba **Habilidades** mostra a biblioteca completa de skills da instalação além das nativas (busca, paginação, abrir `SKILL.md` e pasta) e o cabeçalho da página ganha o botão **Abrir pasta** que segue a subaba ativa: habilidades, MCP ou plug-ins (`Extensões → Habilidades` abre a pasta de habilidades; `MCP` a pasta do MCP; `Plug-ins` a pasta de plug-ins). As telas nativas de Preferências ficam transparentes sobre o papel de parede, sem painel arredondado nem blur.
+As configurações do 051 CODE moram nas telas nativas — nada de engrenagem ou modal próprio na barra: em **Preferências → Aparência** ficam **Atualização** (verifica o último release no GitHub, baixa com progresso, confere o SHA-256 e instala), **Tema do 051 CODE** (paleta completa do app: remapeia fundo, textos, botões e destaques — `Padrão`, `Aurora`, `Nebulosa`, `Grade`, `Monocromático`), **papel de parede** (foto do PC em PNG/JPG/WEBP/GIF/BMP/AVIF até 30 MB, fundo padrão ou sem fundo, opacidade e desfoque só na foto), **Escala da interface** (80% a 130%, passo de 5, com **Restaurar padrão**), **efeitos e sons** — com **som de clique personalizado**: escolhe qualquer arquivo de áudio do PC para tocar nos cliques da interface (o som padrão volta pelo botão de limpar) — e **Atualização**. Em **Extensões** a aba **Habilidades** mostra a biblioteca completa de skills da instalação além das nativas (busca, paginação, abrir `SKILL.md` e pasta) e o cabeçalho da página ganha o botão **Abrir pasta** que segue a subaba ativa: habilidades, MCP ou plug-ins (`Extensões → Habilidades` abre a pasta de habilidades; `MCP` a pasta do MCP; `Plug-ins` a pasta de plug-ins). As telas nativas de Preferências ficam transparentes sobre o papel de parede, sem painel arredondado nem blur.
 
 A aba **Aparência e desempenho** (no menu de Configurações) abre o painel do Infinity: **Temas** (8 paletas — Infinity Matrix, Obsidian Violet, Cyber Cyan, Emerald Matrix, Amber Gold, Crimson Velvet, Midnight Cobalt e Graphite Studio), **Perfil** — nome exibido na saudação (até 28 caracteres), foto de perfil ou GIF até 4 MB, banner da barra lateral com imagem ou GIF animado até 20 MB e usuário do Discord —, **Desempenho** (Lite Mode, movimento, sons e detalhes de Natal), **Seus dados** e **Conta**. Em **Seus dados**, o botão **Exportar conversa em TXT** exporta a sessão aberta (ou a mais recente): o app monta o arquivo com cabeçalho, resumo no topo (contagem de mensagens, ferramentas por nome, erros, compactações, trocas de modelo e a lista numerada dos pedidos) e a conversa completa em ordem cronológica, com linhas de ferramenta e de erro, e abre o diálogo para salvar. Na primeira abertura, uma tela de boas-vindas pede nome, foto e banner; depois o app carrega com a splash do 051 CODE.
 
 O **menu ≡** fica enxuto: na raiz só `Recarregar`, `Reiniciar`, `Arquivo` (com `Configurações`) e `Ajuda` (com `Exportar logs…`); os itens sem uso (`Nova sessão`, `Nova janela`, `Fechar janela`, `Editar`, `Visualizar`, `Ir`, `Janela` e o resto dos submenus) saem da tela. **Colar print** no compositor anexa a imagem direto: data URL, base64 cru ou `<img>` no `text/html` viram arquivo de imagem antes do editor nativo, sem sobrar número no chat. O **Criar Jailbreak** abre a conversa com a skill `jailbreak-creator-v12` **v12.1**: entrevista curta de quatro perguntas com padrões anunciados, **apelido** com que a persona chama o operador e **nível de agressividade** (0 leve, 1 seca, 2 dura, 3 brutal), além de persona, marcador e parede; o `deliver` grava `operator_alias` e `aggression` no manifest. O preview de UI e o harness de verificação ficam em `tools/preview/` (`node tools/preview/run-test.cjs --hash '#test'`).
+
+## Contexto e jailbreaks na sessão
+
+- **Painel de Contexto** — no painel lateral da sessão (`Ctrl+Alt+C` ou **Adicionar guia → Contexto**) abre a aba **Contexto** com o anel de uso, `CONTEXTO DA SESSÃO` (tokens usados de 200.000, modelo, mensagens e % do limite) e `COMPOSIÇÃO DO CONSUMO` (cache leitura, entrada, raciocínio, saída e cache escrita, com barras e o restante do limite). Os dados vêm da própria sessão, nada sai para a rede.
+- **Jailbreaks** — o modal Jailbreak lista `jailbreaks\` do projeto. **Importar de Downloads** mostra os `.txt` da pasta Downloads e copia o escolhido para o projeto (valida arquivo `.txt`, nome simples, até 2 MB e faz cópia atômica). **Criar Jailbreak** abre a conversa que gera o arquivo já dentro de `jailbreaks\`.
+
+## Onde ficam seus dados
+
+| O quê | Onde |
+| --- | --- |
+| Programa instalado | `%LOCALAPPDATA%\Programs\051Code` (o instalador grava só aqui, mais atalhos e o registro de desinstalação) |
+| Motor CLI (cópia por versão) | `%APPDATA%\ai.051code.desktop\cli\<versão>` |
+| Chats, provedores, preferências | `%APPDATA%\ai.051code.desktop` e `%USERPROFILE%\.config\051-code` |
+| Aparência (tema, papel de parede, escala) | `%USERPROFILE%\.config\051-code\archive-ui.json` |
+| Auto-rotação (config) | `%USERPROFILE%\.config\051-code\archive-auto-warp.json` |
+| Estado e log do daemon AutoWARP | `%LOCALAPPDATA%\051code-autowarp` (`state.json`, `autowarp.log`, `daemon.pid`) |
+| Tor | `%USERPROFILE%\.config\051-code` (`tor-state.json`, `tor-data`) |
+| Jailbreaks do projeto | `<projeto>\jailbreaks\` |
+| Whisper (ditado) e modelos | `runtime\whisper` na instalação |
+
+Nada disso está no git. **Desinstalar** remove só a pasta do programa; `uninstall.exe /purge` apaga também `%APPDATA%\ai.051code.desktop` e `%USERPROFILE%\.config\051-code`. A atualização nunca toca nas pastas de dados — por isso chats e configurações sobrevivem a qualquer versão.
 
 ## Modos
 
@@ -112,6 +142,31 @@ node tools/publish-release.cjs --tag v2.15.1 --repo nohalofyt/051-code
 
 O `publish-release.cjs` empurra o `main`, cria ou atualiza a release da tag com o `051Code-Setup.exe` e o `.sha256`, confere tamanho e digest dos assets enviados e remove as releases antigas (e as tags delas) — `--keep-old` mantém as anteriores e `--dry-run` mostra o que faria. As notas saem de `tools/release-notes-<tag>.md`. O arquivo `tools/setup/README-PUBLIC.md` é o README gravado dentro do payload e na pasta pública do instalador.
 
+## Estrutura do repositório
+
+```text
+overlay/
+  main/        processo principal do Electron: archive-custom.js (IPCs, Modos, jailbreaks),
+               archive-updates.js (checagem/instalação do release), web-browser, proxy...
+  preload/     index.cjs — ponte window.archive do renderer
+  renderer/    archive-custom.js (barra, painel de Contexto, Configurações, modal Jailbreak),
+               archive-custom.css e archive-infinity.css (skin Infinity + CSS 051 CODE)
+runtime/
+  agents-settings.cjs   preferências em JSON (inclui uiScale)
+  autowarp.mjs          daemon AutoWARP (troca de IP e continuação)
+  defaults/skills/      biblioteca de skills nativas e de terceiros
+  skw-cracker/          MCP SKW CRACKER V3 (node_modules fica fora do git)
+tools/
+  build-archive.js      build da instalação (valida gates e copia para %LOCALAPPDATA%\Programs\051Code)
+  build-setup.cjs       empacota o 051Code-Setup.exe
+  publish-release.cjs   publica a release no GitHub (asset + sha256)
+  release-notes-<tag>.md notas de cada versão
+tests/
+  runtime.test.js       testes de runtime, gates de UI e integridade da instalação
+docs/assets/            banner.png e preview.png do README
+.github/ISSUE_TEMPLATE/ modelos de bug e ideia
+```
+
 ## Compilar do zero
 
 No Windows, com Node 22+, .NET Framework 4.x e o `out` pristine do OpenCode 2.5.2 em `ARCHIVE_PRISTINE` (se não tiver, o build reaproveita o `out` já instalado):
@@ -127,8 +182,11 @@ O build Linux (AppImage 2.5.4) é feito no Windows com `node tools/build-linux.j
 
 ## Créditos
 
+Lista completa de componentes e licenças em [CREDITS.md](CREDITS.md).
+
 - Base: OpenCode 2.5.2 no Windows e OpenCode Desktop 2.5.1 no Linux (MIT).
 - Ditado: whisper.cpp `b5907` (MIT) e os pesos do Whisper da OpenAI.
 - Skills de terceiros: CRACKER SKW v3, Thox UI 2.3 e o pacote de design & motion, com os originais em `runtime\defaults\skills`.
 - AutoWARP (daemon de troca de IP e continuação automática): `ckfranckk/autowarp` (MIT), incluído em `runtime/autowarp.mjs` com a licença em `runtime/autowarp.LICENSE`.
 - Comunidade e créditos do 051 CODE: Discord **https://discord.gg/m9aDQCtHK** (convite `051 VAZAMENTOS`).
+- Contribuições: [CONTRIBUTING.md](CONTRIBUTING.md).
