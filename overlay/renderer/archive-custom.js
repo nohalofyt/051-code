@@ -706,6 +706,75 @@
     });
   }
 
+  // ---------------------------------------------------------------- Modos (botao na barra do compositor)
+  // Modos abre a escolha de fluxo; cada cartao cria uma conversa nova no projeto ativo pelo
+  // main (archive:mode), que envia a entrevista da skill do modo. Mesmo fluxo do Criar Jailbreak.
+  const MODE_CARDS = [
+    {
+      id: 'site',
+      name: 'Invadir site',
+      desc: 'Esse modo é feito para achar vulnerabilidades em sites através de uma skill de pentest web — você aponta o alvo e a skill carrega e conduz o trabalho.',
+      skills: 'performing-web-application-penetration-test · web2-recon · hunt-* · sqlmap · nikto'
+    },
+    {
+      id: 'crack',
+      name: 'Crackear programas',
+      desc: 'Esse modo é feito para crackear programas e jogos através de uma skill de engenharia reversa — você aponta o arquivo e a skill carrega e conduz o trabalho.',
+      skills: 'crack-anything · vuln-hunter · skw-cracker-v5 · vm-themida-breaker · keygen-maker'
+    }
+  ];
+
+  async function createMode(modeId, button, dialog) {
+    if (button.dataset.busy === '1') return;
+    button.dataset.busy = '1';
+    const cards = dialog ? Array.from(dialog.querySelectorAll('.archive-mode-card')) : [button];
+    const original = button.querySelector('.archive-mode-desc')?.textContent || '';
+    cards.forEach(card => { card.disabled = true; });
+    const desc = button.querySelector('.archive-mode-desc');
+    if (desc) desc.textContent = 'Criando a conversa do modo…';
+    try {
+      const result = await api.mode({ mode: modeId });
+      const opened = result.id ? await openSessionTab(result.id, result.serverKey) : false;
+      toast(result.promptAccepted
+        ? (opened ? `Modo ${result.label || modeId} ativo: responda a entrevista curta na conversa.` : `Conversa do modo ${result.label || modeId} criada. Abra a sessão criada na busca de sessões.`)
+        : 'Conversa criada, mas o envio da entrevista falhou: ' + (result.warning || 'erro desconhecido'));
+      if (dialog) closeModal(dialog);
+    } catch (error) { toast(error.message || String(error)); }
+    finally {
+      button.dataset.busy = '0';
+      cards.forEach(card => { card.disabled = false; });
+      if (desc) desc.textContent = original;
+    }
+  }
+
+  function openModesModal() {
+    document.querySelectorAll('.archive-modal').forEach(closeModal);
+    const dialog = document.createElement('dialog');
+    dialog.className = 'archive-modal archive-modes-modal';
+    dialog.innerHTML = `
+      <h2>051 CODE · Modos</h2>
+      <p>Escolha um modo: uma conversa nova abre no projeto ativo com a skill do modo carregada e a entrevista curta na primeira resposta.</p>
+      <div class="archive-modes-grid">
+        ${MODE_CARDS.map(mode => `
+          <button type="button" class="archive-mode-card" data-mode="${mode.id}">
+            <span class="archive-mode-name">${mode.name}</span>
+            <span class="archive-mode-desc">${mode.desc}</span>
+            <span class="archive-mode-skills">${mode.skills}</span>
+          </button>`).join('')}
+      </div>
+      <footer class="archive-modes-footer">
+        <button type="button" class="archive-modes-close archive-cancel">Fechar</button>
+      </footer>`;
+    dialog.querySelectorAll('.archive-mode-card').forEach(card => {
+      card.onclick = () => createMode(card.dataset.mode, card, dialog);
+    });
+    dialog.querySelector('.archive-modes-close').onclick = () => closeModal(dialog);
+    dialog.addEventListener('cancel', e => { e.preventDefault(); closeModal(dialog); });
+    dialog.addEventListener('click', e => { if (e.target === dialog) closeModal(dialog); });
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
   async function createJailbreak(button) {
     if (button.dataset.busy === '1') return;
     button.dataset.busy = '1';
@@ -1446,7 +1515,7 @@
       button.setAttribute('aria-pressed', String(speaking));
       button.setAttribute('aria-label', speaking ? 'Interromper a fala' : 'Falar a última resposta em voz alta');
       button.title = speaking ? 'Falando a última resposta. Clique para interromper' : 'Falar a última resposta em voz alta (voz neural)';
-      if (button.dataset.icon !== 'speak') {
+      if (button.dataset.icon !== 'speak' || !button.firstElementChild) {
         button.innerHTML = SPEAK_ICON;
         button.dataset.icon = 'speak';
       }
@@ -1524,7 +1593,7 @@
       button.title = voice.active
         ? 'Modo de voz ligado. Clique para encerrar.'
         : 'Modo de voz (skill falar-em-voz + microfone): fale, o 051 CODE transcreve, envia e fala a resposta. Clique para ligar.';
-      if (button.dataset.icon !== 'voice') {
+      if (button.dataset.icon !== 'voice' || !button.firstElementChild) {
         button.innerHTML = VOICE_ICON;
         button.dataset.icon = 'voice';
       }
@@ -1937,7 +2006,6 @@
           button.type = 'button';
           button.className = 'archive-voice';
           button.onclick = toggleVoice;
-          button.dataset.icon = 'voice';
           let anchor = actions.querySelector('.archive-speak') || actions.querySelector('.archive-mic') || send || null;
           while (anchor && anchor.parentNode !== actions) anchor = anchor.parentNode;
           if (anchor && anchor.parentNode === actions) actions.insertBefore(button, anchor);
@@ -1948,7 +2016,6 @@
           button.type = 'button';
           button.className = 'archive-speak';
           button.onclick = toggleSpeak;
-          button.dataset.icon = 'speak';
           let anchor = actions.querySelector('.archive-mic') || send || null;
           while (anchor && anchor.parentNode !== actions) anchor = anchor.parentNode;
           if (anchor && anchor.parentNode === actions) actions.insertBefore(button, anchor);
@@ -1977,10 +2044,16 @@
   // Sem marca na barra (so chip de rede + acoes), os limites desceram em relacao a 2.11.2;
   // o loop de overflow abaixo cobre qualquer estimativa otimista.
   function updateToolbarDensity(bar) {
-    // Skin Infinity: os botoes ficam no tamanho normal e a barra quebra em linha quando
-    // falta espaco; densidade compacta so existe no visual padrao.
+    // Skin Infinity: os botoes ficam no tamanho normal e a barra rola na horizontal quando
+    // falta espaco. As densidades compactas so apertam espacamento e fonte para a barra
+    // caber inteira (o botao Modos fica no fim e nao pode sumir no overflow).
     if (document.documentElement.dataset.archiveSkin === 'infinity') {
-      if (bar.dataset.density !== 'wide') bar.dataset.density = 'wide';
+      bar.dataset.density = 'wide';
+      let density = 'wide';
+      while (bar.scrollWidth > bar.clientWidth && density !== 'tight') {
+        density = density === 'wide' ? 'narrow' : 'tight';
+        bar.dataset.density = density;
+      }
       return;
     }
     // Largura border-box da barra: estavel mesmo quando a densidade muda o padding.
@@ -2850,6 +2923,7 @@
     bar.querySelectorAll('.archive-jailbreak').forEach(b => { b.onclick = e => createJailbreak(e.currentTarget); });
     bar.querySelectorAll('.archive-improve').forEach(b => { b.onclick = e => improve(bar, e.currentTarget); });
     bar.querySelectorAll('.archive-jailbreak-lib').forEach(b => { b.onclick = () => openJailbreakModal(); });
+    bar.querySelectorAll('.archive-modes').forEach(b => { b.onclick = () => openModesModal(); });
     bar.querySelectorAll('.archive-undo').forEach(b => {
       b.onclick = () => {
         const editor = editorFor(bar);
@@ -2893,9 +2967,13 @@
         <button type="button" class="archive-improve" title="Reescreve o prompt do compositor: usa o modelo conectado e cai para organização local se a IA falhar">✦ Melhorar</button>
         <button type="button" class="archive-undo" hidden title="Restaurar o texto original">Desfazer</button>
         <button type="button" class="archive-jailbreak-lib" data-active="false" title="Biblioteca de jailbreaks do projeto e colar texto">Jailbreak</button>
+        <button type="button" class="archive-modes" title="Modos: abre uma conversa nova com a skill do modo — Invadir site (pentest web) ou Crackear programas (licença, packer, cheat)">Modos</button>
 `;
       composer.prepend(bar);
       if (netPill) { netPill.hidden = false; bar.append(netPill); }
+      // Modos fica depois do botão Rede WARP, no fim da barra.
+      const modesButton = bar.querySelector('.archive-modes');
+      if (modesButton) bar.append(modesButton);
       observeToolbar(bar);
       wire(bar);
       applyAutoWarpButtons();

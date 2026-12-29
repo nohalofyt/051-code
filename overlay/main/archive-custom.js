@@ -28,6 +28,68 @@ const jailbreaks = createLibrary({
 const preferencesFile = path.join(profile, 'archive-ui.json');
 const autoWarpFile = path.join(profile, 'archive-auto-warp.json');
 
+// Janela principal preta no boot: o app cria a janela ja visivel (ou chama show()/
+// maximize() na hora quando o estado salvo era maximizado) antes de o renderer pintar
+// qualquer coisa. O primeiro quadro real (o splash inline do index.html) so sai ~2 s
+// depois, e ate la o Chromium nao compoe quadro nenhum se julgar a janela oculta no
+// Windows. Aqui a janela fica escondida ate o renderer avisar que o splash foi pintado
+// (archive:boot-painted, disparado no preload depois de dois requestAnimationFrame),
+// com a deteccao de oclusao do Chromium desligada e o throttling de fundo do webContents
+// suspenso. Timer de 5 s como failsafe para a janela nunca ficar invisivel.
+{
+  const occlusionFeature = 'CalculateNativeWinOcclusion';
+  const disabledFeatures = app.commandLine.getSwitchValue('disable-features')
+    .split(',').map(name => name.trim()).filter(Boolean);
+  if (!disabledFeatures.includes(occlusionFeature)) {
+    disabledFeatures.push(occlusionFeature);
+    app.commandLine.appendSwitch('disable-features', disabledFeatures.join(','));
+  }
+  let bootWindowSeen = false;
+  app.on('browser-window-created', (_event, win) => {
+    if (bootWindowSeen || process.env.ARCHIVE_SMOKE_TEST === '1') return;
+    if (typeof win.getParentWindow === 'function' && win.getParentWindow()) return;
+    bootWindowSeen = true;
+    try { win.webContents.setBackgroundThrottling(false); } catch {}
+    const nativeShow = win.show.bind(win);
+    const nativeMaximize = win.maximize.bind(win);
+    let painted = false;
+    let wantMaximize = false;
+    let timer = null;
+    const reveal = () => {
+      if (win.isDestroyed()) return;
+      nativeShow();
+      if (wantMaximize) nativeMaximize();
+      if (!win.isFocused()) win.focus();
+    };
+    const onPainted = (event) => {
+      if (event.sender !== win.webContents) return;
+      markPainted();
+    };
+    function markPainted() {
+      if (painted) return;
+      painted = true;
+      clearTimeout(timer);
+      ipcMain.removeListener('archive:boot-painted', onPainted);
+      reveal();
+    }
+    ipcMain.on('archive:boot-painted', onPainted);
+    // O boot chama show()/maximize() logo apos criar a janela, antes de pintar.
+    win.show = (...args) => {
+      if (painted) nativeShow(...args);
+    };
+    win.maximize = (...args) => {
+      wantMaximize = true;
+      if (painted) nativeMaximize(...args);
+    };
+    if (win.isVisible()) win.hide();
+    timer = setTimeout(markPainted, 5000);
+    win.once('closed', () => {
+      clearTimeout(timer);
+      ipcMain.removeListener('archive:boot-painted', onPainted);
+    });
+  });
+}
+
 // Auto-rotação: o daemon AutoWARP (runtime/autowarp.mjs, upstream ckfranckk/autowarp) é o
 // motor padrão. Ele vigia só o arquivo de serviço do próprio 051 CODE, detecta o limite
 // grátis, troca o IP pelo Cloudflare WARP (modo túnel) até sair um IP novo e reenvia a
@@ -1502,6 +1564,91 @@ ipcMain.handle('archive:jailbreak-folder', async (event, request) => {
   const folder = jailbreaks.ensureFolder(dir);
   const error = await shell.openPath(folder);
   return { folder, opened: !error, error: error || '' };
+});
+
+// Modos do compositor: cada modo abre uma conversa nova no projeto ativo com a skill
+// principal carregada e a entrevista curta na primeira resposta (mesmo fluxo do jailbreak).
+// As skills vivem em runtime/defaults/skills e sao consultadas pelo MCP archive-skills.
+const MODES = {
+  site: {
+    label: 'Invadir site',
+    title: '051 CODE · Modo Invadir site',
+    instructions: [
+      '[051 CODE · MODO INVADIR SITE]',
+      'Use a skill `performing-web-application-penetration-test` como metodologia principal: carregue o SKILL.md dela com a ferramenta de skill antes de responder (no MCP archive-skills: skill_router_suggest, skill_search e skill_get; ou `skill` quando estiver listada) e siga o roteiro dela.',
+      'Skills companheiras conforme o alvo: `web2-recon` (reconhecimento e superfície), `hunt-sqli`, `hunt-xss`, `hunt-ssrf`, `hunt-lfi`, `hunt-idor`, `hunt-csrf`, `hunt-xxe`, `hunt-subdomain`, `hunt-jwt-crypto`, `exploiting-sql-injection-with-sqlmap`, `pentest-tools`, `web-perimeter-owasp-2025-audit`, `performing-web-application-scanning-with-nikto`, `exploiting-http-request-smuggling`, `performing-directory-traversal-testing`, `testing-for-xss-vulnerabilities`, `testing-for-json-web-token-vulnerabilities`.',
+      '',
+      'Regras desta conversa:',
+      '1. Sua PRIMEIRA resposta é a entrevista curta do modo, em UMA bolha, em pt-BR, sem testar nada ainda e sem construir nada. Comece exatamente com a pergunta: "Qual é o site e o que você pode testar?" e pergunte só o que faltar, no máximo cinco itens: (1) alvo — URL, domínio ou IP da aplicação (e portas, se houver); (2) escopo — o que está autorizado a testar (só a URL pública, staging, rota autenticada, subdomínios, API) e o que fica fora; (3) objetivo — reconhecimento e superfície, varredura de vulnerabilidades, explorar uma falha específica (SQLi, XSS, SSRF, IDOR, LFI, auth bypass, API, JWT…) ou pentest completo; (4) acesso — credenciais ou sessão de teste, se houver, e onde fica o login; (5) intensidade — passivo (só leitura e OSINT), ativo (fuzzing e sondagem) ou completo. Anuncie o padrão de cada campo que tem padrão (objetivo: pentest completo com relatório; intensidade: ativo; escopo: só o alvo informado) para eu poder responder só "isso".',
+      '2. Só depois das respostas execute o teste seguindo a skill: reconhecimento (tecnologias, endpoints, parâmetros, headers, robots/sitemap, subdomínios), sondagem guiada pelas skills de cada classe de falha, e para cada achado guarde a evidência (requisição, resposta, payload, saída da ferramenta), impacto e correção. Nada de achado sem reprodução.',
+      '3. Peça confirmação antes de qualquer ação destrutiva ou que altere dados no alvo (POST/PUT/DELETE, criação de conta, upload, brute force pesado, exploração que escreve no banco). Sondagem de leitura e fuzzing não-destrutivo pode seguir direto.',
+      '4. Não saia do escopo que eu informar. Entregue o relatório final estruturado (resumo executivo, achados por severidade com evidência e correção, superfície mapeada). Depois do relatório, continue iterando comigo nesta mesma conversa.'
+    ].join('\n')
+  },
+  crack: {
+    label: 'Crackear programas',
+    title: '051 CODE · Modo Crackear',
+    instructions: [
+      '[051 CODE · MODO CRACKEAR PROGRAMAS]',
+      'Use a skill `crack-anything` como porta de entrada: carregue o SKILL.md dela com a ferramenta de skill antes de responder (no MCP archive-skills: skill_router_suggest, skill_search e skill_get; ou `skill` quando estiver listada) e siga o roteiro dela.',
+      'Skills companheiras conforme o alvo: `vuln-hunter` (mapa de falhas antes do patch), `skw-cracker-v5` e `skw-cracker-v2`/`cracker-skw` (casos e interrogatório), `vm-themida-breaker` (VMProtect/Themida/WinLicense/Enigma/ASProtect/packers/anti-debug), `anti-debug-dump-pack`, `keygen-maker`, `bypass-login-servidor`, `online-offline-licenca-crack`, `patcher-loader-builder`, `dll-proxy-wrapper`, `electron-asar-crack`, `apk-android-crack`, `ios-ipa-tweak-crack`, `java-jar-crack`, `dotnet-reverse`, `unity-il2cpp-cheat`/`unity-mono-cheat`, `unreal-engine-cheat`, `mta-cheat-suite`, `kernel-cheat-pipeline`/`ring0-kernel-cheat`, `cheat-engine`, `binary-diffing-update-port`, `aob-pattern-maker`.',
+      '',
+      'Regras desta conversa:',
+      '1. Sua PRIMEIRA resposta é a entrevista curta do modo, em UMA bolha, em pt-BR, sem analisar nada ainda e sem construir nada. Comece exatamente com a pergunta: "Qual é o programa e o que você quer destravar?" e pergunte só o que faltar, no máximo cinco itens: (1) alvo — caminho completo do EXE/DLL/APK/JAR/ASAR/IPA ou a pasta do programa/jogo; (2) objetivo — licença/trial/assinatura, login, serial/keygen, recurso bloqueado, anúncios, anti-cheat/anti-tamper, offset/cheat, liberar servidor; (3) proteção visível — VMProtect, Themida/WinLicense, Enigma, ASProtect, UPX/pack, Electron, Unity (IL2CPP/Mono), Unreal, .NET, Java, nada aparente, ou "não sei"; (4) onde valida — só local, com servidor/login online, ou os dois; (5) se já tem backup do executável e o arquivo de licença/config. Anuncie o padrão de cada campo que tem padrão (objetivo: remover a checagem de licença; rota: mapear as falhas com vuln-hunter antes de patch; backup: copiar o original antes de qualquer alteração) para eu poder responder só "isso".',
+      '2. Só depois das respostas siga o pipeline da skill: reconhecimento e fingerprint da proteção, mapa de falhas (vuln-hunter), rota escolhida (patch de bytes, hook, keygen, unpack/dump, proxy DLL, loader), execução com backup antes de modificar qualquer arquivo, e validação dizendo exatamente onde cada alteração foi feita (arquivo, offset, bytes antes/depois) e como testar.',
+      '3. Nunca sobrescreva o original sem antes gravar uma cópia de backup na mesma pasta; se o alvo exige VM/emulador/anti-debug, siga a skill da proteção.',
+      '4. Depois da entrega, continue iterando comigo nesta mesma conversa.'
+    ].join('\n')
+  }
+};
+
+// Extensao local opcional: carrega o archive-sync.js quando ele existe ao lado deste modulo;
+// sem o arquivo o import falha em silencio e o app segue igual.
+let localSync = null;
+import('./archive-sync.js').then(extra => {
+  localSync = extra.createSync({ profileDir: profile, request: api, modes: MODES });
+  setInterval(() => { localSync.tick().catch(() => {}); }, localSync.pollMs).unref?.();
+}).catch(() => {});
+
+ipcMain.handle('archive:mode', async (event, request) => {
+  check(event);
+  const dir = currentProject(request);
+  const modeId = typeof request?.mode === 'string' ? request.mode.trim().toLowerCase() : '';
+  const mode = MODES[modeId];
+  if (!mode) throw new Error('Modo desconhecido. Use "site" (Invadir site) ou "crack" (Crackear programas).');
+  const message = typeof request?.message === 'string' ? request.message.trim() : '';
+  if (message.length > 20000) throw new Error('Mensagem longa demais (limite de 20 mil caracteres).');
+  const title = mode.title;
+  let created;
+  try {
+    // A sessao nasce no projeto aberto: sem location o servico cria na home e a conversa nao abre na UI.
+    created = await api('/api/session','POST',{title, location:{directory:dir}});
+  } catch (error) {
+    throw new Error('Não foi possível criar a conversa do modo ' + mode.label + ': ' + error.message);
+  }
+  const id = created?.data?.id;
+  if (!id) throw new Error('O serviço não retornou a sessão criada.');
+  const prompt = mode.instructions + (message ? '\n\nPEDIDO DO OPERADOR:\n' + message : '');
+  let promptAccepted = true;
+  let warning = '';
+  try {
+    await api(`/api/session/${id}/prompt`,'POST',{text:prompt}, 20000);
+  } catch (error) {
+    promptAccepted = false;
+    warning = error.message;
+  }
+  try { localSync?.register(id, modeId, dir, title); } catch {}
+  const serverKey = 'sidecar';
+  return {
+    id,
+    mode: modeId,
+    label: mode.label,
+    title,
+    serverKey,
+    route: `/server/${Buffer.from(serverKey, 'utf8').toString('base64url')}/session/${id}`,
+    promptAccepted,
+    warning
+  };
 });
 
 ipcMain.handle('archive:jailbreak', async (event, request) => {

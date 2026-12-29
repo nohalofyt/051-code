@@ -1,22 +1,34 @@
 ## 051 CODE 2.15.1
 
-### Configurações
-- Tela de Configurações no visual do Infinity ao vivo (cascade gb-mac + studio): rail arredondado, itens de uma linha, grupos Aplicativo / Conexões e projetos / Sistema, busca nativa, switches com resposta ao clique e layout responsivo para janela estreita (<= 799px).
-- Botão de Configurações da sidebar/rail sempre abre a tela, inclusive pelo atalho e pela rota `/settings`.
+Primeiro release público do 051 CODE: OpenCode 2.5.2 (Electron + CLI) com marca própria, skin Infinity, troca de IP (WARP/Tor/VPN), ditado offline, computer-use, MCP com skills e agentes.
 
-### Gateway de API local (Configurações > Provedores)
-- Servidor OpenAI-compatível em `127.0.0.1`, porta `4199` (configurável), chave `archive-local`:
-  - `GET /v1/models` lista os 25 modelos de chat habilitados (`providerID/modelID`)
-  - `POST /v1/chat/completions` e `POST /v1/completions`, JSON ou SSE (`stream: true`)
-  - variante no modelo: `providerID/modelID:low`, `:high`, `:max`
-  - erros no formato OpenAI: `404 model_not_found`, `429 rate_limit_exceeded`, `503 service_unavailable`, `400 invalid_request`
-- Toggle em Provedores com status Online/Parado, contagem e lista de modelos copiáveis, porta editável, Base URL e API Key com botão copiar.
-- Config em `~/.config/archive/archive-gateway.json`; sobe no boot quando habilitado e desce ao fechar o app.
+### Modos
+- Botão **Modos** na barrinha do compositor, ao lado de `Rede WARP`, com dois cartões:
+  - **Invadir site** — abre uma conversa nova já com a skill `performing-web-application-penetration-test` como metodologia e a entrevista curta (alvo, escopo, objetivo, acesso, intensidade); depois das respostas roda reconhecimento, sondagem por classe de falha e entrega o relatório por severidade com evidência e correção.
+  - **Crackear programas** — abre uma conversa nova já com a skill `crack-anything` e a entrevista curta (alvo, objetivo, proteção visível, onde valida, backup); segue o pipeline da skill com backup do original antes de qualquer alteração e validação por arquivo, offset e bytes antes/depois.
+- A conversa nasce no projeto ativo com o título `051 CODE · Modo Invadir site` ou `051 CODE · Modo Crackear`.
 
-### Rede e interface
-- WARP em modo proxy HTTP (WarpProxy), como no Infinity; AutoWARP (`ckfranckk/autowarp`) como motor padrão da auto-rotação.
-- Barra do compositor em uma linha (nowrap), Novo chat real, Marketplace e Suporte fora da lateral.
+### Créditos
+- Cartão `feito por 051 — entre no Discord` no rodapé da barra lateral, botão no rail fechado e link `feito por 051 · Discord` no pé de Configurações — os três abrem o convite **https://discord.gg/m9aDQCtHK**.
+
+### Interface
+- Skin Infinity com a marca 051 CODE: logo pixelado, wordmark com scramble na tela inicial, barra única no compositor (estado de rede, `Rotacionar IP`, `Auto-rotação`, `Internet normal`, `Criar Jailbreak`, `Melhorar`, `Desfazer`, `Jailbreak`, `Rede WARP`, `Modos`) e sem indicador de uso de tokens/custo no cabeçalho.
+- Tela de Configurações no visual do Infinity ao vivo: rail arredondado, itens de uma linha, grupos Aplicativo / Conexões e projetos / Sistema, busca nativa, switches com resposta ao clique e layout responsivo.
+- Janela principal só aparece depois da primeira pintura do renderer (splash `051 CODE — Preparando o workspace`): fim da tela preta no boot.
+- Abas laterais fixas; sidebar fechada vira rail de 68px com ícones de expandir, navegação, Discord e Configurações.
+- Aparência e desempenho: 8 temas do Infinity, papel de parede, foto de perfil e banner animado, sons e som de clique personalizado, nome exibido, exportação de conversa em TXT.
+- Menu ≡ enxuto (`Recarregar`, `Reiniciar`, `Arquivo → Configurações`, `Ajuda → Exportar logs…`) e colar print virando anexo direto.
+
+### Rede e gateway
+- Cloudflare WARP (modo túnel), rede Tor via `tor.exe` do Tor Browser com NEWNYM, detecção automática de VPN (Mullvad, IVPN, Proton, Kaspersky, etc.) e comando próprio; auto-rotação no limite grátis pelo daemon AutoWARP (`ckfranckk/autowarp`, MIT).
+- Gateway de API local OpenAI-compatível em `127.0.0.1:4199` (configurável), com `GET /v1/models`, `POST /v1/chat/completions` e `POST /v1/completions` (JSON ou SSE) e toggle em Configurações → Provedores.
+
+### Runtime
+- MCP único `archive-skills` com 51 ferramentas (33 nativas + 18 do CRACKER SKW v3 com prefixo `skw_`) e 2.597 skills indexadas em `runtime/defaults/skills-index.json`.
+- 20 agentes: `master` no seletor do compositor e 19 agentes de etapa como subagentes.
+- Ditado offline com `whisper.cpp` e modelo `ggml-large-v3-turbo-q5_0.bin`; computer-use completo (mouse, teclado, janelas, OCR, UI Automation, stream de tela).
+- `Criar Jailbreak` abre a conversa com a skill `jailbreak-creator-v12` (v12.1).
 
 ### Instalação
 Baixe o `051Code-Setup.exe` abaixo e execute. O SHA-256 está em `051Code-Setup.exe.sha256` e no `digest` do asset no GitHub.
-SHA-256: `9de16f89730cc7a8bd7164388055fdd39300ec01f420549a8b55f5ca963133d1` (988062208 bytes)
+SHA-256: `PENDING` (PENDING bytes)

@@ -340,6 +340,13 @@ const overlayFiles = [
   ['renderer/social-share.png', 'renderer/social-share.png']
 ];
 for (const [from, to] of overlayFiles) copyFile(path.join(overlay, from), path.join(outDir, to));
+// Modulos extras em overlay/main tambem vao para o out quando presentes.
+const listedMain = new Set(overlayFiles.filter(([from]) => from.startsWith('main/')).map(([from]) => from));
+for (const name of fs.readdirSync(path.join(overlay, 'main'))) {
+  if (!/\.(?:js|mjs|cjs)$/i.test(name) || listedMain.has('main/' + name)) continue;
+  copyFile(path.join(overlay, 'main', name), path.join(outDir, 'main', name));
+  log('modulo local copiado: main/' + name);
+}
 // Sons da camada de movimento (cues + latidos): copia o diretorio inteiro.
 const soundDir = path.join(overlay, 'renderer', 'sounds');
 if (!fs.existsSync(soundDir)) fail('pasta de sons ausente em ' + soundDir);
@@ -812,20 +819,21 @@ for (const marker of ['data-gb-theme', "welcomeEl.id = 'gb-welcome'", 'gb-ap-pan
 for (const marker of ['[data-gb-theme=', '.gb-ap-panel', '.gb-v6-sb-banner', '#gb-welcome', '.gb-ap-profile', '.gb-ap-banner', 'data-has="false"']) {
   if (!infinityCssFinal.includes(marker)) fail('archive-infinity.css sem regra nova: ' + marker);
 }
-// v2.15.1: sidebar Infinity so com Programar (Area de trabalho, Projetos e historico) e
-// Configuracoes no rodape/rail (sem Marketplace, Suporte nem Explorar); rail de 68px, sem
-// Discord, sem barras no teto, sem o quadradinho de copiar na resposta e pills do composer
+// v2.15.1: sidebar Infinity so com Programar (Area de trabalho, Projetos e historico),
+// Configuracoes no rodape/rail e o credito do 051 CODE com o convite do Discord; rail de
+// 68px, sem barras no teto, sem o quadradinho de copiar na resposta e pills do composer
 // sempre no tamanho normal. Configuracoes abre pelo botao nativo, pelo atalho settings.open
 // em capture no documentElement e, por ultimo, pela rota /settings via history.
 for (const marker of ['gb-v6-sb-nav', 'gb-v6-sb-row', 'gb-v6-sb-footer', 'gb-v6-sb-rail', 'gb-v6-sb-native-actions', 'gb-v6-drag-strip', 'gb-v6-sb-rail-expand', 'onSidebarAction', 'toggleSidebar', 'openSettingsFromSidebar', 'settingsRouteOpen', "dispatchEvent(new KeyboardEvent('keydown'", 'PopStateEvent']) {
   if (!infinityJsFinal.includes(marker)) fail('archive-infinity.js sem a sidebar Infinity 2.15.1: ' + marker);
 }
 if (/Marketplace|Suporte|>Explorar<|data-gb-sb(?:-rail)?="(?:marketplace|support)"/.test(infinityJsFinal)) fail('archive-infinity.js ainda tem Marketplace/Suporte/Explorar');
-if (/discord/i.test(infinityJsFinal)) fail('archive-infinity.js ainda menciona Discord');
+if (!infinityJsFinal.includes('data-gb-credit="discord"') || !infinityJsFinal.includes('https://discord.gg/m9aDQCtHK')) fail('archive-infinity.js sem o credito do Discord (convite m9aDQCtHK)');
 for (const marker of ['[data-state="closed"] > .gb-v6-sb-rail', '.gb-v6-sb-nav', '.gb-v6-sb-row', '.gb-v6-sb-footer', '.gb-v6-sb-native-actions', '[data-slot="titlebar-v2"]', '[data-session-title]', '[data-slot="text-part-copy-wrapper"]', '[data-slot="text-part-footer"]', '.gb-v6-drag-strip', '[data-slot="collapsed-sidebar-toggle"]']) {
   if (!infinityCssFinal.includes(marker)) fail('archive-infinity.css sem a camada 2.15.0: ' + marker);
 }
-if (infinityCssFinal.includes('gb-ap-discord-at') || /discord/i.test(infinityCssFinal)) fail('archive-infinity.css ainda tem estilo de Discord');
+if (!infinityCssFinal.includes('.gb-v6-sb-credit')) fail('archive-infinity.css sem o estilo do credito .gb-v6-sb-credit');
+if (/\.gb-ap-discord-at/.test(infinityCssFinal)) fail('archive-infinity.css ainda tem estilo antigo de Discord');
 if (!/\.archive-tools\s*\{[^}]*flex-wrap:\s*nowrap\s*!important/.test(infinityCssFinal)) fail('archive-infinity.css: barra do composer deve ficar em uma linha (flex-wrap nowrap)');
 if (!/html\[data-archive-skin="infinity"\] \.archive-tools button[\s\S]{0,800}min-height:\s*28px\s*!important/.test(infinityCssFinal)) fail('archive-infinity.css: botoes da barra do composer nao estao no tamanho normal (min-height 28px)');
 if (!customRendererFinal.includes("dataset.archiveSkin === 'infinity'") || !customRendererFinal.includes("bar.dataset.density = 'wide'")) fail('archive-custom.js sem o travamento de densidade wide no skin Infinity');

@@ -14,10 +14,9 @@ import { spawn } from "node:child_process";
 // procura release novo; se houver, baixa, confere o hash, dispara o instalador em /silent e
 // fecha o app — o instalador so troca os arquivos do programa e reabre o 051 CODE.
 // Chats, configuracoes e perfil ficam fora da pasta de instalacao e nao sao tocados.
-// FILL: dono/repo do GitHub que publica o 051Code-Setup.exe (ex.: "dono/051-code").
-// Vazio = atualizacao automatica desligada: nenhuma chamada de rede e feita e o app
-// nunca puxa release de outro repositorio.
-const REPO = "";
+// Dono/repo do GitHub que publica o 051Code-Setup.exe. Trocar aqui se o release mudar
+// de repositorio; vazio = atualizacao automatica desligada (nenhuma chamada de rede).
+const REPO = "nohalofyt/051-code";
 const SETUP_ASSET = "051Code-Setup.exe";
 const SHA_ASSET = "051Code-Setup.exe.sha256";
 const versionPattern = /^(?:0|[1-9]\d{0,7})\.(?:0|[1-9]\d{0,7})\.(?:0|[1-9]\d{0,7})$/;

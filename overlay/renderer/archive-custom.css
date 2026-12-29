@@ -707,6 +707,34 @@ form[data-component="composer"]:focus-within {
 .archive-sk-empty { padding: 16px 10px !important; text-align: center; color: var(--archive-faint); font: 12px/1.5 ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
 .archive-skills-modal .archive-sk-footer { display: flex; justify-content: flex-end; margin-top: 14px; }
 
+/* ---------- Modal Modos (Invadir site / Crackear programas) ---------- */
+.archive-modes-modal { width: min(720px, 94vw); }
+.archive-modes-modal p { margin: 6px 0 16px; }
+.archive-modes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.archive-modes-modal .archive-mode-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  width: 100%; min-height: 168px;
+  padding: 18px 18px 16px !important;
+  white-space: normal; text-align: left;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, .045) !important;
+  border: 1px solid var(--archive-line) !important;
+  cursor: pointer;
+}
+.archive-modes-modal .archive-mode-card:hover {
+  background: rgba(255, 255, 255, .09) !important;
+  border-color: rgba(255, 255, 255, .34) !important;
+  transform: translateY(-1px);
+}
+.archive-modes-modal .archive-mode-card:disabled { opacity: .55; cursor: wait; transform: none; }
+.archive-mode-name { font: 650 15px/1.3 ui-sans-serif, system-ui, "Segoe UI", sans-serif; color: #ffffff; letter-spacing: .01em; }
+.archive-mode-desc { font: 12px/1.5 ui-sans-serif, system-ui, "Segoe UI", sans-serif; color: var(--archive-muted); }
+.archive-mode-skills { margin-top: auto; font: 10px/1.45 ui-monospace, Consolas, monospace; color: var(--archive-faint); overflow-wrap: anywhere; }
+.archive-modes-footer { display: flex; justify-content: flex-end; margin-top: 16px !important; }
+@media (max-width: 560px) { .archive-modes-grid { grid-template-columns: 1fr; } .archive-modes-modal .archive-mode-card { min-height: 0; } }
+html[data-archive-skin="infinity"] .archive-modes-modal .archive-mode-card { background: rgba(255, 255, 255, .035) !important; border-color: rgba(255, 255, 255, .14) !important; }
+html[data-archive-skin="infinity"] .archive-modes-modal .archive-mode-card:hover { background: rgba(255, 255, 255, .08) !important; border-color: rgba(255, 255, 255, .32) !important; }
+
 /* ---------- Modal Fundo ---------- */
 .archive-wallpaper-modal { width: min(720px, 94vw); }
 .archive-wallpaper-modal p { margin: 6px 0 10px; }

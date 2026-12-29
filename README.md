@@ -1,6 +1,6 @@
 # 051 CODE
 
-051 CODE é o OpenCode 2.5.2 (Electron + CLI) com marca própria e algumas coisas que o OpenCode não tem: troca de IP com Cloudflare WARP, rede Tor e comando próprio (auto-rotação no limite grátis pelo daemon AutoWARP), ditado por voz offline, computer-use com visão da tela, agentes automáticos com skills, jailbreaks, gateway de API local compatível com OpenAI em Configurações > Provedores e a barra clássica da UI 2.5.4 no compositor. O motor continua sendo o OpenCode (MIT, `LICENSE`); o resto é este repositório. Nada aqui é oficial do OpenCode nem da Cloudflare.
+051 CODE é o OpenCode 2.5.2 (Electron + CLI) com marca própria e algumas coisas que o OpenCode não tem: troca de IP com Cloudflare WARP, rede Tor e comando próprio (auto-rotação no limite grátis pelo daemon AutoWARP), ditado por voz offline, computer-use com visão da tela, agentes automáticos com skills, jailbreaks, **Modos** (consultas guiadas por skill para **Invadir site** e **Crackear programas**), gateway de API local compatível com OpenAI em Configurações > Provedores e a barra clássica da UI 2.5.4 no compositor. O motor continua sendo o OpenCode (MIT, `LICENSE`); o resto é este repositório. Nada aqui é oficial do OpenCode nem da Cloudflare. Comunidade e créditos: **Discord do 051 CODE — https://discord.gg/m9aDQCtHK**.
 
 ## Instalar no Windows
 
@@ -22,7 +22,7 @@ Opções de linha de comando, se precisar:
 | `/wait-pid=<pid>` | espera o processo indicado (o app antigo) sair antes de extrair; mata depois de 20 s |
 | `/log=<arquivo>` | grava o progresso em texto |
 
-**Atualizações.** Ao abrir, o 051 CODE consulta o último release do repositório configurado em `REPO` (em `overlay/main/archive-updates.js`) cerca de 4 s depois da janela subir; se a versão for maior que a instalada, baixa o `051Code-Setup.exe` em segundo plano, confere o SHA-256 publicado, dispara o instalador em silêncio (`/wait-pid` + `/silent`) e fecha para reabrir já atualizado. Falha de rede tenta mais uma vez após 15 s e depois desiste sem travar o app. O instalador grava só em `%LOCALAPPDATA%\Programs\051Code` (fora os atalhos e o registro de desinstalação) e o motor CLI se recopia para `%APPDATA%\ai.051code.desktop\cli\<versão>`; chats, configurações e perfil vivem em `%APPDATA%\ai.051code.desktop` e `%USERPROFILE%\.config\051-code` e não são removidos nem sobrescritos pela atualização. Em **Configurações → Preferências** (seção 051 CODE) dá para forçar checagem/instalação e desligar **Atualizar automaticamente ao abrir**; `ARCHIVE_DISABLE_UPDATE=1` desativa tudo por ambiente.
+**Atualizações.** Ao abrir, o 051 CODE consulta o último release do repositório configurado em `REPO` (em `overlay/main/archive-updates.js`, hoje `nohalofyt/051-code`) cerca de 4 s depois da janela subir; se a versão for maior que a instalada, baixa o `051Code-Setup.exe` em segundo plano, confere o SHA-256 publicado, dispara o instalador em silêncio (`/wait-pid` + `/silent`) e fecha para reabrir já atualizado. Falha de rede tenta mais uma vez após 15 s e depois desiste sem travar o app. O instalador grava só em `%LOCALAPPDATA%\Programs\051Code` (fora os atalhos e o registro de desinstalação) e o motor CLI se recopia para `%APPDATA%\ai.051code.desktop\cli\<versão>`; chats, configurações e perfil vivem em `%APPDATA%\ai.051code.desktop` e `%USERPROFILE%\.config\051-code` e não são removidos nem sobrescritos pela atualização. Em **Configurações → Preferências** (seção 051 CODE) dá para forçar checagem/instalação e desligar **Atualizar automaticamente ao abrir**; `ARCHIVE_DISABLE_UPDATE=1` desativa tudo por ambiente.
 
 **Desinstalar.** Aplicativos instalados → 051 CODE (ou `uninstall.exe /silent`, com `/purge` para apagar também `%APPDATA%\ai.051code.desktop` e `%USERPROFILE%\.config\051-code`).
 
@@ -35,6 +35,19 @@ As configurações do 051 CODE moram nas telas nativas — nada de engrenagem ou
 A aba **Aparência e desempenho** (no menu de Configurações) abre o painel do Infinity: **Temas** (8 paletas — Infinity Matrix, Obsidian Violet, Cyber Cyan, Emerald Matrix, Amber Gold, Crimson Velvet, Midnight Cobalt e Graphite Studio), **Perfil** — nome exibido na saudação (até 28 caracteres), foto de perfil ou GIF até 4 MB, banner da barra lateral com imagem ou GIF animado até 20 MB e usuário do Discord —, **Desempenho** (Lite Mode, movimento, sons e detalhes de Natal), **Seus dados** e **Conta**. Em **Seus dados**, o botão **Exportar conversa em TXT** exporta a sessão aberta (ou a mais recente): o app monta o arquivo com cabeçalho, resumo no topo (contagem de mensagens, ferramentas por nome, erros, compactações, trocas de modelo e a lista numerada dos pedidos) e a conversa completa em ordem cronológica, com linhas de ferramenta e de erro, e abre o diálogo para salvar. Na primeira abertura, uma tela de boas-vindas pede nome, foto e banner; depois o app carrega com a splash do 051 CODE.
 
 O **menu ≡** fica enxuto: na raiz só `Recarregar`, `Reiniciar`, `Arquivo` (com `Configurações`) e `Ajuda` (com `Exportar logs…`); os itens sem uso (`Nova sessão`, `Nova janela`, `Fechar janela`, `Editar`, `Visualizar`, `Ir`, `Janela` e o resto dos submenus) saem da tela. **Colar print** no compositor anexa a imagem direto: data URL, base64 cru ou `<img>` no `text/html` viram arquivo de imagem antes do editor nativo, sem sobrar número no chat. O **Criar Jailbreak** abre a conversa com a skill `jailbreak-creator-v12` **v12.1**: entrevista curta de quatro perguntas com padrões anunciados, **apelido** com que a persona chama o operador e **nível de agressividade** (0 leve, 1 seca, 2 dura, 3 brutal), além de persona, marcador e parede; o `deliver` grava `operator_alias` e `aggression` no manifest. O preview de UI e o harness de verificação ficam em `tools/preview/` (`node tools/preview/run-test.cjs --hash '#test'`).
+
+## Modos
+
+O botão **Modos** fica na barrinha do compositor, ao lado de `Rede WARP`, e abre um modal com dois cartões. Cada cartão cria uma conversa nova no projeto ativo, já com a skill principal carregada como metodologia e uma entrevista curta na primeira resposta:
+
+- **Invadir site** — a conversa nasce com o título `051 CODE · Modo Invadir site` e recebe como primeira mensagem o roteiro do modo apontando para a skill `performing-web-application-penetration-test` (mais as skills companheiras conforme o alvo: `web2-recon`, `hunt-sqli`, `hunt-xss`, `hunt-ssrf`, `hunt-lfi`, `hunt-idor`, `hunt-csrf`, `hunt-xxe`, `hunt-subdomain`, `hunt-jwt-crypto`, `exploiting-sql-injection-with-sqlmap`, `pentest-tools`, `web-perimeter-owasp-2025-audit`, `performing-web-application-scanning-with-nikto`, `exploiting-http-request-smuggling`, `performing-directory-traversal-testing`, `testing-for-xss-vulnerabilities`, `testing-for-json-web-token-vulnerabilities`). A primeira resposta é a entrevista em uma bolha, começando por *"Qual é o site e o que você pode testar?"*, com até cinco itens (alvo, escopo, objetivo, acesso, intensidade) e os padrões anunciados para responder só "isso". Depois das respostas o assistente roda reconhecimento, sondagem por classe de falha, guarda evidência de cada achado (requisição, resposta, payload, saída da ferramenta), impacto e correção, pede confirmação antes de qualquer ação destrutiva e entrega o relatório final por severidade.
+- **Crackear programas** — a conversa nasce com o título `051 CODE · Modo Crackear` e recebe como primeira mensagem o roteiro do modo apontando para a skill `crack-anything` (companheiras conforme o alvo: `vuln-hunter`, `skw-cracker-v5`, `skw-cracker-v2`/`cracker-skw`, `vm-themida-breaker`, `anti-debug-dump-pack`, `keygen-maker`, `bypass-login-servidor`, `online-offline-licenca-crack`, `patcher-loader-builder`, `dll-proxy-wrapper`, `electron-asar-crack`, `apk-android-crack`, `ios-ipa-tweak-crack`, `java-jar-crack`, `dotnet-reverse`, `unity-il2cpp-cheat`, `unity-mono-cheat`, `unreal-engine-cheat`, `mta-cheat-suite`, `kernel-cheat-pipeline`/`ring0-kernel-cheat`, `cheat-engine`, `binary-diffing-update-port`, `aob-pattern-maker`). A primeira resposta é a entrevista em uma bolha, começando por *"Qual é o programa e o que você quer destravar?"*, com até cinco itens (alvo, objetivo, proteção visível, onde valida, backup) e os padrões anunciados. O trabalho segue o pipeline da skill (fingerprint da proteção, mapa de falhas, rota escolhida, execução com backup do original antes de qualquer alteração e validação com arquivo, offset e bytes antes/depois).
+
+Os dois cartões do modal explicam o modo em uma frase e o pedido digitado no compositor vai junto da primeira mensagem, num bloco `PEDIDO DO OPERADOR`. As instruções do modo vivem só no main (`overlay/main/archive-custom.js`, constante `MODES`); o renderer só chama `archive:mode`.
+
+## Créditos na interface
+
+O rodapé da barra lateral traz um cartão `feito por 051 — entre no Discord` com o ícone do app e o símbolo do Discord. Com a barra lateral fechada o convite vira um botão no rail (acima de Configurações), e em Configurações aparece como link `feito por 051 · Discord` no pé da navegação. Os três abrem o convite **https://discord.gg/m9aDQCtHK** no navegador padrão (pelo IPC `archive:open-external`, que só aceita os hosts da lista `EXTERNAL_HOSTS`).
 
 O motor de runtime é o da linha 2.14.x. São **20 agentes** em `runtime/defaults/agents`: o seletor do compositor lista só `master` (persona padrão); os outros 19 agentes de etapa (`analisador`, treze do fluxo de vídeo — roteirista, pesquisador, diretor-criativo, storyboard, prompt-visual, gerador-imagens, animador, locutor, trilha-sonora, editor-video, legendas, renderizador, publicador — e cinco gerais: programador, designer-ui, redator, revisor, seguranca-re) são `mode: subagent`, acionados pelo `master` via delegação ou abertos em chats paralelos pela API local. Todo agente e subagente é obrigado a passar pelo roteador de skills e carregar as skills da tarefa.
 
@@ -80,6 +93,25 @@ chmod +x 051Code-linux-x86_64.AppImage
 
 É o OpenCode Desktop 2.5.1 com o mod 2.5.4 (barra, WARP, jailbreaks, 140 skills e dois MCPs), sem updater. Precisa de FUSE 2; se faltar, `--appimage-extract` e depois `./squashfs-root/AppRun`. A versão Linux do ditado e o WARP via `warp-cli` do sistema continuam iguais aos do 2.5.4.
 
+## Publicar no GitHub
+
+O repositório de releases é `nohalofyt/051-code`: `origin` já aponta para `https://github.com/nohalofyt/051-code.git` e a constante `REPO` de `overlay/main/archive-updates.js` usa o mesmo slug. Se o repositório mudar de dono ou nome, troque os dois (o `origin` e o `REPO`) e nada mais.
+
+Com o GitHub CLI autenticado (`gh auth login`) e o repositório criado (página do GitHub ou `gh repo create nohalofyt/051-code --public`), o push do código é:
+
+```powershell
+git push -u origin main
+```
+
+Para publicar o instalador como asset do release (o `dist/` e o `051Code-Setup.exe` de ~1 GB ficam fora do git pelo `.gitignore`), com `GITHUB_TOKEN` ou `GH_TOKEN` no ambiente (escopo `repo`, ou fine-grained com Contents + Releases read/write):
+
+```powershell
+node tools/build-setup.cjs --install "%LOCALAPPDATA%\Programs\051Code" --out dist
+node tools/publish-release.cjs --tag v2.15.1 --repo nohalofyt/051-code
+```
+
+O `publish-release.cjs` empurra o `main`, cria ou atualiza a release da tag com o `051Code-Setup.exe` e o `.sha256`, confere tamanho e digest dos assets enviados e remove as releases antigas (e as tags delas) — `--keep-old` mantém as anteriores e `--dry-run` mostra o que faria. As notas saem de `tools/release-notes-<tag>.md`. O arquivo `tools/setup/README-PUBLIC.md` é o README gravado dentro do payload e na pasta pública do instalador.
+
 ## Compilar do zero
 
 No Windows, com Node 22+, .NET Framework 4.x e o `out` pristine do OpenCode 2.5.2 em `ARCHIVE_PRISTINE` (se não tiver, o build reaproveita o `out` já instalado):
@@ -99,3 +131,4 @@ O build Linux (AppImage 2.5.4) é feito no Windows com `node tools/build-linux.j
 - Ditado: whisper.cpp `b5907` (MIT) e os pesos do Whisper da OpenAI.
 - Skills de terceiros: CRACKER SKW v3, Thox UI 2.3 e o pacote de design & motion, com os originais em `runtime\defaults\skills`.
 - AutoWARP (daemon de troca de IP e continuação automática): `ckfranckk/autowarp` (MIT), incluído em `runtime/autowarp.mjs` com a licença em `runtime/autowarp.LICENSE`.
+- Comunidade e créditos do 051 CODE: Discord **https://discord.gg/m9aDQCtHK** (convite `051 VAZAMENTOS`).

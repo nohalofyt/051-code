@@ -10,6 +10,7 @@ const archiveApi={
   jailbreakActivate:request=>e.ipcRenderer.invoke('archive:jailbreak-activate',request||{}),
   jailbreakDeactivate:request=>e.ipcRenderer.invoke('archive:jailbreak-deactivate',request||{}),
   jailbreakFolder:request=>e.ipcRenderer.invoke('archive:jailbreak-folder',request||{}),
+  mode:request=>e.ipcRenderer.invoke('archive:mode',request||{}),
   skillsList:()=>e.ipcRenderer.invoke('archive:skills-list'),
   skillsOpen:request=>e.ipcRenderer.invoke('archive:skills-open',request||{}),
   skillsFolder:request=>e.ipcRenderer.invoke('archive:skills-folder',request||{}),
@@ -58,3 +59,15 @@ const archiveApi={
   appVersion:()=>e.ipcRenderer.invoke('archive:app-version')
 };
 e.contextBridge.exposeInMainWorld('archive',archiveApi);
+
+// A janela principal so aparece depois deste aviso: dois requestAnimationFrame apos o
+// DOMContentLoaded garantem que o splash inline do index.html ja foi composto num quadro.
+// O main escuta 'archive:boot-painted' e so entao chama show().
+(()=>{
+  let sent=false;
+  const signal=()=>{if(sent)return;sent=true;try{e.ipcRenderer.send('archive:boot-painted')}catch{}};
+  const afterPaint=()=>requestAnimationFrame(()=>requestAnimationFrame(signal));
+  if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',afterPaint,{once:true});
+  else afterPaint();
+  setTimeout(signal,3500);
+})();
