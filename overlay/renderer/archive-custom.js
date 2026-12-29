@@ -3457,6 +3457,93 @@
     if (rp && rp.getAttribute('aria-hidden') !== 'true') ensureContextUi();
   }, 1500);
 
+  // ---------------------------------------- Variante da sessao (Think •• Max)
+  // O botao nativo "Escolher variante do modelo" continua sendo o gatilho do menu (os
+  // niveis variam por modelo); o visual vira pill com "Think", o medidor de segmentos e
+  // o nome da variante atual a direita (o rotulo nativo, que o app atualiza sozinho).
+  let effortOptions = ['default', 'low', 'high', 'max'];
+  const EFFORT_NAMES = { default: 'Padrão', low: 'Baixo', medium: 'Médio', high: 'Alto', max: 'Máximo' };
+
+  function effortKey(text) {
+    return String(text || '').trim().toLowerCase();
+  }
+
+  function effortDisplayName(key) {
+    return EFFORT_NAMES[key] || key.charAt(0).toUpperCase() + key.slice(1);
+  }
+
+  function effortPosition(key) {
+    const idx = effortOptions.indexOf(key);
+    if (idx >= 0) return idx;
+    if (key === 'default' || key === 'auto') return 0;
+    // Valor fora da lista vista no menu (outro modelo): fica no ultimo segmento.
+    return effortOptions.length - 1;
+  }
+
+  function fillEffortTrack(track, pos) {
+    if (track.childElementCount !== effortOptions.length) {
+      track.textContent = '';
+      for (let i = 0; i < effortOptions.length; i += 1) {
+        const seg = document.createElement('span');
+        seg.className = 'archive-effort-seg';
+        track.append(seg);
+      }
+    }
+    Array.from(track.children).forEach((seg, i) => {
+      const want = i < pos ? 'on' : i === pos ? 'cur' : '';
+      if ((seg.dataset.state || '') === want) return;
+      if (want) seg.dataset.state = want;
+      else delete seg.dataset.state;
+    });
+    if (track.dataset.pos !== String(pos + 1)) track.dataset.pos = String(pos + 1);
+    if (track.dataset.total !== String(effortOptions.length)) track.dataset.total = String(effortOptions.length);
+  }
+
+  function syncEffortButton(btn) {
+    const label = [...btn.children].find(el => el.tagName === 'SPAN' && !el.classList.contains('archive-effort-ui'));
+    if (!label) return;
+    const key = effortKey(label.textContent) || 'default';
+    let ui = btn.querySelector(':scope > .archive-effort-ui');
+    if (!ui) {
+      ui = document.createElement('span');
+      ui.className = 'archive-effort-ui';
+      ui.setAttribute('aria-hidden', 'true');
+      ui.innerHTML = '<span class="archive-effort-name">Think</span><span class="archive-effort-track"></span><span class="archive-effort-cur"></span>';
+      btn.prepend(ui);
+      const chevron = [...btn.children].find(el => el !== label && el.tagName === 'SPAN' && el.querySelector('svg'));
+      if (chevron) chevron.classList.add('archive-effort-chevron');
+    }
+    if (btn.dataset.archiveEffort !== key) btn.dataset.archiveEffort = key;
+    const track = ui.querySelector('.archive-effort-track');
+    if (track) fillEffortTrack(track, effortPosition(key));
+    // O rotulo nativo fica no DOM (o app atualiza o texto dele) e escondido pelo CSS;
+    // o nome exibido e o da variante em portugues.
+    const cur = ui.querySelector('.archive-effort-cur');
+    const shown = effortDisplayName(key);
+    if (cur && cur.textContent !== shown) cur.textContent = shown;
+  }
+
+  // O menu da variante e o unico com [role="menuitemradio"]; os rotulos reais do modelo
+  // (default/low/high/max e o que mais ele oferecer) viram as posicoes do medidor.
+  function captureEffortMenu() {
+    for (const menu of document.querySelectorAll('[data-component="menu-v2-content"]')) {
+      const items = Array.from(menu.querySelectorAll('[role="menuitemradio"]'));
+      if (items.length < 2) continue;
+      const labels = items.map(item => effortKey(item.querySelector('[data-slot="menu-v2-item-content"]')?.textContent || item.textContent));
+      if (!labels.every(Boolean) || labels.join('|') === effortOptions.join('|')) continue;
+      effortOptions = labels;
+      document.querySelectorAll('button[data-archive-effort]').forEach(btn => {
+        const track = btn.querySelector('.archive-effort-track');
+        if (track) fillEffortTrack(track, effortPosition(btn.dataset.archiveEffort || 'default'));
+      });
+    }
+  }
+
+  function ensureEffortUi() {
+    captureEffortMenu();
+    for (const btn of document.querySelectorAll('button[aria-label="Escolher variante do modelo"]')) syncEffortButton(btn);
+  }
+
   function mountWordmark() {
     for (const host of document.querySelectorAll('[data-component="new-session-wordmark"]')) {
       if (host.querySelector('.archive-wordmark')) continue;
@@ -3471,6 +3558,7 @@
   function mount() {
     mountWordmark();
     mountNet();
+    ensureEffortUi();
     refreshToolbarDensity();
     for (const composer of document.querySelectorAll('[data-component="composer"]')) {
       if (composer.querySelector('.archive-tools')) continue;
@@ -3550,6 +3638,7 @@
   waitForMotion();
   setInterval(warpStatus, 15000);
   setInterval(checkAutoWarp, 5000);
+  setInterval(ensureEffortUi, 1200);
 
   window.addEventListener('error', event => { console.error('[051] erro na página:', event.message); });
 })();

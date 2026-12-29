@@ -4,6 +4,9 @@ Mudanças visíveis do 051 CODE. O formato segue [Keep a Changelog](https://keep
 
 ## Não lançado
 
+### Variante da sessão
+- O seletor de variante do modelo (antigo `max ⌄` / `default` escondido até o hover) virou um pill **Think •• Máximo**: `Think` à esquerda, medidor de segmentos (lime nos níveis abaixo, bolinha branca no atual) e o nome da variante em português à direita (`Padrão`, `Baixo`, `Médio`, `Alto`, `Máximo`). O clique abre o mesmo menu nativo; os níveis são lidos do próprio menu de cada modelo.
+
 ### Barra do compositor
 - Barra redesenhada em uma linha, com grupos: rede (`WARP ON`, `Rotacionar IP`, `Auto-rotação`, `Internet normal`), prompt (`Criar Jailbreak`, `Melhorar`, `Desfazer`) e biblioteca (`Jailbreak`, `Rede WARP`, `Modos`, `Atualizar vX`).
 - Todos os botões viraram pills com ícone SVG de 13 px e rótulo; verde = ligado (`Internet normal`, `Jailbreak`), âmbar = automático (`Auto-rotação`), branco discreto = `Criar Jailbreak`, branco sólido = `Atualizar vX`.
