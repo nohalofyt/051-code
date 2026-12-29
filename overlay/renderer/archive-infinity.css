@@ -600,6 +600,11 @@ html[data-archive-skin="infinity"] .archive-tools[data-update="on"][data-density
 html[data-archive-skin="infinity"] .archive-tools[data-density="tight"] .archive-update-pill:not([data-busy="1"]) .archive-btn-label { display: none; }
 html[data-archive-skin="infinity"] .archive-tools[data-density="tight"] .archive-update-pill:not([data-busy="1"])::after { content: "Atualizar"; }
 html[data-archive-skin="infinity"] .archive-tools[data-density="tight"] .archive-update-pill[data-busy="1"] .archive-btn-icon { display: none; }
+/* Mesma regra em narrow: evita cair para tight quando o pill Atualizar aparece. */
+html[data-archive-skin="infinity"] .archive-tools[data-update="on"][data-density="narrow"] .archive-proxy { display: none !important; }
+html[data-archive-skin="infinity"] .archive-tools[data-density="narrow"] .archive-update-pill:not([data-busy="1"]) .archive-btn-label { display: none; }
+html[data-archive-skin="infinity"] .archive-tools[data-density="narrow"] .archive-update-pill:not([data-busy="1"])::after { content: "Atualizar"; }
+html[data-archive-skin="infinity"] .archive-tools[data-density="narrow"] .archive-update-pill[data-busy="1"] .archive-btn-icon { display: none; }
 /* Ação primária: Criar Jailbreak em branco discreto (sem halo sólido).
    O seletor com [data-density] vence a regra de densidade (button com !important). */
 html[data-archive-skin="infinity"] .archive-tools .archive-jailbreak,
