@@ -11,9 +11,11 @@ import { spawn } from "node:child_process";
 // nenhuma chamada de rede acontece.
 //
 // Fluxo automatico: ao abrir o app (quando autoUpdate esta ligado em archive-ui.json, padrao),
-// procura release novo; se houver, baixa, confere o hash, dispara o instalador em /silent e
-// fecha o app — o instalador so troca os arquivos do programa e reabre o 051 CODE.
-// Chats, configuracoes e perfil ficam fora da pasta de instalacao e nao sao tocados.
+// procura release novo; se houver, para em auto-available e o renderer mostra o botao
+// "Atualizar vX" na barra do compositor. O clique chama startAutoInstall(), que baixa, confere
+// o hash, dispara o instalador em /silent e fecha o app — o instalador so troca os arquivos do
+// programa e reabre o 051 CODE. Chats, configuracoes e perfil ficam fora da pasta de instalacao
+// e nao sao tocados.
 // Dono/repo do GitHub que publica o 051Code-Setup.exe. Trocar aqui se o release mudar
 // de repositorio; vazio = atualizacao automatica desligada (nenhuma chamada de rede).
 const REPO = "nohalofyt/051-code";
@@ -203,6 +205,7 @@ function launchInstaller() {
 let autoStarted = false;
 let autoRunning = false;
 let autoInstalling = false;
+let autoInstallPending = null;
 let autoState = { phase: "idle" };
 
 function broadcastUpdates(payload) {
@@ -243,13 +246,47 @@ async function autoUpdateAttempt() {
     setAutoState({ phase: "auto-none", currentVersion: info.currentVersion, latestVersion: info.latestVersion || info.currentVersion });
     return false;
   }
-  setAutoState({ phase: "auto-found", currentVersion: info.currentVersion, latestVersion: info.latestVersion, message: info.message });
-  const file = await downloadUpdate(info, payload => setAutoState({ ...payload, auto: true }));
-  setAutoState({ phase: "installing", version: file.version, auto: true });
-  autoInstalling = true;
-  launchInstaller();
-  setTimeout(() => app.quit(), 1200);
+  // Nao baixa nem fecha o app sozinho: o renderer mostra um botao pequeno "Atualizar vX"
+  // na barra do compositor e o clique chama startAutoInstall(), que baixa, confere o
+  // SHA-256 e instala em silencio.
+  setAutoState({
+    phase: "auto-available",
+    currentVersion: info.currentVersion,
+    latestVersion: info.latestVersion,
+    message: info.message
+  });
   return true;
+}
+
+// Executa o download + SHA-256 + instalador silencioso a partir do botao Atualizar.
+async function startAutoInstall() {
+  if (autoInstalling) return { ok: true, installing: true, version: downloaded?.version || "" };
+  if (autoInstallPending) return autoInstallPending;
+  autoInstallPending = (async () => {
+    if (disabled()) throw new Error("Atualização automática desativada.");
+    const info = await checkLatest();
+    if (info.disabled) {
+      setAutoState({ phase: "auto-none", reason: "disabled", currentVersion: info.currentVersion });
+      throw new Error(info.message || "Atualização automática desativada.");
+    }
+    if (info.upToDate || !info.assetUrl) {
+      setAutoState({ phase: "auto-none", currentVersion: info.currentVersion, latestVersion: info.latestVersion || info.currentVersion });
+      throw new Error(info.message || "Você já está na versão mais recente.");
+    }
+    setAutoState({ phase: "auto-found", currentVersion: info.currentVersion, latestVersion: info.latestVersion, message: info.message, auto: true });
+    try {
+      const file = await downloadUpdate(info, payload => setAutoState({ ...payload, auto: true }));
+      setAutoState({ phase: "installing", version: file.version, auto: true });
+      autoInstalling = true;
+      launchInstaller();
+      setTimeout(() => app.quit(), 1200);
+      return { ok: true, installing: file.version };
+    } catch (error) {
+      setAutoState({ phase: "auto-error", message: error?.message || String(error), auto: true });
+      throw error;
+    }
+  })().finally(() => { autoInstallPending = null; });
+  return autoInstallPending;
 }
 
 async function runAutoUpdate() {
@@ -295,6 +332,7 @@ function startAutoUpdate() {
 export function registerArchiveUpdates() {
   ipcMain.handle("archive:app-version", () => app.getVersion());
   ipcMain.handle("archive:update-status", () => ({ ready: true, disabled: disabled(), currentVersion: app.getVersion(), auto: autoState }));
+  ipcMain.handle("archive:update-auto-install", async () => startAutoInstall());
   ipcMain.handle("archive:update-check", async () => checkLatest());
   ipcMain.handle("archive:update-check-install", async () => {
     const result = await checkLatest();

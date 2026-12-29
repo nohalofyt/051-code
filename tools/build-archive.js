@@ -676,7 +676,7 @@ for (const marker of ['listProjectFiles', 'SKIP_FILES', 'archive:providers-list'
 for (const marker of ['jailbreakActivate', 'autoWarpGet', 'speechTranscribe', 'useSystem:', 'rotate:', "invoke('archive:update-check-install')", "invoke('archive:app-version')"]) {
   if (!customPreloadFinal.includes(marker)) fail('preload 2.5.4 sem ponte esperada: ' + marker);
 }
-for (const marker of ['archive:providers-list', 'archive:free-apis', 'archive:hub-request', 'archive:dashboard', 'archive:dictation-start', 'update-status', 'onUpdateState']) {
+for (const marker of ['archive:providers-list', 'archive:free-apis', 'archive:hub-request', 'archive:dashboard', 'archive:dictation-start', 'onUpdateState']) {
   if (customPreloadFinal.includes(marker)) fail('preload ainda com ponte do hub OLED: ' + marker);
 }
 // Indicador nativo de tokens/contexto (SVG progress-circle no botao de uso e no rotulo da aba) oculto por CSS.

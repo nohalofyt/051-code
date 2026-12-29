@@ -84,6 +84,9 @@ div[data-component="new-session"] {
   border: 1px solid var(--archive-line);
   border-radius: 9px;
   padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   font-size: 11px;
   font-weight: 550;
@@ -105,51 +108,56 @@ div[data-component="new-session"] {
 .archive-tools button:focus-visible, .archive-modal button:focus-visible {
   outline: 2px solid rgba(230, 238, 248, .65); outline-offset: 2px;
 }
-.archive-tools .archive-jailbreak, .archive-modal .archive-primary {
+.archive-modal .archive-primary {
   background: linear-gradient(135deg, rgba(255, 255, 255, .26), rgba(190, 214, 235, .10));
   border-color: rgba(255, 255, 255, .42);
   color: #ffffff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 6px 20px rgba(0, 0, 0, .25);
 }
-.archive-tools .archive-jailbreak:hover, .archive-modal .archive-primary:hover {
+.archive-modal .archive-primary:hover {
   background: linear-gradient(135deg, rgba(255, 255, 255, .36), rgba(190, 214, 235, .16));
   border-color: rgba(255, 255, 255, .62);
 }
+/* Acao primaria da barra: branco discreto, sem halo solido. */
+.archive-tools .archive-jailbreak {
+  background: rgba(255, 255, 255, .16);
+  border-color: rgba(255, 255, 255, .34);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+.archive-tools .archive-jailbreak:hover {
+  background: rgba(255, 255, 255, .24);
+  border-color: rgba(255, 255, 255, .50);
+}
+.archive-tools .archive-update-pill {
+  background: #f5f5f7;
+  border-color: #f5f5f7;
+  color: #0b0d12;
+  font-weight: 650;
+}
+.archive-tools .archive-update-pill:hover { background: #ffffff; border-color: #ffffff; color: #0b0d12; }
+.archive-tools .archive-update-pill[data-busy="1"] { cursor: progress; opacity: .86; }
+.archive-tools button[hidden] { display: none !important; }
 .archive-tools .archive-system[aria-pressed="true"] {
   border-color: rgba(159, 227, 195, .65);
   color: var(--archive-ok);
   background: rgba(159, 227, 195, .10);
-}
-.archive-tools .archive-autowarp { display: inline-flex; align-items: center; gap: 6px; }
-.archive-tools .archive-autowarp::after {
-  content: "";
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--archive-faint);
-  transition: background .15s ease, box-shadow .15s ease;
 }
 .archive-tools .archive-autowarp[aria-pressed="true"] {
   border-color: rgba(240, 198, 140, .65);
   color: var(--archive-warn);
   background: rgba(240, 198, 140, .10);
 }
-.archive-tools .archive-autowarp[aria-pressed="true"]::after {
-  background: var(--archive-warn);
-  box-shadow: 0 0 8px rgba(240, 198, 140, .8);
-}
 .archive-tools .archive-autowarp[data-busy="1"] { animation: archive-autowarp-pulse 1s ease-in-out infinite; }
 @keyframes archive-autowarp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
-.archive-tools .archive-jailbreak-lib { display: inline-flex; align-items: center; gap: 6px; }
 .archive-tools .archive-jailbreak-lib[data-active="true"] {
   border-color: rgba(159, 227, 195, .60);
   color: var(--archive-ok);
   background: rgba(159, 227, 195, .10);
 }
-.archive-tools .archive-jailbreak-lib[data-active="true"]::after {
-  content: "";
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--archive-ok);
-  box-shadow: 0 0 8px rgba(159, 227, 195, .8);
-}
+.archive-tools-group { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; min-width: 0; }
+.archive-tools .archive-btn-icon { width: 13px; height: 13px; flex: none; opacity: .86; }
 /* Fundo e Skills nao tem botao na barra: vivem em Configuracoes (Aparencia/Extensoes). */
 
 /* ---------- Marca e chip de estado ---------- */
@@ -237,7 +245,7 @@ form[data-component="composer"]:focus-within {
   white-space: nowrap;
   flex: none;
 }
-.archive-tools-sep { width: 1px; height: 18px; background: var(--archive-line); flex: none; }
+.archive-tools-sep { width: 1px; height: 16px; margin: 0 2px; background: var(--archive-line); flex: none; border-radius: 1px; }
 .archive-tools .archive-undo { border-style: dashed; }
 .archive-tools .archive-undo[hidden] { display: none; }
 
@@ -624,6 +632,19 @@ form[data-component="composer"]:focus-within {
   font: 12px ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 }
 .archive-jailbreak-modal .archive-jb-toolbar button { padding: 7px 10px; }
+.archive-jailbreak-modal .archive-jb-imports-btn[aria-expanded="true"] { border-color: rgba(255, 255, 255, .34); background: rgba(255, 255, 255, .10); }
+.archive-jb-imports { margin: 0 0 10px; }
+.archive-jb-imports[hidden] { display: none !important; }
+.archive-jb-imports-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 0 6px; color: var(--archive-muted);
+  font: 600 11.5px/1.4 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+.archive-jb-imports-folder {
+  font: 10.5px/1.4 ui-monospace, Consolas, monospace; color: var(--archive-faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62%;
+}
+.archive-jb-imports-list { margin-bottom: 0; max-height: 150px; }
 .archive-jb-list {
   list-style: none;
   margin: 0 0 10px;
@@ -1066,6 +1087,20 @@ html[data-archive-palette="mono"] { --archive-glass-solid: rgba(24, 24, 24, .96)
 .archive-sound-status { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
 .archive-sound-name { font: 600 11.5px/1.3 ui-monospace, Consolas, monospace; color: var(--archive-accent-2, #dbe6f2); }
 .archive-sound-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.archive-scale-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.archive-scale-reset {
+  color: var(--archive-ink);
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--archive-line);
+  border-radius: 9px;
+  padding: 6px 11px;
+  font: 550 11.5px/1.3 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease;
+}
+.archive-scale-reset:hover { background: rgba(255, 255, 255, .12); border-color: var(--archive-line-strong); }
+.archive-scale-reset:disabled { opacity: .55; cursor: wait; }
 
 /* Extensoes: botao de pasta no cabecalho + biblioteca de habilidades do Archive */
 .archive-ext-folder,
@@ -1468,4 +1503,12 @@ html[data-archive-bg="tropa"]{
   --text-base:#eceff3 !important; --text-strong:#ffffff !important; --text-weak:#a8b0ba !important;
   --border-base:rgba(255,255,255,.10) !important; --border-weak-base:rgba(255,255,255,.06) !important;
   --icon-base:#d9dde2 !important; --accent-base:#e6ebf0 !important;
+}
+/* ---------- Escala da interface (Configurações > Aparência) ----------
+   zoom no #root compensado pela largura/altura em 100vw * inverso da escala, para o
+   layout continuar preenchendo a janela inteira em qualquer percentual (80%–130%). */
+html[data-archive-scale="on"] #root {
+  zoom: var(--archive-ui-scale, 1);
+  width: calc(100vw * var(--archive-ui-scale-inv, 1)) !important;
+  height: calc(100dvh * var(--archive-ui-scale-inv, 1)) !important;
 }

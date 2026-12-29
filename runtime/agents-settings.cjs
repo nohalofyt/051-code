@@ -60,6 +60,8 @@ module.exports = function createSettings(profile) {
       wallpaperImage: typeof saved.wallpaperImage === 'string' ? saved.wallpaperImage.trim().slice(0, 1000) : '',
       // Idioma do hub de Configuracoes: pt, en ou es.
       language: LANGUAGES.includes(saved.language) ? saved.language : 'pt',
+      // Escala geral da interface (1 = 100%).
+      uiScale: clamp(saved.uiScale ?? 1, .8, 1.3, 1),
       // Som de clique personalizado: nome do arquivo copiado para o perfil (click-sound.<ext>).
       clickSound: typeof saved.clickSound === 'string' && CLICK_SOUND_FILE.test(saved.clickSound) ? saved.clickSound : '',
       clickSoundName: typeof saved.clickSoundName === 'string' ? saved.clickSoundName.trim().slice(0, 200) : '',
@@ -114,6 +116,7 @@ module.exports = function createSettings(profile) {
       backgroundCustom: typeof value.backgroundCustom === 'string' ? value.backgroundCustom.trim().slice(0, 500) : current.backgroundCustom,
       wallpaperImage: typeof value.wallpaperImage === 'string' ? value.wallpaperImage.trim().slice(0, 1000) : current.wallpaperImage,
       language: value.language === undefined ? current.language : (LANGUAGES.includes(value.language) ? value.language : current.language),
+      uiScale: clamp(value.uiScale ?? current.uiScale, .8, 1.3, 1),
       clickSound,
       clickSoundName: value.clickSound === undefined && value.clickSoundName === undefined
         ? current.clickSoundName

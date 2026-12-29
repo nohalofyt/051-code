@@ -74,6 +74,10 @@
     root.dataset.archiveCompact = String(!!value.compact);
     root.dataset.archivePalette = ['tropa', 'aurora', 'nebula', 'grid', 'mono'].includes(value.background) ? value.background : 'tropa';
     root.dataset.archiveWallpaper = value.wallpaper === false ? 'off' : 'on';
+    const scale = Math.min(1.3, Math.max(0.8, Number(value.uiScale) || 1));
+    root.style.setProperty('--archive-ui-scale', String(scale));
+    root.style.setProperty('--archive-ui-scale-inv', String(1 / scale));
+    root.dataset.archiveScale = Math.abs(scale - 1) > 0.001 ? 'on' : 'off';
     const active = value.activeJailbreak || '';
     document.querySelectorAll('.archive-jailbreak-lib').forEach(b => {
       b.dataset.active = active ? 'true' : 'false';
@@ -119,13 +123,18 @@
     dialog.className = 'archive-modal archive-jailbreak-modal';
     dialog.innerHTML = `
       <h2>051 CODE · Jailbreak</h2>
-      <p>Escolha um arquivo <code>.txt</code> da pasta <code>jailbreaks</code> do projeto ou cole um jailbreak copiado da internet. O jailbreak ativo é anexado ao <code>AGENTS.md</code> e seguido nas próximas mensagens.</p>
+      <p>Escolha um arquivo <code>.txt</code> da pasta <code>jailbreaks</code> do projeto, importe um <code>.txt</code> salvo em <code>Downloads</code> ou cole um texto. Selecione ou edite o texto e clique em <strong>Ativar jailbreak</strong>: o texto ativo é anexado ao <code>AGENTS.md</code> e seguido nas próximas mensagens.</p>
       <div class="archive-jb-status" data-active="false"><span class="archive-jb-dot"></span><span class="archive-jb-status-text">Carregando…</span></div>
       <p class="archive-jb-folder" title=""></p>
       <div class="archive-jb-toolbar">
         <input class="archive-jb-search" type="search" placeholder="Filtrar arquivos da pasta…" aria-label="Filtrar arquivos de jailbreak" autocomplete="off">
         <button type="button" class="archive-jb-refresh" title="Reler a pasta de jailbreaks do projeto">Atualizar lista</button>
         <button type="button" class="archive-jb-openfolder" title="Abrir a pasta de jailbreaks no Explorador">Abrir pasta</button>
+        <button type="button" class="archive-jb-imports-btn" aria-expanded="false" title="Listar os arquivos .txt salvos em Downloads para copiar para a biblioteca do projeto">Importar de Downloads</button>
+      </div>
+      <div class="archive-jb-imports" hidden>
+        <div class="archive-jb-imports-head"><span>Arquivos .txt em Downloads</span><span class="archive-jb-imports-folder"></span></div>
+        <ul class="archive-jb-list archive-jb-imports-list" role="listbox" aria-label="Arquivos de jailbreak em Downloads"></ul>
       </div>
       <ul class="archive-jb-list" role="listbox" aria-label="Jailbreaks do projeto"></ul>
       <div class="archive-jb-editor-head">
@@ -154,6 +163,10 @@
     const chars = dialog.querySelector('.archive-jb-chars');
     const btnRefresh = dialog.querySelector('.archive-jb-refresh');
     const btnOpen = dialog.querySelector('.archive-jb-openfolder');
+    const btnImports = dialog.querySelector('.archive-jb-imports-btn');
+    const importsBox = dialog.querySelector('.archive-jb-imports');
+    const importsList = dialog.querySelector('.archive-jb-imports-list');
+    const importsFolder = dialog.querySelector('.archive-jb-imports-folder');
     const btnDeactivate = dialog.querySelector('.archive-jb-deactivate');
     const btnClose = dialog.querySelector('.archive-jb-close');
     const btnSave = dialog.querySelector('.archive-jb-save');
@@ -162,6 +175,7 @@
     let state = { projectDir: settings?.projectDir || '', folder: '', files: [], active: null };
     let selectedName = '';
     let busy = false;
+    let imports = null;
 
     function projectDir() { return state.projectDir || settings?.projectDir || undefined; }
 
@@ -171,9 +185,10 @@
 
     function setBusy(value) {
       busy = value;
-      [btnRefresh, btnOpen, btnSave, btnActivate, btnDeactivate].forEach(b => { b.disabled = value; });
+      [btnRefresh, btnOpen, btnImports, btnSave, btnActivate, btnDeactivate].forEach(b => { b.disabled = value; });
       if (!value) btnDeactivate.disabled = !state.active;
       list.querySelectorAll('button').forEach(b => { b.disabled = value; });
+      importsList.querySelectorAll('button').forEach(b => { b.disabled = value; });
     }
 
     function updateStatus() {
@@ -181,7 +196,7 @@
       status.dataset.active = active ? 'true' : 'false';
       statusText.textContent = active
         ? `Ativo agora: ${active} — vale para as próximas mensagens.`
-        : 'Nenhum jailbreak ativo. O AGENTS.md base do 051 CODE continua valendo.';
+        : 'Nenhum jailbreak ativo. Escolha um arquivo, importe de Downloads ou cole um texto e clique em "Ativar jailbreak". O AGENTS.md base do 051 CODE continua valendo.';
       folderEl.textContent = state.folder ? 'Pasta: ' + state.folder : '';
       folderEl.title = state.folder || '';
       btnDeactivate.disabled = busy || !state.active;
@@ -200,7 +215,9 @@
       if (!files.length) {
         const empty = document.createElement('li');
         empty.className = 'archive-jb-empty';
-        empty.textContent = state.files.length ? 'Nenhum arquivo corresponde ao filtro.' : 'Nenhum .txt nesta pasta ainda. Cole um texto abaixo e salve.';
+        empty.textContent = state.files.length
+          ? 'Nenhum arquivo corresponde ao filtro.'
+          : 'Nenhum .txt na pasta ainda. Use "Criar Jailbreak" na barra do compositor, importe um .txt de Downloads ou cole um texto abaixo e salve.';
         list.append(empty);
         return;
       }
@@ -260,7 +277,13 @@
     btnRefresh.onclick = async () => {
       if (busy) return;
       setBusy(true);
-      try { await reloadState(); toast('Lista de jailbreaks atualizada.'); }
+      try {
+        imports = null;
+        importsBox.hidden = true;
+        btnImports.setAttribute('aria-expanded', 'false');
+        await reloadState();
+        toast('Lista de jailbreaks atualizada.');
+      }
       catch (error) { toast(error.message || String(error)); }
       finally { setBusy(false); }
     };
@@ -270,6 +293,79 @@
         const result = await api.jailbreakFolder({ projectDir: projectDir() });
         if (!result?.opened && result?.error) toast('Não foi possível abrir a pasta: ' + result.error);
       } catch (error) { toast(error.message || String(error)); }
+    };
+
+    function renderImports() {
+      importsList.replaceChildren();
+      if (importsFolder) importsFolder.textContent = imports?.downloads ? 'Pasta: ' + imports.downloads : '';
+      const files = imports?.files || [];
+      if (!files.length) {
+        const empty = document.createElement('li');
+        empty.className = 'archive-jb-empty';
+        empty.textContent = 'Nenhum .txt em Downloads. Gere um com "Criar Jailbreak" ou salve o arquivo em Downloads e clique em "Importar de Downloads" de novo.';
+        importsList.append(empty);
+        return;
+      }
+      for (const file of files) {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'archive-jb-item';
+        button.dataset.name = file.name;
+        button.setAttribute('role', 'option');
+        const name = document.createElement('span');
+        name.className = 'archive-jb-file-name';
+        name.textContent = file.name;
+        const meta = document.createElement('span');
+        meta.className = 'archive-jb-file-meta';
+        meta.textContent = `${file.sizeLabel} · ${formatDate(file.modified)}` + (file.inLibrary ? ' · já na pasta (substitui)' : '');
+        button.append(name, meta);
+        button.onclick = () => importFromDownloads(file.name);
+        item.append(button);
+        importsList.append(item);
+      }
+    }
+
+    async function importFromDownloads(name) {
+      if (busy) return;
+      setBusy(true);
+      let imported = '';
+      try {
+        const result = await api.jailbreakImport({ projectDir: projectDir(), name });
+        imported = result.imported || name;
+        imports = null;
+        importsBox.hidden = true;
+        btnImports.setAttribute('aria-expanded', 'false');
+        await reloadState(result);
+        toast((result.overwrote ? 'Arquivo atualizado na pasta: ' : 'Importado para a pasta: ') + imported + '. Clique em "Ativar jailbreak" para ativar.');
+      } catch (error) {
+        toast(error.message || String(error));
+      } finally {
+        setBusy(false);
+      }
+      if (imported) await loadFile(imported);
+    }
+
+    btnImports.onclick = async () => {
+      if (busy) return;
+      if (!importsBox.hidden) {
+        importsBox.hidden = true;
+        btnImports.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      if (typeof api.jailbreakImports !== 'function' || typeof api.jailbreakImport !== 'function') {
+        toast('Importação de Downloads indisponível neste build.');
+        return;
+      }
+      setBusy(true);
+      try {
+        imports = await api.jailbreakImports({ projectDir: projectDir() });
+        renderImports();
+        importsBox.hidden = false;
+        btnImports.setAttribute('aria-expanded', 'true');
+      } catch (error) {
+        toast(error.message || String(error));
+      } finally { setBusy(false); }
     };
 
     btnClose.onclick = () => { closeModal(dialog); };
@@ -616,13 +712,24 @@
     editor.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }));
   }
 
+  // Botoes da barra tem icone SVG + <span class="archive-btn-label">; o rotulo muda sozinho
+  // para nao apagar o icone.
+  function setToolbarLabel(button, text) {
+    if (!button) return;
+    const label = button.querySelector('.archive-btn-label');
+    if (label) label.textContent = text; else button.textContent = text;
+  }
+  function toolbarLabel(button, fallback) {
+    return button?.querySelector('.archive-btn-label')?.textContent || fallback;
+  }
+
   async function improve(toolbar, button) {
     const editor = editorFor(toolbar);
     if (!editor) return toast('Abra uma conversa para editar o prompt.');
     if (editor.querySelector('[data-mention]')) return toast('Melhore o texto antes de adicionar menções. Seus anexos foram preservados.');
     const before = editor.innerText.trim();
     if (!before) return toast('Escreva seu pedido antes de melhorar.');
-    button.disabled = true; button.textContent = 'Melhorando…';
+    button.disabled = true; setToolbarLabel(button, 'Melhorando…');
     try {
       const result = await api.improve(before);
       if (!editor.isConnected || editor.innerText.trim() !== before) return toast('O prompt mudou durante a melhoria. Seu texto atual foi preservado.');
@@ -634,14 +741,14 @@
         ? 'Prompt organizado localmente. Revise antes de enviar.'
         : 'Prompt melhorado por IA. Revise antes de enviar.');
     } catch (error) { toast(error.message || String(error)); }
-    finally { button.disabled = false; button.textContent = '✦ Melhorar'; }
+    finally { button.disabled = false; setToolbarLabel(button, 'Melhorar'); }
   }
 
   async function rotateWarp() {
     if (rotating) return;
     rotating = true;
     document.querySelectorAll('.archive-system,.archive-rotate').forEach(button => { button.disabled = true; });
-    document.querySelectorAll('.archive-rotate').forEach(button => { button.textContent = 'Trocando…'; });
+    document.querySelectorAll('.archive-rotate').forEach(button => { setToolbarLabel(button, 'Trocando…'); });
     try {
       const state = await api.rotate();
       const ok = state?.Reason === 'ok';
@@ -654,7 +761,7 @@
     finally {
       rotating = false;
       document.querySelectorAll('.archive-system,.archive-rotate').forEach(button => { button.disabled = false; });
-      document.querySelectorAll('.archive-rotate').forEach(button => { button.textContent = 'Rotacionar IP'; });
+      document.querySelectorAll('.archive-rotate').forEach(button => { setToolbarLabel(button, 'Rotacionar IP'); });
     }
   }
 
@@ -780,7 +887,7 @@
     button.dataset.busy = '1';
     const buttons = document.querySelectorAll('.archive-jailbreak');
     const labels = new Map();
-    buttons.forEach(b => { labels.set(b, b.textContent); b.disabled = true; b.textContent = 'Criando…'; });
+    buttons.forEach(b => { labels.set(b, toolbarLabel(b, 'Criar Jailbreak')); b.disabled = true; setToolbarLabel(b, 'Criando…'); });
     try {
       const result = await api.jailbreak({});
       const opened = result.id ? await openSessionTab(result.id, result.serverKey) : false;
@@ -790,7 +897,7 @@
     } catch (error) { toast(error.message || String(error)); }
     finally {
       button.dataset.busy = '0';
-      buttons.forEach(b => { b.disabled = false; b.textContent = labels.get(b) || 'Criar Jailbreak'; });
+      buttons.forEach(b => { b.disabled = false; setToolbarLabel(b, labels.get(b) || 'Criar Jailbreak'); });
     }
   }
 
@@ -975,6 +1082,7 @@
         </div>
       </div>
       <button type="button" class="archive-net-pill" aria-expanded="false" aria-haspopup="true" hidden title="Escolher método de troca de IP (WARP / Tor / VPN / comando)">
+        <svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 5.6a7.6 7.6 0 0 1 10.8 0"/><path d="M4.8 8.2a4.6 4.6 0 0 1 6.4 0"/><circle cx="8" cy="11.4" r="1.1" fill="currentColor" stroke="none"/></svg>
         <span class="archive-net-label">Rede</span><span class="archive-net-state">...</span>
       </button>`;
     document.body.append(root);
@@ -2094,6 +2202,8 @@
           live.textContent = 'Download conferido (SHA-256 ok). Instalando…';
         } else if (progress?.phase === 'installing') {
           live.textContent = 'Instalando a atualização v' + (progress.version || '') + ' — o app fecha e reabre sozinho.';
+        } else if (progress?.phase === 'auto-available') {
+          live.textContent = 'Nova versão v' + (progress.latestVersion || '') + ' disponível: use o botão Atualizar na barra do compositor ou "Baixar e instalar" acima.';
         } else if (progress?.phase === 'auto-found') {
           live.textContent = 'Nova versão v' + (progress.latestVersion || '') + ' encontrada ao abrir: baixando em segundo plano…';
         } else if (progress?.phase === 'auto-retry') {
@@ -2165,7 +2275,7 @@
       <div data-component="settings-row">
         <div data-slot="settings-row-copy">
           <div data-slot="settings-row-title">Atualizar automaticamente ao abrir</div>
-          <div data-slot="settings-row-description">A cada abertura procura versão nova no GitHub; se houver, baixa, confere o SHA-256, instala e reabre o app atualizado sozinho. Desligado, só atualiza pelo botão acima.</div>
+          <div data-slot="settings-row-description">A cada abertura procura versão nova no GitHub; se houver, mostra o botão Atualizar vX na barra do compositor — o clique baixa, confere o SHA-256, instala e reabre o app atualizado. Desligado, só atualiza pelo botão acima.</div>
         </div>
         <div data-slot="settings-row-control">
           <label data-component="switch" class="archive-switch">
@@ -2209,6 +2319,16 @@
         </div>
         <div data-slot="settings-row-control">
           <div class="archive-native-range-wrap"><input type="range" class="archive-native-range archive-blur" min="0" max="16" step="1" aria-label="Desfoque do fundo"><output class="archive-native-range-out archive-blur-out"></output></div>
+        </div>
+      </div>
+      <div data-component="settings-row" data-align="start">
+        <div data-slot="settings-row-copy">
+          <div data-slot="settings-row-title">Escala da interface</div>
+          <div data-slot="settings-row-description">Tamanho geral da interface, de 80% a 130% (padrão 100%). "Restaurar padrão" volta tema, fundo, opacidade, desfoque e escala para o padrão.</div>
+          <div class="archive-scale-actions">
+            <div class="archive-native-range-wrap"><input type="range" class="archive-native-range archive-scale" min="80" max="130" step="5" aria-label="Escala da interface"><output class="archive-native-range-out archive-scale-out"></output></div>
+            <button type="button" class="archive-scale-reset" title="Volta tema, fundo, opacidade, desfoque e escala para o padrão">Restaurar padrão</button>
+          </div>
         </div>
       </div>
       <div data-component="settings-row">
@@ -2323,6 +2443,11 @@
       const blurOut = section.querySelector('.archive-blur-out');
       if (blur && document.activeElement !== blur) blur.value = String(settings?.blur ?? 0);
       if (blur && blurOut) blurOut.textContent = blur.value + ' px';
+      const scale = section.querySelector('.archive-scale');
+      const scaleOut = section.querySelector('.archive-scale-out');
+      const scalePct = Math.round((Number(settings?.uiScale) || 1) * 100);
+      if (scale && document.activeElement !== scale) scale.value = String(scalePct);
+      if (scale && scaleOut) scaleOut.textContent = scale.value + '%';
       const auto = section.querySelector('.archive-autoupdate');
       if (auto) { auto.checked = settings?.autoUpdate !== false; syncArchiveSwitch(auto); }
       const fx = section.querySelector('.archive-fx');
@@ -2373,6 +2498,23 @@
     };
     opacity.onchange = async () => { try { apply(await api.save({ opacity: Number(opacity.value) })); } catch (error) { toast(error.message || String(error)); } };
     blur.onchange = async () => { try { apply(await api.save({ blur: Number(blur.value) })); } catch (error) { toast(error.message || String(error)); } };
+
+    const scale = section.querySelector('.archive-scale');
+    const scaleOut = section.querySelector('.archive-scale-out');
+    scale.oninput = () => {
+      scaleOut.textContent = scale.value + '%';
+      apply({ ...(settings || {}), uiScale: Number(scale.value) / 100 });
+    };
+    scale.onchange = async () => { try { apply(await api.save({ uiScale: Number(scale.value) / 100 })); } catch (error) { toast(error.message || String(error)); } };
+    const resetAppearance = section.querySelector('.archive-scale-reset');
+    resetAppearance.onclick = async () => {
+      resetAppearance.disabled = true;
+      try {
+        apply(await api.save({ background: 'tropa', wallpaper: false, opacity: 0.72, blur: 0, uiScale: 1 }));
+        toast('Aparência restaurada para o padrão.');
+      } catch (error) { toast(error.message || String(error)); }
+      finally { resetAppearance.disabled = false; }
+    };
 
     const fx = section.querySelector('.archive-fx');
     fx.onchange = () => {
@@ -2890,29 +3032,125 @@
     if (!dispatchImagePaste(target, file)) toast('Não foi possível anexar a imagem colada.');
   }, true);
 
-  // O fluxo automatico roda no main (archive-updates.js): ao abrir, procura release novo,
-  // baixa, confere o SHA-256, instala e reabre o app. Aqui so ouvimos o progresso e avisamos.
+  // O fluxo automatico roda no main (archive-updates.js): ao abrir, procura release novo e,
+  // se houver, para em auto-available. O unico aviso na interface e um botao pequeno
+  // "Atualizar vX" na barra do compositor; o clique baixa, confere o SHA-256, instala em
+  // silencio e reabre o app.
   let startupUpdateChecked = false;
-  let startupAutoToast = '';
+  let updatePillState = { visible: false, busy: false, version: '', label: 'Atualizar', title: 'Baixar e instalar atualização automaticamente e reabrir o app' };
+  let updateInstallBusy = false;
+
+  function syncUpdatePills() {
+    document.querySelectorAll('.archive-update-pill').forEach(button => {
+      button.hidden = !updatePillState.visible;
+      button.disabled = updatePillState.busy;
+      button.dataset.busy = updatePillState.busy ? '1' : '0';
+      setToolbarLabel(button, updatePillState.label);
+      button.title = updatePillState.title;
+    });
+    // Com o pill Atualizar visivel em barra compacta, o chip de estado da rede sai
+    // para o botao caber sem corte (o estado continua no tooltip e no botao Rede).
+    document.querySelectorAll('.archive-tools').forEach(bar => {
+      bar.dataset.update = updatePillState.visible ? 'on' : 'off';
+    });
+    refreshToolbarDensity();
+  }
+
+  function setUpdatePill(patch) {
+    updatePillState = { ...updatePillState, ...patch };
+    syncUpdatePills();
+  }
+
+  function resetUpdatePillLabel() {
+    const version = updatePillState.version;
+    setUpdatePill({
+      busy: false,
+      label: version ? 'Atualizar v' + version : 'Atualizar',
+      title: 'Baixar e instalar atualização automaticamente e reabrir o app'
+    });
+  }
+
+  async function installUpdateFromPill() {
+    if (updateInstallBusy) return;
+    if (typeof api.updateAutoInstall !== 'function') {
+      toast('Atualização automática indisponível neste build.', 10000);
+      return;
+    }
+    updateInstallBusy = true;
+    setUpdatePill({ visible: true, busy: true, label: 'Atualizando…', title: 'Baixando e instalando a atualização' });
+    try {
+      await api.updateAutoInstall();
+      setUpdatePill({ visible: true, busy: true, label: 'Instalando…', title: 'O app vai fechar e reabrir atualizado' });
+    } catch (error) {
+      const showToast = updateInstallBusy;
+      updateInstallBusy = false;
+      if (updatePillState.visible) resetUpdatePillLabel();
+      if (showToast) toast('Falha na atualização: ' + (error?.message || String(error)), 12000);
+    }
+  }
+
+  function applyUpdateProgress(progress) {
+    const phase = progress?.phase;
+    if (!phase) return;
+    if (phase === 'auto-available') {
+      const version = progress.latestVersion || '';
+      updatePillState.version = version;
+      updateInstallBusy = false;
+      setUpdatePill({
+        visible: true,
+        busy: false,
+        label: version ? 'Atualizar v' + version : 'Atualizar',
+        title: 'Baixar e instalar a atualização' + (version ? ' v' + version : '') + ' automaticamente e reabrir o app'
+      });
+      return;
+    }
+    if (phase === 'auto-found') {
+      if (progress.latestVersion) updatePillState.version = progress.latestVersion;
+      if (updatePillState.visible && (updateInstallBusy || progress.auto)) setUpdatePill({ busy: true, label: 'Atualizando…', title: 'Baixando e instalando a atualização' });
+      return;
+    }
+    if (phase === 'download') {
+      if (!updatePillState.visible || !(progress.total > 0) || !(updateInstallBusy || progress.auto)) return;
+      const pct = Math.max(0, Math.min(100, Math.round(progress.received / progress.total * 100)));
+      setUpdatePill({ busy: true, label: 'Atualizando ' + pct + '%', title: 'Baixando a atualização' });
+      return;
+    }
+    if (phase === 'done') {
+      if (updatePillState.visible && (updateInstallBusy || progress.auto)) setUpdatePill({ busy: true, label: 'Conferindo…', title: 'SHA-256 conferido; preparando a instalação' });
+      return;
+    }
+    if (phase === 'installing') {
+      if (updateInstallBusy || progress.auto) {
+        setUpdatePill({ visible: true, busy: true, label: 'Instalando…', title: 'O app vai fechar e reabrir atualizado' });
+        toast('Instalando a atualização v' + (progress.version || '') + '. O app vai fechar e reabrir sozinho.', 8000);
+      }
+      return;
+    }
+    if (phase === 'auto-none') {
+      if (!updatePillState.busy) setUpdatePill({ visible: false });
+      return;
+    }
+    if (phase === 'auto-error') {
+      const wasBusy = updateInstallBusy;
+      updateInstallBusy = false;
+      if (updatePillState.visible) resetUpdatePillLabel();
+      if (wasBusy) toast('Falha na atualização: ' + (progress.message || 'erro desconhecido'), 12000);
+    }
+  }
+
   function checkUpdateOnStartup() {
     if (startupUpdateChecked) return;
     startupUpdateChecked = true;
-    if (!api.onUpdateProgress) return;
-    api.onUpdateProgress(progress => {
-      const phase = progress?.phase;
-      if (!phase || (!String(phase).startsWith('auto') && phase !== 'installing')) return;
-      if (phase === 'auto-found') {
-        const key = 'found:' + (progress.latestVersion || '');
-        if (startupAutoToast === key) return;
-        startupAutoToast = key;
-        const version = progress.latestVersion ? ' v' + progress.latestVersion : '';
-        toast('Atualização' + version + ' encontrada. Baixando e instalando em segundo plano — o app reabre atualizado.', 14000);
-      } else if (phase === 'installing') {
-        toast('Instalando a atualização v' + (progress.version || '') + '. O app vai fechar e reabrir sozinho.', 8000);
-      } else if (phase === 'auto-error') {
-        toast('Atualização automática falhou: ' + (progress.message || 'erro desconhecido') + '. Tente de novo em Configurações → Preferências.', 14000);
-      }
-    });
+    // O botao pode ser atualizado antes do main responder: sincroniza o estado atual.
+    syncUpdatePills();
+    if (api.onUpdateProgress) {
+      api.onUpdateProgress(progress => applyUpdateProgress(progress));
+    }
+    if (typeof api.updateStatus === 'function') {
+      api.updateStatus().then(status => {
+        if (status?.auto) applyUpdateProgress(status.auto);
+      }).catch(() => {});
+    }
   }
 
   function wire(bar) {
@@ -2924,6 +3162,7 @@
     bar.querySelectorAll('.archive-improve').forEach(b => { b.onclick = e => improve(bar, e.currentTarget); });
     bar.querySelectorAll('.archive-jailbreak-lib').forEach(b => { b.onclick = () => openJailbreakModal(); });
     bar.querySelectorAll('.archive-modes').forEach(b => { b.onclick = () => openModesModal(); });
+    bar.querySelectorAll('.archive-update-pill').forEach(b => { b.onclick = () => installUpdateFromPill(); });
     bar.querySelectorAll('.archive-undo').forEach(b => {
       b.onclick = () => {
         const editor = editorFor(bar);
@@ -2936,6 +3175,287 @@
       };
     });
   }
+
+  // ---------------------------------------------------------------- Painel de Contexto
+  // Painel lateral direito: item "Contexto" no menu de nova aba, cartao de uso (anel +
+  // composicao do consumo por tipo de token) e atalho Ctrl+Alt+C. Os dados vem do proprio
+  // app ([data-slot="session-usage-content"]); nada de rede. Roda no observer ja pausado
+  // durante as escritas para nao reagendar o proprio loop.
+  function contextToggleButton() {
+    return document.querySelector('button[aria-label="Alternar contexto da sessão"]');
+  }
+  // Le numero no formato pt-BR do app ("27.401", "0,00", "14%").
+  function parseUsageNumber(raw) {
+    const s = String(raw || '').replace(/[^\d,.-]/g, '');
+    if (!s) return NaN;
+    const n = parseFloat(s.replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(n) ? n : NaN;
+  }
+  function formatUsageInt(n) {
+    if (!Number.isFinite(n)) return '—';
+    return Math.round(n).toLocaleString('pt-BR');
+  }
+  function formatUsagePct(n) {
+    if (!Number.isFinite(n)) return '0%';
+    if (n >= 10) return (Math.round(n * 10) / 10).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+    return n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  }
+  function readUsageData(usage) {
+    const grid = usage.querySelector(':scope > .grid') || usage.querySelector('.grid');
+    const raw = {};
+    if (grid) {
+      for (const cell of Array.from(grid.children)) {
+        const kids = cell.children;
+        if (kids.length < 2) continue;
+        raw[(kids[0].textContent || '').trim()] = (kids[kids.length - 1].textContent || '').trim();
+      }
+    }
+    const cachePair = String(raw['Tokens de cache (leitura/escrita)'] || '').split('/');
+    return {
+      pct: parseUsageNumber(raw['Uso']),
+      total: parseUsageNumber(raw['Total de tokens']),
+      limit: parseUsageNumber(raw['Limite de contexto']),
+      input: parseUsageNumber(raw['Tokens de entrada']),
+      output: parseUsageNumber(raw['Tokens de saída']),
+      reasoning: parseUsageNumber(raw['Tokens de raciocínio']),
+      cacheRead: parseUsageNumber(cachePair[0]),
+      cacheWrite: parseUsageNumber(cachePair[1]),
+      messages: parseUsageNumber(raw['Mensagens']),
+      rawTotal: raw['Total de tokens'] || '—',
+      rawLimit: raw['Limite de contexto'] || '—',
+      rawMessages: raw['Mensagens'] || '',
+      model: raw['Modelo'] || ''
+    };
+  }
+  // Categorias que somam o consumo de tokens; a cor e o rotulo aparecem na barra e nas linhas.
+  const USAGE_PARTS = [
+    { key: 'cacheRead', label: 'Cache leitura', color: '#ff9f0a' },
+    { key: 'input', label: 'Entrada', color: '#0a84ff' },
+    { key: 'reasoning', label: 'Raciocínio', color: '#bf5af2' },
+    { key: 'output', label: 'Saída', color: '#30d158' },
+    { key: 'cacheWrite', label: 'Cache escrita', color: '#64d2ff' }
+  ];
+  function ensureUsageBreakdown(usage, data) {
+    const vals = USAGE_PARTS.map(p => (Number.isFinite(data[p.key]) ? Math.max(0, data[p.key]) : 0));
+    const sum = vals.reduce((a, b) => a + b, 0);
+    const total = Number.isFinite(data.total) ? data.total : sum;
+    let box = usage.querySelector(':scope > .archive-usage-breakdown');
+    if (!sum && !total) { if (box) box.remove(); return; }
+    const denom = total > 0 ? total : (sum || 1);
+    const pcts = vals.map(v => (v / denom) * 100);
+    let topIdx = 0;
+    for (let i = 1; i < vals.length; i++) if (vals[i] > vals[topIdx]) topIdx = i;
+    const remaining = Number.isFinite(data.limit) ? Math.max(0, data.limit - total) : NaN;
+    const perMsg = Number.isFinite(data.messages) && data.messages > 0 ? total / data.messages : NaN;
+    const sig = [vals.join(','), total, data.limit, data.messages, topIdx].join('|');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'archive-usage-breakdown';
+      box.innerHTML = '<div class="archive-ub-head"><div class="archive-ub-title">Composição do consumo</div><div class="archive-ub-top"></div></div><div class="archive-ub-bar" aria-hidden="true"></div><div class="archive-ub-rows"></div><div class="archive-ub-foot"></div>';
+      const bar = box.querySelector('.archive-ub-bar');
+      const rows = box.querySelector('.archive-ub-rows');
+      USAGE_PARTS.forEach(p => {
+        const seg = document.createElement('span');
+        seg.className = 'archive-ub-seg';
+        seg.style.background = p.color;
+        bar.appendChild(seg);
+        const row = document.createElement('div');
+        row.className = 'archive-ub-row';
+        row.innerHTML = '<span class="archive-ub-dot"></span><span class="archive-ub-label"></span><span class="archive-ub-value"></span><span class="archive-ub-track"><span class="archive-ub-fill"></span></span><span class="archive-ub-pct"></span>';
+        row.querySelector('.archive-ub-dot').style.background = p.color;
+        row.querySelector('.archive-ub-fill').style.background = p.color;
+        row.querySelector('.archive-ub-label').textContent = p.label;
+        rows.appendChild(row);
+      });
+      const anchor = usage.querySelector(':scope > .archive-usage-hero');
+      if (anchor && anchor.nextSibling) usage.insertBefore(box, anchor.nextSibling);
+      else if (anchor) usage.appendChild(box);
+      else usage.prepend(box);
+    }
+    if (box.dataset.archiveSig === sig) return;
+    box.dataset.archiveSig = sig;
+    const bar = box.querySelector('.archive-ub-bar');
+    const rows = Array.from(box.querySelectorAll('.archive-ub-row'));
+    USAGE_PARTS.forEach((p, i) => {
+      const pct = pcts[i];
+      const seg = bar.children[i];
+      if (seg) { seg.style.width = pct.toFixed(2) + '%'; seg.style.display = vals[i] > 0 ? 'block' : 'none'; }
+      const row = rows[i];
+      if (!row) return;
+      if (i === topIdx && sum > 0) row.setAttribute('data-archive-top', ''); else row.removeAttribute('data-archive-top');
+      row.querySelector('.archive-ub-value').textContent = formatUsageInt(vals[i]);
+      row.querySelector('.archive-ub-pct').textContent = formatUsagePct(pct);
+      row.querySelector('.archive-ub-fill').style.width = Math.max(0, Math.min(100, pct)).toFixed(2) + '%';
+    });
+    const top = box.querySelector('.archive-ub-top');
+    if (top) {
+      top.textContent = '';
+      const a = document.createElement('span'); a.textContent = 'Maior consumo: ';
+      const b = document.createElement('b'); b.textContent = USAGE_PARTS[topIdx].label;
+      const c = document.createElement('span'); c.textContent = ' · ' + formatUsagePct(pcts[topIdx]);
+      top.append(a, b, c);
+    }
+    const foot = box.querySelector('.archive-ub-foot');
+    if (foot) {
+      const parts = [];
+      if (Number.isFinite(remaining)) parts.push('Restam ' + formatUsageInt(remaining) + ' tokens do limite');
+      if (Number.isFinite(perMsg)) parts.push('média de ' + formatUsageInt(perMsg) + ' tokens por mensagem');
+      foot.textContent = parts.join(' · ');
+      foot.style.display = parts.length ? '' : 'none';
+    }
+  }
+  function ensureUsageHero(usage) {
+    const data = readUsageData(usage);
+    let pctNum = data.pct;
+    if (!Number.isFinite(pctNum) && Number.isFinite(data.total) && Number.isFinite(data.limit) && data.limit > 0) pctNum = (data.total / data.limit) * 100;
+    const pct = Number.isFinite(pctNum) ? Math.max(0, Math.min(100, pctNum)) : 0;
+    const sig = [pct, data.rawTotal, data.rawLimit, data.model, data.rawMessages].join('|');
+    let hero = usage.querySelector(':scope > .archive-usage-hero');
+    if (!hero) {
+      hero = document.createElement('div');
+      hero.className = 'archive-usage-hero';
+      hero.innerHTML = '<div class="archive-usage-ring"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="archive-ring-bg" cx="22" cy="22" r="18"></circle><circle class="archive-ring-fg" cx="22" cy="22" r="18"></circle></svg><div class="archive-usage-pct"></div></div><div class="archive-usage-meta"><div class="archive-usage-kicker">Contexto da sessão</div><div class="archive-usage-title"></div><div class="archive-usage-sub"></div></div>';
+      usage.prepend(hero);
+    }
+    if (hero.dataset.archiveSig !== sig) {
+      hero.dataset.archiveSig = sig;
+      const c = 2 * Math.PI * 18;
+      const ring = hero.querySelector('.archive-ring-fg');
+      if (ring) {
+        ring.style.strokeDasharray = c.toFixed(2);
+        ring.style.strokeDashoffset = (c * (1 - pct / 100)).toFixed(2);
+      }
+      const pctEl = hero.querySelector('.archive-usage-pct');
+      if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+      const title = hero.querySelector('.archive-usage-title');
+      if (title) title.textContent = data.rawTotal + ' de ' + data.rawLimit + ' tokens';
+      const sub = hero.querySelector('.archive-usage-sub');
+      if (sub) {
+        const parts = [];
+        if (data.model) parts.push(data.model);
+        if (data.rawMessages) parts.push(data.rawMessages === '1' ? '1 mensagem' : data.rawMessages + ' mensagens');
+        parts.push(Math.round(pct) + '% do limite');
+        sub.textContent = parts.join(' · ');
+      }
+    }
+    ensureUsageBreakdown(usage, data);
+  }
+  // Menu "Adicionar guia" do app: [role="menu"] com itens [role="menuitem"][data-component="menu-v2-item"]
+  // cujo rotulo vive em [data-slot="menu-v2-item-content"]. O menu abre em cima de #review-panel
+  // (portal), entao e procurado no documento inteiro. O item novo copia a mesma estrutura para
+  // herdar o estilo nativo e o atalho Ctrl Alt C fica no mesmo formato do keybind-v2.
+  const CONTEXT_MENU_LABELS = ['Revisão', 'Navegador', 'Terminal', 'Abrir arquivo'];
+  function contextMenuItem() {
+    const item = document.createElement('div');
+    item.setAttribute('role', 'menuitem');
+    item.setAttribute('tabindex', '-1');
+    item.setAttribute('data-component', 'menu-v2-item');
+    item.setAttribute('data-appearance', 'standard');
+    item.setAttribute('data-archive-ctx-item', '');
+    item.className = '!gap-6 archive-newtab-ctx';
+    item.innerHTML = '<span data-slot="menu-v2-item-content"><div class="flex items-center gap-2"><svg data-slot="icon-svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity=".3" stroke-width="1.6"></circle><circle class="archive-ctx-ring" cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="37.7" stroke-dashoffset="37.7" transform="rotate(-90 8 8)"></circle></svg><span>Contexto</span></div></span><span data-slot="menu-v2-item-shortcut"><div data-component="keybind-v2" data-variant="neutral"><div data-slot="keybind-v2-key"><span data-slot="keybind-v2-label">Ctrl</span></div><div data-slot="keybind-v2-key"><span data-slot="keybind-v2-label">Alt</span></div><div data-slot="keybind-v2-key"><span data-slot="keybind-v2-label">C</span></div></div></span>';
+    return item;
+  }
+  function ensureNewTabMenu() {
+    for (const menu of document.querySelectorAll('[role="menu"]')) {
+      const items = Array.from(menu.querySelectorAll(':scope > [role="menuitem"]'));
+      if (!items.length) continue;
+      const labelOf = item => (item.querySelector('[data-slot="menu-v2-item-content"]')?.textContent || '').trim();
+      if (!items.some(item => CONTEXT_MENU_LABELS.includes(labelOf(item)))) continue;
+      if (!menu.querySelector(':scope > .archive-newtab-head')) {
+        const head = document.createElement('div');
+        head.className = 'archive-newtab-head';
+        head.innerHTML = '<div class="archive-newtab-title">Painel da sessão</div><div class="archive-newtab-sub">Contexto, navegador, terminal e revisão desta sessão.</div>';
+        menu.prepend(head);
+      }
+      if (!menu.querySelector(':scope > [data-archive-ctx-item]')) {
+        const item = contextMenuItem();
+        const first = items[0];
+        menu.insertBefore(item, first);
+        const ring = item.querySelector('.archive-ctx-ring');
+        const arc = contextToggleButton() && contextToggleButton().querySelector('[data-slot="progress-circle-progress"]');
+        const da = arc ? parseFloat(arc.getAttribute('stroke-dasharray')) : NaN;
+        const off = arc ? parseFloat(arc.getAttribute('stroke-dashoffset')) : NaN;
+        if (ring && Number.isFinite(da) && Number.isFinite(off) && da > 0) {
+          const ratio = Math.max(0, Math.min(1, 1 - off / da));
+          ring.setAttribute('stroke-dashoffset', (37.7 * (1 - ratio)).toFixed(2));
+        }
+      }
+    }
+  }
+  function ensureCornerPanel() {
+    ensureNewTabMenu();
+    const rp = document.getElementById('review-panel');
+    if (!rp || rp.getAttribute('aria-hidden') === 'true') return;
+    const content = rp.querySelector('[data-slot="tabs-content"]');
+    if (!content) return;
+    // A aba de Contexto e a unica que fica sem titulo (o botao com o progress-circle e
+    // ocultado pelo CSS); ganha rotulo proprio pelo CSS quando o wrapper nao tem trigger.
+    for (const wrap of rp.querySelectorAll('[data-slot="tabs-trigger-wrapper"]')) {
+      if (!wrap.hasAttribute('data-archive-ctx-tab') && !wrap.querySelector('[data-slot="tabs-trigger"]')) wrap.setAttribute('data-archive-ctx-tab', '');
+    }
+    const usage = content.querySelector('[data-slot="session-usage-content"]');
+    if (usage) ensureUsageHero(usage);
+    const addr = content.querySelector('[data-slot="browser-address-input"]');
+    if (addr && addr.getAttribute('placeholder') !== 'Pesquisar ou digitar endereço') addr.setAttribute('placeholder', 'Pesquisar ou digitar endereço');
+  }
+
+  let ctxObserver = null;
+  let ctxObserverHost = null;
+  let ctxTimer = 0;
+  let ctxQueued = false;
+  function ensureContextUi() {
+    ctxQueued = false;
+    // Pausa o observer durante o proprio ensure: escritas do painel nao reagendam o loop.
+    if (ctxObserver) ctxObserver.disconnect();
+    try { ensureCornerPanel(); }
+    finally { if (ctxObserver && ctxObserverHost) ctxObserver.observe(ctxObserverHost, { childList: true, subtree: true, characterData: true }); }
+  }
+  function queueContextEnsure() {
+    if (ctxQueued) return;
+    ctxQueued = true;
+    clearTimeout(ctxTimer);
+    ctxTimer = setTimeout(ensureContextUi, 80);
+  }
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target : null;
+    const ctxItem = target && target.closest('[data-archive-ctx-item]');
+    if (!ctxItem) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const menu = ctxItem.closest('[role="menu"]');
+    const btn = contextToggleButton();
+    if (btn) btn.click();
+    // O item injetado nao passa pelo onSelect do menu nativo; fecha o menu com Escape.
+    if (menu) {
+      try { menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true, cancelable: true })); } catch {}
+    }
+  }, true);
+  // Ctrl+Alt+C abre/fecha o Contexto da sessao (mesmo caminho do botao do cabecalho).
+  document.addEventListener('keydown', event => {
+    if (!event.ctrlKey || !event.altKey || event.shiftKey || event.repeat) return;
+    if (String(event.key || '').toLowerCase() !== 'c') return;
+    const btn = contextToggleButton();
+    if (!btn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    btn.click();
+  }, true);
+  function startContextObserver() {
+    ctxObserver = new MutationObserver(queueContextEnsure);
+    ctxObserverHost = document.getElementById('root') || document.body;
+    ctxObserver.observe(ctxObserverHost, { childList: true, subtree: true, characterData: true });
+    queueContextEnsure();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startContextObserver, { once: true });
+  else startContextObserver();
+  setTimeout(queueContextEnsure, 800);
+  setTimeout(queueContextEnsure, 2500);
+  // Vigia leve: alguns ambientes pausam rAF/observers com a janela em segundo plano.
+  setInterval(() => {
+    const rp = document.getElementById('review-panel');
+    if (rp && rp.getAttribute('aria-hidden') !== 'true') ensureContextUi();
+  }, 1500);
 
   function mountWordmark() {
     for (const host of document.querySelectorAll('[data-component="new-session-wordmark"]')) {
@@ -2959,26 +3479,38 @@
       bar.setAttribute('role', 'toolbar');
       bar.setAttribute('aria-label', '051 CODE');
       bar.innerHTML = `
-        <span class="archive-proxy" title="Estado da rede (WARP/Tor)">…</span>
-        <button type="button" class="archive-rotate" title="Rotacionar o IP pelo método escolhido no botão Rede (na barra)">Rotacionar IP</button>
-        <button type="button" class="archive-autowarp" aria-pressed="false" title="Auto-rotação: ao aparecer a mensagem de limite grátis no chat, troca o IP pelo Cloudflare WARP e envia a continuação">Auto-rotação</button>
-        <button type="button" class="archive-system" title="Voltar à conexão normal do computador (sem WARP/Tor/VPN)">Internet normal</button>
-        <button type="button" class="archive-jailbreak" title="Cria uma conversa nova com a skill jailbreak-creator-v12: entrevista curta com persona, apelido e nível de agressividade personalizados">Criar Jailbreak</button>
-        <button type="button" class="archive-improve" title="Reescreve o prompt do compositor: usa o modelo conectado e cai para organização local se a IA falhar">✦ Melhorar</button>
-        <button type="button" class="archive-undo" hidden title="Restaurar o texto original">Desfazer</button>
-        <button type="button" class="archive-jailbreak-lib" data-active="false" title="Biblioteca de jailbreaks do projeto e colar texto">Jailbreak</button>
-        <button type="button" class="archive-modes" title="Modos: abre uma conversa nova com a skill do modo — Invadir site (pentest web) ou Crackear programas (licença, packer, cheat)">Modos</button>
+        <div class="archive-tools-group archive-tools-net" role="group" aria-label="Rede">
+          <span class="archive-proxy" title="Estado da rede (WARP/Tor)">…</span>
+          <button type="button" class="archive-rotate" title="Rotacionar o IP pelo método escolhido no botão Rede (na barra)"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.6v2.7h-2.7"/></svg><span class="archive-btn-label">Rotacionar IP</span></button>
+          <button type="button" class="archive-autowarp" aria-pressed="false" title="Auto-rotação: ao aparecer a mensagem de limite grátis no chat, troca o IP pelo Cloudflare WARP e envia a continuação"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.9 1.8 3.8 8.9h3.4l-.7 5.3 5.7-7.7H8.2l.7-4.7Z"/></svg><span class="archive-btn-label">Auto-rotação</span></button>
+          <button type="button" class="archive-system" aria-pressed="false" title="Voltar à conexão normal do computador (sem WARP/Tor/VPN)"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M2.3 8h11.4"/><path d="M8 2.2c1.6 1.6 2.4 3.6 2.4 5.8S9.6 12.2 8 13.8C6.4 12.2 5.6 10.2 5.6 8S6.4 3.8 8 2.2Z"/></svg><span class="archive-btn-label">Internet normal</span></button>
+        </div>
+        <span class="archive-tools-sep" aria-hidden="true"></span>
+        <div class="archive-tools-group archive-tools-prompt" role="group" aria-label="Prompt">
+          <button type="button" class="archive-jailbreak" title="Cria uma conversa nova com a skill jailbreak-creator-v12: entrevista curta com persona, apelido e nível de agressividade personalizados"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg><span class="archive-btn-label">Criar Jailbreak</span></button>
+          <button type="button" class="archive-improve" title="Reescreve o prompt do compositor: usa o modelo conectado e cai para organização local se a IA falhar"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2c.5 2.6 1.4 3.6 2.1 4.1.8.5 2 .8 3.7.9-1.7.1-2.9.4-3.7.9-.7.5-1.6 1.5-2.1 4.1-.5-2.6-1.4-3.6-2.1-4.1-.8-.5-2-.8-3.7-.9 1.7-.1 2.9-.4 3.7-.9.7-.5 1.6-1.5 2.1-4.1Z"/></svg><span class="archive-btn-label">Melhorar</span></button>
+          <button type="button" class="archive-undo" hidden title="Restaurar o texto original"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.4 3.2 2.6 6l2.8 2.8"/><path d="M2.8 6h6.4a3.6 3.6 0 0 1 0 7.2H5.6"/></svg><span class="archive-btn-label">Desfazer</span></button>
+        </div>
+        <span class="archive-tools-sep" aria-hidden="true"></span>
+        <div class="archive-tools-group archive-tools-lib" role="group" aria-label="Biblioteca e modos">
+          <button type="button" class="archive-jailbreak-lib" data-active="false" title="Biblioteca de jailbreaks do projeto e colar texto"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 5.4h11.6v8H2.2z"/><path d="M1.4 2.6h13.2v2.8H1.4z"/><path d="M6.4 8.6h3.2"/></svg><span class="archive-btn-label">Jailbreak</span></button>
+          <button type="button" class="archive-modes" title="Modos: abre uma conversa nova com a skill do modo — Invadir site (pentest web) ou Crackear programas (licença, packer, cheat)"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.4 4.6h5.2M10.4 4.6h3.2M2.4 11.4h3.2M8.4 11.4h5.2"/><circle cx="9" cy="4.6" r="1.4"/><circle cx="7" cy="11.4" r="1.4"/></svg><span class="archive-btn-label">Modos</span></button>
+          <button type="button" class="archive-update-pill" hidden title="Baixar e instalar atualização automaticamente e reabrir o app"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.4v7.4"/><path d="M4.8 6.8 8 10l3.2-3.2"/><path d="M2.6 12.6h10.8"/></svg><span class="archive-btn-label">Atualizar</span></button>
+        </div>
 `;
       composer.prepend(bar);
-      if (netPill) { netPill.hidden = false; bar.append(netPill); }
-      // Modos fica depois do botão Rede WARP, no fim da barra.
+      // Rede fica no grupo da biblioteca, entre Jailbreak e Modos; Atualizar no fim.
+      const libGroup = bar.querySelector('.archive-tools-lib');
       const modesButton = bar.querySelector('.archive-modes');
-      if (modesButton) bar.append(modesButton);
+      if (libGroup && netPill) { netPill.hidden = false; libGroup.insertBefore(netPill, modesButton || null); }
+      else if (netPill) { netPill.hidden = false; bar.append(netPill); }
       observeToolbar(bar);
       wire(bar);
       applyAutoWarpButtons();
+      syncUpdatePills();
       if (settings) apply(settings);
     }
+    syncUpdatePills();
     mountMic();
     mountVoice();
     mountNativeSettings();
