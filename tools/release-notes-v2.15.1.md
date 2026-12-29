@@ -31,4 +31,4 @@ Primeiro release público do 051 CODE: OpenCode 2.5.2 (Electron + CLI) com marca
 
 ### Instalação
 Baixe o `051Code-Setup.exe` abaixo e execute. O SHA-256 está em `051Code-Setup.exe.sha256` e no `digest` do asset no GitHub.
-SHA-256: `PENDING` (PENDING bytes)
+SHA-256: `a2cc24167a642ee543e1ac4af8e3300f643db94487a9d5e131db32c74fd7a299` (989353472 bytes)
