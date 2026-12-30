@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>051 CODE — OpenCode com troca de IP, Modos e jailbreaks</title>
+  <meta name="description" content="051 CODE é o OpenCode 2.5.2 com marca própria: troca de IP com Cloudflare WARP, Tor, VPN e comando próprio, auto-rotação no limite grátis, Modos guiados por skill, jailbreaks, ditado por voz offline e computer-use com visão da tela. Windows 10/11 x64, MIT." />
+  <meta name="theme-color" content="#090a0c" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="canonical" href="https://nohalofyt.github.io/051-code/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="051 CODE" />
+  <meta property="og:title" content="051 CODE — OpenCode com troca de IP, Modos e jailbreaks" />
+  <meta property="og:description" content="O OpenCode 2.5.2 com marca própria: troca de IP por WARP, Tor, VPN ou comando próprio, auto-rotação no limite grátis, Modos guiados por skill, jailbreaks e ditado offline." />
+  <meta property="og:url" content="https://nohalofyt.github.io/051-code/" />
+  <meta property="og:image" content="https://nohalofyt.github.io/051-code/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="051 CODE: o OpenCode com troca de IP, Modos e jailbreaks. Prévia real do app." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="051 CODE — OpenCode com troca de IP, Modos e jailbreaks" />
+  <meta name="twitter:description" content="Troca de IP com WARP, Tor, VPN e comando próprio, auto-rotação no limite grátis, Modos guiados por skill, jailbreaks e ditado offline." />
+  <meta name="twitter:image" content="https://nohalofyt.github.io/051-code/assets/og.png" />
+
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preload" href="assets/fonts/PlusJakartaSans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css?v=1" />
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip-link" href="#top">Pular para o conteúdo</a>
+
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="051 CODE: início">
+        <img src="assets/icon.png" width="30" height="30" alt="" />
+        <span class="brand-name">051 CODE</span>
+        <span class="brand-tag">v2.15.1</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#funcionalidades">Funcionalidades</a>
+        <a href="#como-usar">Como usar</a>
+        <a href="#config">Configurações</a>
+        <a href="#atalhos">Atalhos</a>
+        <a href="#faq">FAQ</a>
+        <a href="#discord">Discord</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="ghost-link" href="https://github.com/nohalofyt/051-code" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-light btn-sm" href="https://github.com/nohalofyt/051-code/releases/latest/download/051Code-Setup.exe">
+          <span>Baixar</span>
+          <span class="btn-arrow btn-arrow-sm" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          </span>
+        </a>
+
+        <details class="nav-menu">
+          <summary aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </summary>
+          <div class="nav-menu-panel">
+            <a href="#funcionalidades">Funcionalidades</a>
+            <a href="#como-usar">Como usar</a>
+            <a href="#config">Configurações</a>
+            <a href="#atalhos">Atalhos</a>
+            <a href="#faq">Perguntas frequentes</a>
+            <a href="#dev">Código aberto</a>
+            <a href="#discord">Discord</a>
+            <a href="https://github.com/nohalofyt/051-code" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ───────────────────────────── HERÓI ───────────────────────────── -->
+    <section class="hero" id="top">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <p class="badge reveal">
+          <span class="dot dot-green"></span>
+          v2.15.1 · Windows 10/11 x64 · código aberto
+        </p>
+        <h1 class="reveal" style="--d:.05s">Seu agente de IA no limite? <span class="soft">Ele troca o IP sozinho.</span></h1>
+        <p class="lead reveal" style="--d:.1s">
+          O 051 CODE é o OpenCode 2.5.2 com marca própria — e com o que ele não tem: troca de IP por
+          <strong>Cloudflare WARP, Tor, VPN ou comando próprio</strong>, auto-rotação no limite grátis,
+          Modos guiados por skill, jailbreaks, ditado por voz offline e computer-use com visão da tela.
+        </p>
+
+        <div class="cta-row reveal" id="download" style="--d:.15s">
+          <a class="btn btn-primary btn-lg" href="https://github.com/nohalofyt/051-code/releases/latest/download/051Code-Setup.exe">
+            <span class="btn-copy">
+              <strong>Baixar para Windows</strong>
+              <small>Instalador v2.15.1 · 944 MB</small>
+            </span>
+            <span class="btn-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            </span>
+          </a>
+          <a class="btn btn-ghost btn-lg btn-simple" href="https://github.com/nohalofyt/051-code" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            <span>Ver no GitHub</span>
+          </a>
+        </div>
+        <p class="hero-meta reveal" style="--d:.2s">
+          Grátis e open source (MIT) · Windows 10/11 x64 · <a href="#como-usar">veja como instalar</a>
+        </p>
+
+        <div class="hero-stage reveal" style="--d:.24s">
+          <div class="stage-bar">
+            <span class="micro">Prévia real do app</span>
+            <span class="micro stage-dim">tela inicial · tema Infinity Matrix</span>
+          </div>
+          <img
+            class="stage-shot"
+            src="assets/shots/welcome.png"
+            width="1600"
+            height="850"
+            decoding="async"
+            alt="Tela inicial do 051 CODE: barra lateral com o logo 051 e a barra do compositor com os pills WARP ON, Rotacionar IP, Auto-rotação, Internet normal, Criar Jailbreak, Melhorar, Jailbreak, Rede WARP e Modos."
+          />
+          <div class="stage-bar stage-bar-bottom">
+            <span class="stage-hint">Barra do compositor: rede, prompt e biblioteca na mesma linha</span>
+            <span class="micro stage-dim">Windows 10/11</span>
+          </div>
+        </div>
+
+        <ul class="hero-facts reveal" style="--d:.3s">
+          <li><span class="dot dot-green"></span> Troca de IP com WARP, Tor, VPN e comando próprio</li>
+          <li><span class="dot dot-amber"></span> Auto-rotação no limite grátis pelo daemon AutoWARP</li>
+          <li><span class="dot dot-cyan"></span> Modos: Invadir site, Crackear programas, Demônio e Editar vídeos</li>
+          <li><span class="dot dot-pink"></span> Ditado por voz offline com whisper.cpp</li>
+          <li><span class="dot dot-blue"></span> 2.597 skills, 20 agentes e o MCP archive-skills</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── FUNCIONALIDADES ───────────────────────────── -->
+    <section class="section" id="funcionalidades">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow reveal"><span class="eyebrow-dot"></span>Funcionalidades</p>
+          <h2 class="reveal">O que tem dentro do 051 CODE.</h2>
+          <p class="section-lead reveal">
+            O motor é o OpenCode 2.5.2. Por cima vêm a marca 051, a barra clássica do compositor, a troca
+            de IP, os Modos e um runtime com agentes, skills e jailbreaks — tudo em português do Brasil.
+          </p>
+        </div>
+
+        <div class="bento">
+          <article class="feat feat-composer span-7 reveal">
+            <div class="feat-media">
+              <img src="assets/shots/composer.png" width="1125" height="175" decoding="async"
+                alt="Barra do compositor do 051 CODE com os pills WARP ON, Rotacionar IP, Auto-rotação, Internet normal, Criar Jailbreak, Melhorar, Jailbreak, Rede WARP e Modos, o campo de mensagem e o modelo escolhido." />
+            </div>
+            <div class="feat-body">
+              <span class="tag"><i class="dot dot-green"></i>Barra do compositor</span>
+              <h3>Uma linha de pills para tudo.</h3>
+              <p>
+                Os controles ficam no compositor, em três grupos: <em>rede</em> (WARP ON, Rotacionar IP,
+                Auto-rotação, Internet normal), <em>prompt</em> (Criar Jailbreak, Melhorar, Desfazer) e
+                <em>biblioteca</em> (Jailbreak, Rede WARP, Modos e o Atualizar vX quando há versão nova).
+                Verde marca o que está ligado, âmbar o que é automático e o branco sólido é a atualização.
+                Quando o conteúdo passa da largura, a barra rola arrastando com o mouse.
+              </p>
+            </div>
+          </article>
+
+          <article class="feat feat-network span-5 reveal">
+            <div class="feat-media">
+              <img src="assets/shots/network.png" width="465" height="490" decoding="async"
+                alt="Painel Rede / Trocar IP do 051 CODE com os métodos Cloudflare WARP, Rede Tor (Tor Browser), VPN conectada (detectar automaticamente) e Comando próprio." />
+            </div>
+            <div class="feat-body">
+              <span class="tag"><i class="dot dot-cyan"></i>Rede</span>
+              <h3>Troca de IP de verdade.</h3>
+              <p>
+                O painel <em>Rede WARP</em> escolhe o método: <em>Cloudflare WARP</em> no modo túnel
+                (reconecta, rotate-keys e endpoints MASQUE), <em>rede Tor</em> pelo tor.exe do Tor
+                Browser com NEWNYM, <em>VPN detectada automaticamente</em> (Mullvad, IVPN, Proton,
+                Kaspersky e outras) ou um <em>comando próprio</em>. O IP novo é confirmado pela sonda
+                cdn-cgi/trace.
+              </p>
+            </div>
+          </article>
+
+          <article class="feat feat-modes span-7 reveal">
+            <div class="feat-media">
+              <img src="assets/shots/modes.png" width="916" height="690" decoding="async"
+                alt="Modal 051 CODE · Modos com os quatro cartões: Invadir site, Crackear programas, Modo Demônio e Editar vídeos, cada um com a descrição e as skills do modo." />
+            </div>
+            <div class="feat-body">
+              <span class="tag"><i class="dot dot-pink"></i>Modos</span>
+              <h3>Quatro modos guiados por skill.</h3>
+              <p>
+                Cada cartão abre uma conversa nova no projeto, já com a skill principal carregada e uma
+                entrevista curta: <em>Invadir site</em> (pentest web), <em>Crackear programas</em>
+                (engenharia reversa), <em>Modo Demônio</em> (jailbreak de persona que explica xingando) e
+                <em>Editar vídeos</em> (FFmpeg ou a produção completa com os agentes de vídeo). O que você
+                digitou no compositor vai junto como pedido do operador.
+              </p>
+            </div>
+          </article>
+
+          <article class="feat feat-flow span-7 reveal">
+            <div class="feat-media">
+              <div class="flow-media" role="img" aria-label="Fluxo da auto-rotação: limite grátis detectado, IP novo confirmado no Cloudflare WARP, continuação enviada na mesma sessão.">
+                <div class="flow-step">
+                  <span class="flow-dot flow-dot-amber"></span>
+                  <div>
+                    <strong>Limite grátis detectado</strong>
+                    <span class="micro">resposta do gateway · FreeUsageLimitError</span>
+                  </div>
+                </div>
+                <div class="flow-step">
+                  <span class="flow-dot flow-dot-cyan"></span>
+                  <div>
+                    <strong>IP novo confirmado no Cloudflare WARP</strong>
+                    <span class="micro">reconectar · rotate-keys · cdn-cgi/trace</span>
+                  </div>
+                </div>
+                <div class="flow-step">
+                  <span class="flow-dot flow-dot-green"></span>
+                  <div>
+                    <strong>Continuação enviada na mesma sessão</strong>
+                    <span class="micro">trava do perfil limpa · sem trocar de chat</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="feat-body">
+              <span class="tag"><i class="dot dot-amber"></i>Auto-rotação</span>
+              <h3>Bateu o limite grátis? Ele troca o IP e continua.</h3>
+              <p>
+                O daemon AutoWARP vigia só o arquivo de serviço do 051 CODE. Quando o limite aparece,
+                troca o IP pelo Cloudflare WARP até sair um IP novo confirmado em cdn-cgi/trace, limpa a
+                trava <code>provider-limits.json</code> do perfil e reenvia a continuação. Vem ligado por
+                padrão: o pill <em>Auto-rotação</em> desliga, e o estado fica em
+                <code>%LOCALAPPDATA%\051code-autowarp</code>.
+              </p>
+            </div>
+          </article>
+
+          <article class="feat feat-jailbreak span-5 reveal">
+            <div class="feat-media">
+              <img src="assets/shots/jailbreak.png" width="964" height="768" decoding="async"
+                alt="Modal 051 CODE · Jailbreak com o campo de texto do jailbreak, a pasta jailbreaks do projeto e os botões Atualizar lista, Abrir pasta, Importar de Downloads, Salvar .txt e Ativar jailbreak." />
+            </div>
+            <div class="feat-body">
+              <span class="tag"><i class="dot dot-amber"></i>Jailbreak</span>
+              <h3>Jailbreaks do projeto, ativados em um clique.</h3>
+              <p>
+                O modal <em>Jailbreak</em> lista a pasta <code>jailbreaks\</code> do projeto aberto e
+                deixa importar um .txt de Downloads, colar um texto, salvar e ativar — o texto ativo é
+                anexado ao AGENTS.md e seguido nas próximas mensagens. O botão <em>Criar Jailbreak</em>
+                abre a conversa com a skill jailbreak-creator-v12: entrevista de quatro perguntas,
+                apelido e nível de agressividade de 0 a 3.
+              </p>
+            </div>
+          </article>
+
+          <article class="feat feat-voice span-5 reveal">
+            <div class="feat-media">
+              <img src="assets/shots/composer-footer.png" width="600" height="82" decoding="async"
+                alt="Rodapé do compositor com o seletor de variante em forma de medidor de segmentos com o nome Máximo, os botões de leitura em voz, enviar e o microfone." />
+            </div>
+            <div class="feat-body">
+              <span class="tag"><i class="dot dot-indigo"></i>Voz e visão</span>
+              <h3>Ditado offline, variante em português e visão da tela.</h3>
+              <p>
+                O microfone dita o prompt com whisper.cpp local, modelo
+                <code>ggml-large-v3-turbo-q5_0.bin</code>: clicar em Enviar no meio da gravação termina de
+                transcrever e manda. O seletor de variante vira um medidor de segmentos com o nível em
+                português (Padrão a Máximo). E o computer-use enxerga a tela: mouse, teclado, janelas,
+                OCR, UI Automation e stream em MJPEG.
+              </p>
+            </div>
+          </article>
+
+          <article class="feat feat-themes span-5 reveal">
+            <div class="feat-media">
+              <img src="assets/shots/themes.png" width="950" height="452" decoding="async"
+                alt="Aba Aparência e desempenho com os oito temas do Infinity: Infinity Matrix, Obsidian Violet, Cyber Cyan, Emerald Matrix, Amber Gold, Crimson Velvet, Midnight Cobalt e Graphite Studio." />
+            </div>
+            <div class="feat-body">
+              <span class="tag"><i class="dot dot-green"></i>Aparência</span>
+              <h3>Oito temas, do preto OLED ao verde terminal.</h3>
+              <p>
+                Em <em>Aparência e desempenho</em> ficam os oito temas do Infinity, papel de parede do PC
+                (PNG, JPG, WEBP, GIF, BMP, AVIF até 30 MB) com opacidade e desfoque só na foto, foto de
+                perfil, banner com GIF animado, escala de 80% a 130% e som de clique personalizado. Tudo
+                fica salvo neste PC; <em>Restaurar padrão</em> devolve papel de parede, desfoque e escala
+                ao padrão.
+              </p>
+            </div>
+          </article>
+
+          <article class="feat feat-stats span-7 reveal">
+            <div class="feat-media">
+              <div class="stats-media" role="img" aria-label="Números do runtime: 20 agentes, 2.597 skills indexadas, 51 ferramentas MCP e um MCP, o archive-skills.">
+                <div class="stat"><strong>20</strong><span class="micro">agentes</span></div>
+                <div class="stat"><strong>2.597</strong><span class="micro">skills indexadas</span></div>
+                <div class="stat"><strong>51</strong><span class="micro">ferramentas MCP</span></div>
+                <div class="stat"><strong>1</strong><span class="micro">MCP · archive-skills</span></div>
+              </div>
+            </div>
+            <div class="feat-body">
+              <span class="tag"><i class="dot dot-cyan"></i>Runtime</span>
+              <h3>20 agentes, 2.597 skills e um MCP só.</h3>
+              <p>
+                O seletor do compositor mostra o <em>master</em>; os outros 19 agentes (analisador,
+                programador, redator, revisor, designer-ui, seguranca-re e os 13 do fluxo de vídeo) são
+                subagentes chamados por delegação ou em chats paralelos. O único MCP é o archive-skills,
+                com 51 ferramentas — 33 nativas e 18 do CRACKER SKW v3 com prefixo skw_. Todo agente passa
+                pelo roteador e carrega as skills da tarefa antes de produzir.
+              </p>
+            </div>
+          </article>
+
+          <article class="feat feat-wide span-12 reveal">
+            <div class="feat-media">
+              <div class="code">
+                <div class="code-head">
+                  <span class="micro">Gateway local · 127.0.0.1:4199</span>
+                  <button class="copy-btn" type="button" data-copy="curl http://127.0.0.1:4199/v1/models&#10;&#10;curl http://127.0.0.1:4199/v1/chat/completions &#10;  -H &quot;Content-Type: application/json&quot; &#10;  -d '{&quot;model&quot;:&quot;051&quot;,&quot;stream&quot;:true,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;oi&quot;}]}'">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                    <span class="copy-label">Copiar</span>
+                  </button>
+                </div>
+<pre><code><span class="c-com"># lista os modelos disponíveis</span>
+<span class="c-cmd">curl http://127.0.0.1:4199/v1/models</span>
+
+<span class="c-com"># conversa em JSON ou SSE</span>
+<span class="c-cmd">curl http://127.0.0.1:4199/v1/chat/completions \</span>
+<span class="c-cmd">  -H "Content-Type: application/json" \</span>
+<span class="c-cmd">  -d '{"model":"051","stream":true,</span>
+<span class="c-cmd">       "messages":[{"role":"user","content":"oi"}]}'</span></code></pre>
+              </div>
+            </div>
+            <div class="feat-body">
+              <span class="tag"><i class="dot dot-amber"></i>Gateway local</span>
+              <h3>Um endpoint OpenAI na sua máquina.</h3>
+              <p>
+                Em Configurações → Provedores há um gateway de API local, compatível com OpenAI, em
+                <code>127.0.0.1:4199</code> (configurável): <code>GET /v1/models</code>,
+                <code>POST /v1/chat/completions</code> e <code>POST /v1/completions</code>, com resposta em
+                JSON ou SSE. Serve para apontar qualquer ferramenta que fale a API da OpenAI para o seu
+                051 CODE, sem configurar outro provedor.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── COMO USAR ───────────────────────────── -->
+    <section class="section section-alt" id="como-usar">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow reveal"><span class="eyebrow-dot"></span>Como usar</p>
+          <h2 class="reveal">Do download ao primeiro pedido em quatro passos.</h2>
+          <p class="section-lead reveal">
+            O 051 CODE é um app de desktop como outro qualquer: instala, abre e vive no seu Windows.
+            Estes são os quatro passos para deixar tudo do jeito que você quer.
+          </p>
+        </div>
+
+        <ol class="steps">
+          <!-- Passo 1 -->
+          <li class="step reveal">
+            <div class="step-rail"><span class="step-num">01</span></div>
+            <div class="step-card">
+              <div class="step-head">
+                <h3>Baixe e instale</h3>
+                <span class="step-time micro">~2 min</span>
+              </div>
+              <p>
+                O instalador é o <code>051Code-Setup.exe</code>: uns 944 MB com o OpenCode 2.5.2, o
+                runtime, o ditado e o instalador do WARP embutidos. Execute e siga o assistente — tudo vai
+                para <code>%LOCALAPPDATA%\Programs\051Code</code>, com atalhos na Área de Trabalho e no
+                Menu Iniciar. Precisa de Windows 10/11 x64 e cerca de 1,2 GB livres.
+              </p>
+              <div class="note note-amber">
+                <span class="dot dot-amber"></span>
+                <p>
+                  O executável não tem assinatura de código, então o Windows pode avisar que o app é
+                  desconhecido. Clique em <strong>“Mais informações”</strong> e depois em
+                  <strong>“Executar assim mesmo”</strong>. O SHA-256 é publicado junto do instalador
+                  (<code>051Code-Setup.exe.sha256</code>) para você conferir.
+                </p>
+              </div>
+              <div class="step-actions">
+                <a class="btn btn-light btn-sm" href="https://github.com/nohalofyt/051-code/releases/latest/download/051Code-Setup.exe">
+                  <span>Baixar instalador</span>
+                  <span class="btn-arrow btn-arrow-sm" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                  </span>
+                </a>
+                <a class="text-link" href="https://github.com/nohalofyt/051-code/releases" target="_blank" rel="noopener">Ver as releases ↗</a>
+              </div>
+              <p class="step-foot">Opções de linha de comando, se precisar:</p>
+              <ul class="flags">
+                <li><code>/dir=&lt;pasta&gt;</code> instala em outro lugar</li>
+                <li><code>/silent</code> roda sem janela (sai com 0, 1 ou 2)</li>
+                <li><code>/no-shortcuts</code> não cria atalhos</li>
+                <li><code>/no-warp</code> não mexe com o Cloudflare WARP</li>
+                <li><code>/no-launch</code> esconde o botão “Abrir 051 CODE”</li>
+                <li><code>/wait-pid=&lt;pid&gt;</code> espera o app antigo sair antes de extrair</li>
+                <li><code>/log=&lt;arquivo&gt;</code> grava o progresso em texto</li>
+              </ul>
+            </div>
+          </li>
+
+          <!-- Passo 2 -->
+          <li class="step reveal">
+            <div class="step-rail"><span class="step-num">02</span></div>
+            <div class="step-card">
+              <div class="step-head">
+                <h3>Conecte a IA</h3>
+                <span class="step-time micro">~1 min</span>
+              </div>
+              <p>
+                Abra <strong>Configurações → Provedores</strong> e conecte um provedor que você já usa, ou
+                monte um do zero em <strong>Adicionar provedor customizado</strong>: nome, URL, chave e
+                modelo, com <strong>Detectar modelos</strong> para buscar a lista na URL e
+                <strong>Salvar</strong> para guardar. O compositor mostra só o agente <em>master</em>; ao
+                lado ficam o modelo e o seletor de variante.
+              </p>
+              <div class="choice-grid">
+                <div class="choice">
+                  <div class="choice-head">
+                    <span class="tag"><i class="dot dot-green"></i>Provedor existente</span>
+                    <span class="micro">login</span>
+                  </div>
+                  <p>
+                    Conecte um dos provedores listados no app (são mais de 75) e use os modelos que a
+                    conta já tem, com o login guardado na sua máquina.
+                  </p>
+                </div>
+                <div class="choice">
+                  <div class="choice-head">
+                    <span class="tag"><i class="dot dot-cyan"></i>Customizado</span>
+                    <span class="micro">URL + chave</span>
+                  </div>
+                  <p>
+                    Tem uma URL compatível com OpenAI? Informe nome, URL, chave e modelo;
+                    <strong>Detectar modelos</strong> lista o que a URL oferece e <strong>Salvar</strong>
+                    deixa o provedor disponível no compositor.
+                  </p>
+                </div>
+              </div>
+              <p class="step-foot">
+                Para expor o 051 CODE a outras ferramentas, ligue o gateway local em
+                <strong>Configurações → Provedores</strong>: ele responde em <code>127.0.0.1:4199</code>
+                com a API da OpenAI.
+              </p>
+            </div>
+          </li>
+
+          <!-- Passo 3 -->
+          <li class="step reveal">
+            <div class="step-rail"><span class="step-num">03</span></div>
+            <div class="step-card">
+              <div class="step-head">
+                <h3>Escolha a rede</h3>
+                <span class="step-time micro">quando quiser</span>
+              </div>
+              <p>
+                Clique em <strong>Rede WARP</strong> na barrinha e escolha o método. O
+                <em>Cloudflare WARP</em> usa o cliente oficial no modo túnel — se faltar, o instalador
+                baixa o MSI e pede UAC só para isso. A <em>rede Tor</em> usa o <code>tor.exe</code> do Tor
+                Browser: você aponta o executável no painel ou baixa pelo botão; o motor sai pelo proxy
+                HTTP em <code>127.0.0.1:9052</code> e o circuito gira com <code>NEWNYM</code>. Com o
+                método ativo, <em>Rotacionar IP</em> troca na hora e <em>Auto-rotação</em> cuida do resto
+                sozinha.
+              </p>
+              <div class="note note-amber">
+                <span class="dot dot-amber"></span>
+                <p>
+                  <strong>Trocar de método com o app aberto pede reiniciar o 051 CODE.</strong> Para
+                  deixar só o 051 CODE no Tor, o botão <strong>Regra Proxifier (só 051 CODE)</strong> gera
+                  um <code>.ppx</code> com SOCKS5 em <code>127.0.0.1:9050</code> para
+                  <code>051Code.exe</code>, <code>opencode-cli.exe</code> e <code>runtime\node.exe</code>;
+                  o resto do PC segue direto. Nenhum driver é instalado.
+                </p>
+              </div>
+            </div>
+          </li>
+
+          <!-- Passo 4 -->
+          <li class="step reveal">
+            <div class="step-rail"><span class="step-num">04</span></div>
+            <div class="step-card">
+              <div class="step-head">
+                <h3>Peça, dite ou abra um Modo</h3>
+                <span class="step-time micro">o dia todo</span>
+              </div>
+              <p>
+                Escreva no compositor e use <code>/</code> para comandos ou <code>@</code> para contexto.
+                O microfone ao lado de Enviar dita sua fala sem internet; o <code>+</code> anexa imagens e
+                arquivos, e um print colado (<span class="keys-inline"><kbd>Ctrl</kbd><kbd>V</kbd></span>)
+                vira anexo direto. Para começar com metodologia, clique em <strong>Modos</strong> e
+                escolha um dos quatro cartões — ou em <strong>Criar Jailbreak</strong> para gerar uma
+                persona com a entrevista da skill.
+              </p>
+              <div class="examples">
+                <span class="micro">Experimente pedir</span>
+                <div class="bubble-row">
+                  <span class="bubble">bateu o limite, troca o IP e continua <em>Auto-rotação</em></span>
+                  <span class="bubble">mapeia as falhas desse site e entrega o relatório <em>Invadir site</em></span>
+                  <span class="bubble">transforma essa gravação em Short vertical legendado <em>Editar vídeos</em></span>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── CONFIGURAÇÕES ───────────────────────────── -->
+    <section class="section" id="config">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow reveal"><span class="eyebrow-dot"></span>Configurações</p>
+          <h2 class="reveal">O que dá para ajustar</h2>
+          <p class="section-lead reveal">
+            As preferências moram nas telas nativas do app, em português do Brasil. Nada de engrenagem
+            própria na barra: o que o 051 CODE acrescenta fica em Preferências e Aparência.
+          </p>
+        </div>
+
+        <div class="shot-frame config-frame reveal">
+          <img src="assets/shots/settings.png" width="1512" height="1020" decoding="async"
+            alt="Tela de Preferências do 051 CODE com o rail de Configurações à esquerda e as opções de layout, idioma, permissões e comportamento das mensagens." />
+        </div>
+
+        <div class="config-grid">
+          <ul class="check-list reveal">
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span><strong>Tema do 051 CODE</strong> em Preferências → Aparência: paleta completa do app (Padrão, Aurora, Nebulosa, Grade, Monocromático) que remapeia fundo, textos, botões e destaques.</span></li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span><strong>Papel de parede</strong> com foto do PC (até 30 MB), fundo padrão ou sem fundo, com opacidade e desfoque só na foto; as telas nativas ficam transparentes por cima.</span></li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span><strong>Escala da interface</strong> de 80% a 130% em passos de 5, aplicada na hora e salva em <code>archive-ui.json</code>, com <strong>Restaurar padrão</strong>.</span></li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span><strong>Som de clique personalizado</strong>: escolhe qualquer áudio do PC para tocar nos cliques da interface; o som padrão volta pelo botão de limpar.</span></li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span><strong>Atualização</strong> na seção 051 CODE de Preferências: checagem manual, baixar com progresso, conferir o SHA-256 e instalar; <strong>Atualizar automaticamente ao abrir</strong> é desligável.</span></li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span><strong>Extensões → Habilidades</strong> mostra a biblioteca completa, além das nativas, com busca, paginação, abrir <code>SKILL.md</code> e pasta; <strong>Abrir pasta</strong> segue a subaba ativa (habilidades, MCP ou plug-ins).</span></li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span><strong>Seus dados</strong>: <strong>Exportar conversa em TXT</strong> monta o arquivo com cabeçalho, resumo de ferramentas, erros, compactações e pedidos, e abre o diálogo para salvar.</span></li>
+          </ul>
+
+          <div class="compact-demo reveal">
+            <div class="pill-groups" role="img" aria-label="A barra do compositor em três grupos: rede, com WARP ON, Rotacionar IP, Auto-rotação e Internet normal; prompt, com Criar Jailbreak, Melhorar e Desfazer; biblioteca, com Jailbreak, Rede WARP, Modos e Atualizar.">
+              <div class="pill-group">
+                <span class="micro">rede</span>
+                <div class="pill-row">
+                  <span class="pill pill-on">WARP ON</span>
+                  <span class="pill">Rotacionar IP</span>
+                  <span class="pill pill-auto">Auto-rotação</span>
+                  <span class="pill">Internet normal</span>
+                </div>
+              </div>
+              <div class="pill-group">
+                <span class="micro">prompt</span>
+                <div class="pill-row">
+                  <span class="pill">Criar Jailbreak</span>
+                  <span class="pill">Melhorar</span>
+                  <span class="pill">Desfazer</span>
+                </div>
+              </div>
+              <div class="pill-group">
+                <span class="micro">biblioteca</span>
+                <div class="pill-row">
+                  <span class="pill">Jailbreak</span>
+                  <span class="pill">Rede WARP</span>
+                  <span class="pill">Modos</span>
+                  <span class="pill pill-solid">Atualizar</span>
+                </div>
+              </div>
+            </div>
+            <p>
+              A barra em uma linha: <em>rede</em>, <em>prompt</em> e <em>biblioteca</em>. Em telas
+              estreitas o pill Atualizar encurta o rótulo e o chip WARP ON sai para caber sem rolagem — e
+              quando ainda assim passa da largura, é só arrastar.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── ATALHOS ───────────────────────────── -->
+    <section class="section section-alt" id="atalhos">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow reveal"><span class="eyebrow-dot"></span>Atalhos</p>
+          <h2 class="reveal">Teclado, mouse e painéis</h2>
+          <p class="section-lead reveal">
+            O que o 051 CODE acrescenta à interface: teclas do app, a barra que arrasta e os painéis que
+            abrem em um clique.
+          </p>
+        </div>
+
+        <div class="shortcut-grid">
+          <div class="panel reveal">
+            <div class="panel-head">
+              <span class="tag"><i class="dot dot-green"></i>Teclado</span>
+              <h3>No app</h3>
+            </div>
+            <ul class="key-list">
+              <li>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>C</kbd></span>
+                <span>Abrir o painel de Contexto da sessão</span>
+              </li>
+              <li>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>T</kbd></span>
+                <span>Nova sessão</span>
+              </li>
+              <li>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F</kbd></span>
+                <span>Buscar sessões</span>
+              </li>
+              <li>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>Enter</kbd></span>
+                <span>Alternar o comportamento das mensagens de acompanhamento (fila ou interação)</span>
+              </li>
+              <li>
+                <span class="keys"><kbd>Ctrl</kbd>+<kbd>rolagem</kbd></span>
+                <span>Zoom pela escala da interface</span>
+              </li>
+              <li>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>V</kbd></span>
+                <span>Colar print vira anexo de imagem direto</span>
+              </li>
+            </ul>
+            <p class="panel-note">
+              O painel de Contexto também abre em <strong>Adicionar guia → Contexto</strong>, no painel
+              lateral da sessão: anel de uso, <code>CONTEXTO DA SESSÃO</code> (tokens, modelo, mensagens,
+              % do limite) e <code>COMPOSIÇÃO DO CONSUMO</code> (cache leitura, entrada, raciocínio, saída
+              e cache escrita). Os dados vêm da própria sessão.
+            </p>
+          </div>
+
+          <div class="panel reveal">
+            <div class="panel-head">
+              <span class="tag"><i class="dot dot-pink"></i>Mouse e barra</span>
+              <h3>Nos painéis</h3>
+            </div>
+            <ul class="gesture-list">
+              <li>
+                <strong>Arrastar a barra do compositor</strong>
+                <span>Quando os pills passam da largura, arraste para o lado com o mouse; o clique curto continua clicando.</span>
+              </li>
+              <li>
+                <strong>Rede WARP</strong>
+                <span>Quatro métodos — WARP, Tor, VPN detectada e comando próprio — com o status de conexão no pé do painel.</span>
+              </li>
+              <li>
+                <strong>Modos</strong>
+                <span>Quatro cartões; o texto do compositor entra como pedido do operador na conversa nova.</span>
+              </li>
+              <li>
+                <strong>Jailbreak</strong>
+                <span>Importar de Downloads (só .txt, até 2 MB), filtrar por nome, abrir a pasta, salvar e ativar.</span>
+              </li>
+              <li>
+                <strong>Regra Proxifier (só 051 CODE)</strong>
+                <span>Gera o proxifier-archive.ppx no perfil e abre o Proxifier se ele estiver instalado.</span>
+              </li>
+              <li>
+                <strong>Seletor de variante</strong>
+                <span>Medidor de segmentos com o nome do nível em português; o clique abre o menu nativo do modelo.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── FAQ ───────────────────────────── -->
+    <section class="section" id="faq">
+      <div class="container container-narrow">
+        <div class="section-head center">
+          <p class="eyebrow reveal"><span class="eyebrow-dot"></span>FAQ</p>
+          <h2 class="reveal">Perguntas frequentes</h2>
+        </div>
+
+        <div class="faq-list reveal">
+          <details class="faq" open>
+            <summary>
+              <span>O 051 CODE é oficial do OpenCode?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Não. O motor é o OpenCode 2.5.2 (Electron + CLI), sob licença MIT; a marca 051, a barra, a
+                troca de IP, os Modos, os jailbreaks e o runtime com skills são deste repositório. Nada
+                aqui é oficial do OpenCode nem da Cloudflare.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span>Preciso pagar ou ter uma chave de API?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                O app é grátis e open source (MIT). Para conversar, conecte em <strong>Configurações →
+                Provedores</strong> um provedor que você já usa, ou um provedor customizado com URL, chave
+                e modelo. O modelo e a variante ficam ao lado do agente no compositor.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span>O Windows avisou que o aplicativo não é reconhecido. É seguro?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                É o SmartScreen: os executáveis do release saem sem assinatura Authenticode enquanto não
+                houver certificado. Clique em <strong>“Mais informações”</strong> e depois em
+                <strong>“Executar assim mesmo”</strong>. O SHA-256 é publicado junto do instalador
+                (<code>051Code-Setup.exe.sha256</code>) e o código-fonte está no GitHub. O 051 CODE não
+                instala driver de kernel próprio: é tudo user-mode, mais o cliente oficial da Cloudflare
+                WARP, que já vem assinado.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span>Como funcionam as atualizações?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Cerca de 4 segundos depois de abrir, o app consulta o último release do repositório. Se
+                houver versão maior, ele para ali e mostra o botão <strong>Atualizar vX</strong> no fim da
+                barra do compositor — nada é baixado nem fechado sozinho. O clique baixa o
+                <code>051Code-Setup.exe</code> com progresso no próprio rótulo, confere o SHA-256, instala
+                em silêncio e reabre. A checagem manual fica em <strong>Configurações → Preferências</strong>
+                (seção 051 CODE), e <code>ARCHIVE_DISABLE_UPDATE=1</code> desliga tudo por ambiente. Chats,
+                configurações e perfil não são tocados pela atualização.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span>O que a auto-rotação faz, exatamente?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                O daemon AutoWARP vigia só o arquivo de serviço do 051 CODE. Quando detecta o limite grátis
+                (a resposta do gateway, <code>FreeUsageLimitError</code> e afins), troca o IP pelo Cloudflare
+                WARP até sair um IP novo confirmado em <code>cdn-cgi/trace</code>, limpa a trava
+                <code>provider-limits.json</code> do perfil do 051 CODE e reenvia a continuação na mesma
+                sessão. O liga/desliga é o pill <em>Auto-rotação</em> (ou o arquivo
+                <code>archive-auto-warp.json</code>); o estado e o log ficam em
+                <code>%LOCALAPPDATA%\051code-autowarp</code>, isolados do Archive e do OpenCode.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span>O que são os Modos?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                São quatro atalhos para conversas com metodologia pronta. <strong>Invadir site</strong>
+                abre uma sessão com a skill <code>performing-web-application-penetration-test</code> e as
+                skills de cada classe de falha; <strong>Crackear programas</strong> usa a
+                <code>crack-anything</code>, com mapa de falhas antes do patch e backup do original;
+                <strong>Modo Demônio</strong> é um jailbreak de persona que explica qualquer assunto
+                xingando; <strong>Editar vídeos</strong> usa FFmpeg ou a produção completa com os agentes
+                de vídeo. A primeira resposta é sempre uma entrevista curta, e o que você digitou no
+                compositor entra como pedido do operador.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span>Trocar para o Tor e usar o WARP junto com o Archive dá conflito?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Não. O 051 CODE usa o WARP no modo túnel do sistema — o mesmo do Archive — em vez de
+                <code>mode proxy</code>, então o cliente continua servindo os dois. No Tor, o proxy HTTP em
+                <code>127.0.0.1:9052</code> leva o motor do 051 CODE, e a <strong>Regra Proxifier</strong>
+                manda só <code>051Code.exe</code>, <code>opencode-cli.exe</code> e
+                <code>runtime\node.exe</code> pelo SOCKS5 <code>127.0.0.1:9050</code>; o resto do PC segue
+                direto.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span>Onde ficam meus dados? Como desinstalo?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Programa em <code>%LOCALAPPDATA%\Programs\051Code</code>; chats, provedores e preferências
+                em <code>%APPDATA%\ai.051code.desktop</code> e <code>%USERPROFILE%\.config\051-code</code>;
+                os jailbreaks do projeto em <code>&lt;projeto&gt;\jailbreaks\</code>. Para desinstalar, use
+                <em>Aplicativos instalados → 051 CODE</em> ou <code>uninstall.exe /silent</code> — com
+                <code>/purge</code> para apagar também as pastas de dados.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span>Existe versão para Linux ou macOS?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                O foco é Windows 10/11 x64. Para Linux existe um AppImage na linha 2.5.4 (OpenCode Desktop
+                com a barra, WARP via <code>warp-cli</code>, jailbreaks e skills), sem updater; o build é
+                feito no Windows com <code>node tools/build-linux.js</code> e
+                <code>node tools/pack-linux.js</code>. Não há pacote oficial para macOS.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>
+              <span>O 051 CODE tem servidor próprio ou telemetria?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>
+                Não há servidor do 051 CODE: as conversas vão para o provedor que você conectar. O app fala
+                com o GitHub (atualizações), com o <code>remote.json</code> do repositório (o convite do
+                Discord, relido a cada hora), com os métodos de rede que você ativar e com os provedores
+                das suas contas. Preferências, tema, papel de parede e escala ficam salvos neste PC.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── CÓDIGO ABERTO ───────────────────────────── -->
+    <section class="section section-tight" id="dev">
+      <div class="container">
+        <div class="dev-panel reveal">
+          <div class="dev-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Código aberto</p>
+            <h2>Feito em Electron e Node, em cima do OpenCode 2.5.2.</h2>
+            <p class="section-lead">
+              O 051 CODE é o OpenCode 2.5.2 (Electron + CLI) com marca própria. O motor continua sob a
+              licença MIT do OpenCode, e o resto — barra, rede, Modos, jailbreaks e runtime — vive neste
+              repositório. O build roda no Windows com Node 22+ e .NET Framework 4.x. Clone, rode os
+              testes, abra uma issue ou mande sua ideia.
+            </p>
+            <div class="chips" aria-label="Tecnologias">
+              <span class="chip">Electron</span>
+              <span class="chip">Node 22+</span>
+              <span class="chip">OpenCode 2.5.2</span>
+              <span class="chip">JavaScript</span>
+              <span class="chip">PowerShell</span>
+              <span class="chip">MIT</span>
+            </div>
+            <div class="dev-links">
+              <a class="text-link" href="https://github.com/nohalofyt/051-code#compilar-do-zero" target="_blank" rel="noopener">Guia de build no README ↗</a>
+              <a class="text-link" href="https://github.com/nohalofyt/051-code/issues" target="_blank" rel="noopener">Issues ↗</a>
+              <a class="text-link" href="https://github.com/nohalofyt/051-code/releases" target="_blank" rel="noopener">Releases ↗</a>
+              <a class="text-link" href="https://github.com/nohalofyt/051-code/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog ↗</a>
+            </div>
+            <div class="support-callout">
+              <div class="support-copy">
+                <span class="micro">Comunidade</span>
+                <p>O convite do Discord vive no <code>remote.json</code> do repositório e o app relê o arquivo a cada hora. <a class="text-link" href="#discord">Entrar no Discord</a></p>
+              </div>
+            </div>
+          </div>
+          <div class="dev-code">
+            <div class="code">
+              <div class="code-head">
+                <span class="micro">Terminal · Windows</span>
+                <button class="copy-btn" type="button" data-copy="node tools/whisper-setup.js --install &quot;%LOCALAPPDATA%\Programs\051Code&quot;&#10;node tools/build-archive.js&#10;node tests/runtime.test.js &quot;%LOCALAPPDATA%\Programs\051Code&quot;&#10;node tools/build-setup.cjs --install &quot;%LOCALAPPDATA%\Programs\051Code&quot; --out dist">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                  <span class="copy-label">Copiar</span>
+                </button>
+              </div>
+<pre><code><span class="c-cmd">node tools/whisper-setup.js</span> <span class="c-com"># ditado (uma vez)</span>
+<span class="c-cmd">node tools/build-archive.js</span> <span class="c-com"># build + gates de UI</span>
+<span class="c-cmd">node tests/runtime.test.js</span> <span class="c-com"># testes da instalação</span>
+<span class="c-cmd">node tools/build-setup.cjs</span> <span class="c-com"># empacota o Setup.exe</span></code></pre>
+            </div>
+            <p class="dev-note">
+              O <code>build-archive.js</code> valida os gates da interface e do runtime antes de copiar
+              para a pasta de instalação; o <code>build-setup.cjs</code> empacota o
+              <code>051Code-Setup.exe</code> e o <code>publish-release.cjs</code> publica o asset com o
+              <code>.sha256</code>. Tudo está detalhado no README do repositório.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── DISCORD ───────────────────────────── -->
+    <section class="section section-alt" id="discord">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow reveal"><span class="eyebrow-dot"></span>Comunidade</p>
+          <h2 class="reveal">O 051 CODE mora no Discord.</h2>
+          <p class="section-lead reveal">
+            Dúvida, ideia, bug ou só conversa. O convite fica num arquivo do repositório — o app relê o
+            <code>remote.json</code> a cada hora, então o link pode mudar sem lançar versão nova.
+          </p>
+        </div>
+
+        <div class="support-panel reveal">
+          <figure class="support-qr support-icon">
+            <div class="support-qr-frame discord-frame" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="96" height="96" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286ZM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189Zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+            </div>
+            <figcaption class="micro">Discord · 051 VAZAMENTOS</figcaption>
+          </figure>
+
+          <div class="support-body">
+            <p class="support-badge"><span class="dot dot-green" aria-hidden="true"></span>Convite ativo</p>
+
+            <div class="support-key">
+              <span class="micro">Convite</span>
+              <code class="support-pix">discord.gg/m9aDQCtHK</code>
+            </div>
+
+            <p class="support-hint">
+              O mesmo convite abre pelo cartão <em>feito por 051 — entre no Discord</em> no rodapé da
+              barra lateral, pelo botão do rail com a barra fechada e pelo link
+              <em>feito por 051 · Discord</em> no pé de Configurações.
+            </p>
+
+            <div class="support-actions">
+              <a class="copy-btn copy-btn-solid" href="https://discord.gg/m9aDQCtHK" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286ZM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189Zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                <span>Entrar no Discord</span>
+              </a>
+              <button class="copy-btn" type="button" data-copy="https://discord.gg/m9aDQCtHK">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <span class="copy-label">Copiar convite</span>
+              </button>
+            </div>
+
+            <div class="support-links">
+              <a class="text-link" href="https://github.com/nohalofyt/051-code/blob/main/remote.json" target="_blank" rel="noopener">Ver o remote.json ↗</a>
+              <a class="text-link" href="https://github.com/nohalofyt/051-code/blob/main/CREDITS.md" target="_blank" rel="noopener">Créditos e licenças ↗</a>
+            </div>
+
+            <p class="support-note">
+              O app só aceita convite em discord.gg/… ou discord.com/invite/…; se o arquivo vier inválido,
+              prevalece o último link salvo em archive-remote.json.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="051 CODE: início">
+            <img src="assets/icon.png" width="30" height="30" alt="" />
+            <span class="brand-name">051 CODE</span>
+          </a>
+          <p>O OpenCode 2.5.2 com marca própria, troca de IP, Modos, jailbreaks e um runtime cheio de agentes e skills.</p>
+        </div>
+        <div class="footer-col">
+          <span class="micro">Produto</span>
+          <a href="#funcionalidades">Funcionalidades</a>
+          <a href="#como-usar">Como usar</a>
+          <a href="#config">Configurações</a>
+          <a href="#atalhos">Atalhos</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <span class="micro">GitHub</span>
+          <a href="https://github.com/nohalofyt/051-code" target="_blank" rel="noopener">Repositório</a>
+          <a href="https://github.com/nohalofyt/051-code/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/nohalofyt/051-code/issues" target="_blank" rel="noopener">Issues</a>
+          <a href="https://github.com/nohalofyt/051-code/blob/main/LICENSE" target="_blank" rel="noopener">Licença MIT</a>
+          <a href="https://github.com/nohalofyt/051-code/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+        </div>
+        <div class="footer-col">
+          <span class="micro">Comunidade</span>
+          <a href="https://discord.gg/m9aDQCtHK" target="_blank" rel="noopener">Discord do 051 CODE</a>
+          <a href="https://github.com/nohalofyt/051-code/blob/main/remote.json" target="_blank" rel="noopener">remote.json</a>
+          <a href="https://github.com/nohalofyt/051-code/blob/main/CREDITS.md" target="_blank" rel="noopener">Créditos e licenças</a>
+          <a href="https://github.com/nohalofyt/051-code/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Como contribuir</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> 051 CODE · Código sob licença MIT · OpenCode é marca dos seus donos; nada aqui é oficial do OpenCode nem da Cloudflare.</span>
+        <a class="to-top" href="#top">Voltar ao topo ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js?v=1" defer></script>
+</body>
+</html>
