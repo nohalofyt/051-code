@@ -1,4 +1,4 @@
-# 051 CODE 2.15.1
+# 051 CODE 2.15.2
 
 051 CODE é o OpenCode 2.5.2 (Electron + CLI) com marca própria e alguns extras: interface no skin fiel ao Infinity com logo e wordmark `051 CODE`, troca de IP (Cloudflare WARP, rede Tor, detecção automática de VPN e comando próprio) com auto-rotação no limite grátis, ditado por voz offline, computer-use com visão da tela, agentes automáticos com skills, jailbreaks, Modos (Invadir site e Crackear programas) e a barra clássica da UI 2.5.4 no compositor. O motor é o OpenCode (MIT, `LICENSE`); o resto é este build. Nada aqui é oficial do OpenCode nem da Cloudflare. Comunidade e créditos: **Discord do 051 CODE — https://discord.gg/m9aDQCtHK**.
 

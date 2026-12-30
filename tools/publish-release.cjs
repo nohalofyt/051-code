@@ -5,7 +5,7 @@
 //   3. Confere tamanho e digest sha256 dos assets enviados.
 //   4. Apaga as releases antigas e as tags delas (--keep-old desliga isso).
 //
-// Uso: node tools/publish-release.cjs [--tag v2.15.1] [--repo owner/name]
+// Uso: node tools/publish-release.cjs [--tag v2.15.2] [--repo owner/name]
 //        [--notes tools/release-notes-<tag>.md] [--dist dist] [--keep-old] [--dry-run]
 // Token: GITHUB_TOKEN ou GH_TOKEN. Clássico: escopo repo.
 // Fine-grained: Contents read/write + Releases read/write.
@@ -26,7 +26,7 @@ const flag = name => {
   return value && !value.startsWith('--') ? value : true;
 };
 
-const tag = String(typeof flag('--tag') === 'string' ? flag('--tag') : 'v2.15.1');
+const tag = String(typeof flag('--tag') === 'string' ? flag('--tag') : 'v2.15.2');
 const repo = String(typeof flag('--repo') === 'string' ? flag('--repo') : (process.env.ARCHIVE_RELEASE_REPO || '')).trim();
 if (!repo) { console.error('ERRO: informe --repo dono/repositorio (ou ARCHIVE_RELEASE_REPO) do GitHub que recebe a release.'); process.exit(1); }
 const distDir = path.resolve(typeof flag('--dist') === 'string' ? flag('--dist') : path.join(project, 'dist'));

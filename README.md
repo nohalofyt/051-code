@@ -137,7 +137,7 @@ Para publicar o instalador como asset do release (o `dist/` e o `051Code-Setup.e
 
 ```powershell
 node tools/build-setup.cjs --install "%LOCALAPPDATA%\Programs\051Code" --out dist
-node tools/publish-release.cjs --tag v2.15.1 --repo nohalofyt/051-code
+node tools/publish-release.cjs --tag v2.15.2 --repo nohalofyt/051-code
 ```
 
 O `publish-release.cjs` empurra o `main`, cria ou atualiza a release da tag com o `051Code-Setup.exe` e o `.sha256`, confere tamanho e digest dos assets enviados e remove as releases antigas (e as tags delas) — `--keep-old` mantém as anteriores e `--dry-run` mostra o que faria. As notas saem de `tools/release-notes-<tag>.md`. O arquivo `tools/setup/README-PUBLIC.md` é o README gravado dentro do payload e na pasta pública do instalador.

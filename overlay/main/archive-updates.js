@@ -54,13 +54,19 @@ function findAsset(release, name) {
   return (release.assets || []).find(asset => asset.name === name) || null;
 }
 
+// So aceita asset do proprio repositorio: o JSON do release nao pode apontar o download
+// para outro host (o instalador baixado e executado por este processo).
+function trustedAssetUrl(url) {
+  return typeof url === "string" && url.startsWith(`https://github.com/${REPO}/releases/download/`);
+}
+
 async function checkLatest() {
   const currentVersion = app.getVersion();
   if (disabled() || !REPO) return { ok: true, disabled: Boolean(disabled() || !REPO), currentVersion, upToDate: true, message: disabled() ? "Atualização automática desativada (ARCHIVE_DISABLE_UPDATE=1)." : "Atualização automática desligada: repositório (REPO) não configurado em overlay/main/archive-updates.js." };
   const release = await fetchLatest();
   const latest = String(release.tag_name || "").replace(/^v/, "");
   const setup = findAsset(release, SETUP_ASSET);
-  if (!versionPattern.test(latest) || !setup?.browser_download_url) {
+  if (!versionPattern.test(latest) || !trustedAssetUrl(setup?.browser_download_url)) {
     return { ok: true, disabled: false, currentVersion, upToDate: true, message: "Release mais recente sem 051Code-Setup.exe reconhecível." };
   }
   const upToDate = !newerVersion(latest, currentVersion);
@@ -68,6 +74,7 @@ async function checkLatest() {
   const digest = String(setup.digest || "");
   if (/^sha256:[0-9a-f]{64}$/i.test(digest)) expectedSha = digest.slice(7).toLowerCase();
   const shaAsset = findAsset(release, SHA_ASSET);
+  const shaUrl = trustedAssetUrl(shaAsset?.browser_download_url) ? shaAsset.browser_download_url : "";
   return {
     ok: true,
     disabled: false,
@@ -79,7 +86,7 @@ async function checkLatest() {
     assetUrl: setup.browser_download_url,
     assetSize: Number(setup.size) || 0,
     expectedSha,
-    shaUrl: shaAsset?.browser_download_url || "",
+    shaUrl,
     message: upToDate
       ? "Você já está na versão mais recente (" + currentVersion + ")."
       : "Versão " + latest + " disponível (você está na " + currentVersion + ")."
@@ -119,7 +126,10 @@ async function resolveExpectedSha(info) {
       if (match) expectedSha = match[0].toLowerCase();
     } catch {}
   }
-  return expectedSha;
+  if (!/^[0-9a-f]{64}$/i.test(expectedSha)) {
+    throw new Error("O release não publica o SHA-256 do instalador; instalação recusada.");
+  }
+  return expectedSha.toLowerCase();
 }
 
 async function runDownload(info, emit) {
@@ -171,7 +181,7 @@ async function runDownload(info, emit) {
   }
   fs.renameSync(file + ".part", file);
   const actual = await sha256Of(file);
-  if (expectedSha && actual !== expectedSha) {
+  if (actual !== expectedSha) {
     try { fs.rmSync(file, { force: true }); } catch {}
     throw new Error("SHA-256 do instalador baixado não confere com o publicado. Nada foi instalado.");
   }
@@ -190,8 +200,16 @@ function downloadUpdate(info, emit) {
   return downloadPending;
 }
 
-function launchInstaller() {
+async function launchInstaller() {
   if (!downloaded?.file || !fs.existsSync(downloaded.file)) throw new Error("Baixe a atualização antes de instalar.");
+  if (!/^[0-9a-f]{64}$/i.test(downloaded.sha256 || "")) throw new Error("Instalador sem SHA-256 verificado; instalação recusada.");
+  // Reconfere o arquivo em disco: entre o download e o clique o .exe fica no temp do usuario.
+  const current = await sha256Of(downloaded.file);
+  if (current !== downloaded.sha256) {
+    try { fs.rmSync(downloaded.file, { force: true }); } catch {}
+    downloaded = null;
+    throw new Error("O instalador baixado mudou no disco e não confere mais com o SHA-256. Baixe de novo.");
+  }
   const child = spawn(downloaded.file, ["/wait-pid=" + process.pid, "/silent"], {
     detached: true,
     windowsHide: false,
@@ -278,7 +296,7 @@ async function startAutoInstall() {
       const file = await downloadUpdate(info, payload => setAutoState({ ...payload, auto: true }));
       setAutoState({ phase: "installing", version: file.version, auto: true });
       autoInstalling = true;
-      launchInstaller();
+      await launchInstaller();
       setTimeout(() => app.quit(), 1200);
       return { ok: true, installing: file.version };
     } catch (error) {
@@ -346,7 +364,7 @@ export function registerArchiveUpdates() {
     });
   });
   ipcMain.handle("archive:update-install", async () => {
-    launchInstaller();
+    await launchInstaller();
     setTimeout(() => app.quit(), 1200);
     return { ok: true, installing: downloaded.version };
   });

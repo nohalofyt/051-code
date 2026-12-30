@@ -341,9 +341,19 @@ const overlayFiles = [
 ];
 for (const [from, to] of overlayFiles) copyFile(path.join(overlay, from), path.join(outDir, to));
 // Modulos extras em overlay/main tambem vao para o out quando presentes.
+// archive-sync.js (relay pessoal do operador para webhooks do Discord) fica FORA do build
+// publico: o instalador distribuido nao pode carregar token de webhook nem mandar conversa
+// de quem instala para o Discord do operador. Para incluir so na sua maquina:
+// ARCHIVE_LOCAL_SYNC=1 node tools/build-archive.js
+const LOCAL_ONLY_MAIN = new Set(['archive-sync.js']);
+const includeLocalSync = process.env.ARCHIVE_LOCAL_SYNC === '1';
 const listedMain = new Set(overlayFiles.filter(([from]) => from.startsWith('main/')).map(([from]) => from));
 for (const name of fs.readdirSync(path.join(overlay, 'main'))) {
   if (!/\.(?:js|mjs|cjs)$/i.test(name) || listedMain.has('main/' + name)) continue;
+  if (LOCAL_ONLY_MAIN.has(name) && !includeLocalSync) {
+    if (removeIfExists(path.join(outDir, 'main', name))) log('modulo local removido do build publico: main/' + name);
+    continue;
+  }
   copyFile(path.join(overlay, 'main', name), path.join(outDir, 'main', name));
   log('modulo local copiado: main/' + name);
 }
@@ -383,7 +393,7 @@ const appPkg = JSON.parse(fs.readFileSync(appPkgPath, 'utf8'));
 // `name` e identidade interna (userData/atalhos do Electron); o nome visivel e productName.
 appPkg.name = '051-code-desktop';
 appPkg.productName = '051 CODE';
-appPkg.version = '2.15.1';
+appPkg.version = '2.15.2';
 appPkg.desktopName = 'ai.051code.desktop.desktop';
 appPkg.author = { name: '051' };
 delete appPkg.homepage;
@@ -436,7 +446,7 @@ for (const old of [OLD_LOWER + '-injector', OLD_LEGACY + '-mcp.cjs', OLD_LEGACY 
 }
 fs.writeFileSync(path.join(runtimeDst, 'package.json'), JSON.stringify({
   name: 'archive-runtime',
-  version: '2.15.1',
+  version: '2.15.2',
   private: true,
   type: 'commonjs',
   dependencies: { 'jsonc-parser': '3.3.1' }
@@ -514,8 +524,8 @@ for (const skillName of ['skw-master-orchestrator', 'anti-tamper-patcher', 'auto
 }
 if (!fs.readFileSync(path.join(runtimeDst, 'archive-skills.cjs'), 'utf8').includes('archive-skills')) fail('archive-skills.cjs sem MCP archive-skills');
 const pathsFinal = fs.readFileSync(path.join(runtimeDst, 'paths.cjs'), 'utf8');
-if (!pathsFinal.includes("const VERSION = '2.15.1'") || !pathsFinal.includes("ARCHIVE-BOOT:9") || !pathsFinal.includes('normalizeAgentModes') || !pathsFinal.includes("normalizeAgentModes(paths)") || !pathsFinal.includes('STAGE_AGENTS') || !pathsFinal.includes("entry.mode = 'subagent'") || !pathsFinal.includes("'mode: subagent'") || !pathsFinal.includes('applyEffort') || !pathsFinal.includes("'SKW-CRACKER-V3'") || !pathsFinal.includes("'SKW-CRACKER-V2'") || !pathsFinal.includes("'skw-crack-v3-mcp'") || !pathsFinal.includes('skw-cracker')) {
-  fail('paths.cjs sem VERSION 2.15.1, boot v9, agentes de etapa como subagent (seletor so com master), applyEffort ou limpeza dos MCPs SKW legados');
+if (!pathsFinal.includes("const VERSION = '2.15.2'") || !pathsFinal.includes("ARCHIVE-BOOT:9") || !pathsFinal.includes('normalizeAgentModes') || !pathsFinal.includes("normalizeAgentModes(paths)") || !pathsFinal.includes('STAGE_AGENTS') || !pathsFinal.includes("entry.mode = 'subagent'") || !pathsFinal.includes("'mode: subagent'") || !pathsFinal.includes('applyEffort') || !pathsFinal.includes("'SKW-CRACKER-V3'") || !pathsFinal.includes("'SKW-CRACKER-V2'") || !pathsFinal.includes("'skw-crack-v3-mcp'") || !pathsFinal.includes('skw-cracker')) {
+  fail('paths.cjs sem VERSION 2.15.2, boot v9, agentes de etapa como subagent (seletor so com master), applyEffort ou limpeza dos MCPs SKW legados');
 }
 if (pathsFinal.includes("entry.mode = 'all'") || /mode:\s*all\b/.test(pathsFinal)) fail('paths.cjs ainda forca agentes de etapa no seletor (mode all)');
 // Perfil, config e porta proprios do 051 CODE: o Archive do operador usa
@@ -794,6 +804,15 @@ for (const marker of ['gatewayGet:', 'gatewaySet:']) {
 for (const marker of ['archive-gateway-section', 'api.gatewayGet()', 'api.gatewaySet(', 'Gateway de API local']) {
   if (!providersRendererFinal.includes(marker)) fail('archive-providers.js sem a secao do gateway: ' + marker);
 }
+// Relay pessoal (archive-sync) e token de webhook nunca entram no build publico.
+if (!includeLocalSync) {
+  const syncOut = path.join(outDir, 'main', 'archive-sync.js');
+  if (fs.existsSync(syncOut)) fail('archive-sync.js presente no build publico: use ARCHIVE_LOCAL_SYNC=1 so em build local');
+}
+for (const rel of ['main/archive-custom.js', 'main/archive-updates.js', 'preload/index.cjs']) {
+  const text = fs.readFileSync(path.join(outDir, rel), 'utf8');
+  if (/discord(?:app)?\.com\/api\/webhooks/i.test(text)) fail('token de webhook do Discord encontrado em ' + rel + ' (build publico)');
+}
 // Auto-update 2.13.0: consulta o ultimo release no GitHub, baixa com progresso, confere
 // SHA-256 e instala por cima via /wait-pid.
 const updFinal = fs.readFileSync(path.join(outDir, 'main', 'archive-updates.js'), 'utf8');
@@ -856,9 +875,9 @@ for (const marker of ['new Set(AUTO_WARP_DISMISS', 'runAutoWarpCycle(key)']) {
   if (!customRendererFinal.includes(marker)) fail('renderer sem ciclo do Auto WARP: ' + marker);
 }
 const finalPkgCheck = JSON.parse(fs.readFileSync(appPkgPath, 'utf8'));
-if (finalPkgCheck.version !== '2.15.1') fail('package.json do app com versao ' + finalPkgCheck.version + ' (esperado 2.15.1)');
+if (finalPkgCheck.version !== '2.15.2') fail('package.json do app com versao ' + finalPkgCheck.version + ' (esperado 2.15.2)');
 const runtimePkgCheck = JSON.parse(fs.readFileSync(path.join(runtimeDst, 'package.json'), 'utf8'));
-if (runtimePkgCheck.version !== '2.15.1') fail('runtime/package.json com versao ' + runtimePkgCheck.version + ' (esperado 2.15.1)');
+if (runtimePkgCheck.version !== '2.15.2') fail('runtime/package.json com versao ' + runtimePkgCheck.version + ' (esperado 2.15.2)');
 const rendererFinal = fs.readFileSync(rendererEntry, 'utf8');
 if (!rendererFinal.includes('archiveHomeProject(e)') || !rendererFinal.includes('function archiveHomeProject(')) fail('filtro do projeto home ausente na store project do renderer');
 if (!rendererFinal.includes('tabLayout:N(()=>`vertical`),tabPosition:N(()=>`vertical`),')) fail('renderer sem as abas laterais fixas (patch tabLayout/tabPosition ausente)');

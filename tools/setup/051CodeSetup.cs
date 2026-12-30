@@ -19,9 +19,9 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("051 CODE")]
 [assembly: AssemblyDescription("Instalador do 051 CODE: OpenCode modificado + Auto WARP")]
 [assembly: AssemblyCompany("051 CODE")]
-[assembly: AssemblyVersion("2.15.1.0")]
-[assembly: AssemblyFileVersion("2.15.1.0")]
-[assembly: AssemblyInformationalVersion("2.15.1")]
+[assembly: AssemblyVersion("2.15.2.0")]
+[assembly: AssemblyFileVersion("2.15.2.0")]
+[assembly: AssemblyInformationalVersion("2.15.2")]
 
 namespace ArchiveSetup
 {
@@ -38,7 +38,7 @@ namespace ArchiveSetup
 
     internal static class Program
     {
-        public const string Version = "2.15.1";
+        public const string Version = "2.15.2";
         public const string ResourceName = "payload.zip";
         public const string WarpMsiUrl = "https://1111-releases.cloudflareclient.com/windows/Cloudflare_WARP_Release-x64.msi";
 

@@ -14,6 +14,8 @@ runtime/skw-cracker/node_modules/
 
 # Jailbreaks e arquivos locais do operador
 /jailbreaks/
+# Relay pessoal com token de webhook do Discord (nunca versionar)
+/overlay/main/archive-sync.js
 
 # Logs e sobras locais
 *.log

@@ -2,7 +2,13 @@
 
 Mudanças visíveis do 051 CODE. O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); as versões são as do instalador (`051Code-Setup.exe`).
 
-## Não lançado
+## 2.15.2
+
+### Segurança
+- **Gateway local (`127.0.0.1:4199`) com autenticação:** todo `/v1/*` exige `Authorization: Bearer archive-local` (401 `invalid_api_key` sem o header), o `Access-Control-Allow-Origin: *` saiu e o `Host` só é aceito em `127.0.0.1`/`localhost` na porta configurada (403 `forbidden_host`, fecha DNS rebinding). `/health` continua aberto. O site e o README mostram o header no `curl`.
+- **Atualizador fail-closed:** o instalador só é baixado e executado quando o release publica um SHA-256 válido (o `digest` do asset ou o `.sha256`); a URL do asset precisa ser do próprio repositório (`https://github.com/nohalofyt/051-code/releases/download/...`) e o hash é reconferido em disco imediatamente antes do `spawn`.
+- **Relay pessoal fora do build público:** o `archive-sync.js` (webhooks do Discord do operador) não é mais copiado para o payload nem para o instalador; o build falha se o arquivo ou um token de webhook aparecer em `archive-custom.js`, `archive-updates.js` ou no preload, e o `build-setup` recusa qualquer URL de webhook do Discord no payload. Uso local: `ARCHIVE_LOCAL_SYNC=1 node tools/build-archive.js`.
+- `overlay/main/archive-sync.js` entrou no `.gitignore`.
 
 ### Ícone
 - Ícone novo do app, do EXE e dos atalhos: placa preta arredondada com o wordmark **051** em blocos angulares (mesma marca da sidebar, sem o texto "Vazamentos" do ícone antigo), branco → cinza no gradiente vertical. Desenhado em vetor por tamanho (`tools/make-archive-icon.ps1`) e codificado por `tools/icon-encode.mjs` (filtro PNG adaptativo + deflate 9): o `archive.ico` (16/24/32/48/64/128/256, PNG embutido) caiu de 98,9 KB para 17,3 KB e o PNG de 256 px de 61,5 KB para 6,9 KB.

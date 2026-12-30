@@ -138,6 +138,25 @@ function modelCreated(model, fallback) {
   return Number.isFinite(parsed) ? Math.floor(parsed / 1000) : fallback;
 }
 
+// A chave publica fica no status do painel; aqui so vale o segredo por header. Sem isso
+// qualquer site aberto no navegador poderia chamar o gateway por 127.0.0.1 (CORS).
+function authorized(req) {
+  const header = String(req.headers?.authorization || '');
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token || token.length !== API_KEY.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(token), Buffer.from(API_KEY));
+}
+
+// Host fora de loopback = DNS rebinding (site externo apontando para 127.0.0.1).
+function hostAllowed(req, port) {
+  const host = String(req.headers?.host || '').trim().toLowerCase();
+  if (!host) return false;
+  const match = host.match(/^(127\.0\.0\.1|localhost)(?::(\d{1,5}))?$/);
+  if (!match) return false;
+  if (match[2] && Number(match[2]) !== port) return false;
+  return true;
+}
+
 function sendJson(res, status, payload) {
   const raw = JSON.stringify(payload);
   try {
@@ -385,10 +404,11 @@ function createGateway(options) {
   }
 
   function handle(req, res) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Cache-Control', 'no-store');
+    if (!hostAllowed(req, config.port)) {
+      sendError(res, new GatewayError(403, 'invalid_request_error', 'forbidden_host', 'Host não permitido: use 127.0.0.1 ou localhost.'));
+      return;
+    }
     const method = String(req.method || 'GET').toUpperCase();
     let route = '/';
     try {
@@ -399,11 +419,15 @@ function createGateway(options) {
       return;
     }
     if (method === 'OPTIONS') {
-      try { res.writeHead(204); res.end(); } catch {}
+      try { res.writeHead(204, { Allow: 'GET, POST, OPTIONS' }); res.end(); } catch {}
       return;
     }
     if (method === 'GET' && (route === '/' || route === '/health')) {
       sendJson(res, 200, { ok: true, service: 'archive-local-gateway', api: 'openai', baseURL: 'http://127.0.0.1:' + config.port + '/v1' });
+      return;
+    }
+    if (!authorized(req)) {
+      sendError(res, new GatewayError(401, 'invalid_request_error', 'invalid_api_key', 'Informe o header Authorization: Bearer ' + API_KEY + '.'));
       return;
     }
     let work = null;

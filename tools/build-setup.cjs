@@ -339,7 +339,7 @@ async function main() {
     const leaked = walk(stage).map(f => path.basename(f)).find(name => forbiddenFiles.includes(name.toLowerCase()) || forbiddenRe.test(name));
     if (leaked) fail('arquivo de perfil/dados pessoais no payload: ' + leaked);
     // Segredos em texto: tokens de credencial, headers do provedor, bearer longo.
-    const secretRe = /X-DeepAI-Code|cred_[a-z0-9]{20,}|Bearer [A-Za-z0-9._-]{30,}|sk-[A-Za-z0-9]{30,}|"(access|refresh)"\s*:\s*"[A-Za-z0-9._-]{20,}"/;
+    const secretRe = /X-DeepAI-Code|cred_[a-z0-9]{20,}|Bearer [A-Za-z0-9._-]{30,}|sk-[A-Za-z0-9]{30,}|"(access|refresh)"\s*:\s*"[A-Za-z0-9._-]{20,}"|https:\/\/discord(?:app)?\.com\/api\/webhooks\/\d{10,}\/[\w-]{20,}/;
     const textExt = /\.(?:cjs|js|mjs|ps1|json|md|txt|html|css|bat|cmd|vbs)$/i;
     for (const file of walk(stage)) {
       const rel = path.relative(stage, file);
