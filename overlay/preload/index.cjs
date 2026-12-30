@@ -60,6 +60,8 @@ const archiveApi={
   updateDownload:()=>e.ipcRenderer.invoke('archive:update-download'),
   updateInstall:()=>e.ipcRenderer.invoke('archive:update-install'),
   onUpdateProgress:callback=>{const listener=(_event,value)=>callback(value);e.ipcRenderer.on('archive:update-progress',listener);return()=>e.ipcRenderer.removeListener('archive:update-progress',listener)},
+  remoteConfigGet:()=>e.ipcRenderer.invoke('archive:remote-config'),
+  onRemoteConfig:callback=>{const listener=(_event,value)=>callback(value);e.ipcRenderer.on('archive:remote-config',listener);return()=>e.ipcRenderer.removeListener('archive:remote-config',listener)},
   appVersion:()=>e.ipcRenderer.invoke('archive:app-version')
 };
 e.contextBridge.exposeInMainWorld('archive',archiveApi);

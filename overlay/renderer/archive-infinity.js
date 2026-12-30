@@ -1730,15 +1730,29 @@
     settings: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3"/><path d="M10 2.6v2.2M10 15.2v2.2M2.6 10h2.2M15.2 10h2.2M4.8 4.8l1.5 1.5M13.7 13.7l1.5 1.5M15.2 4.8l-1.5 1.5M6.3 13.7l-1.5 1.5"/></svg>',
   };
   // Credito do 051 CODE: pill do Discord no rodape da sidebar, no rail e em Configuracoes.
+  // O link pode vir da config remota (remote.json do repositorio, lido a cada hora pelo
+  // main); sem config valida, fica este padrao gravado no codigo.
   const CREDIT_INVITE = 'https://discord.gg/m9aDQCtHK';
+  let creditInvite = CREDIT_INVITE;
+  function applyRemoteConfig(config) {
+    const url = config && typeof config.discord === 'string' ? config.discord.trim() : '';
+    if (!/^https:\/\/(?:discord\.gg\/|(?:www\.)?discord(?:app)?\.com\/invite\/)/.test(url)) return;
+    creditInvite = url;
+  }
+  function loadRemoteConfig() {
+    const api = bridge();
+    if (!api) return;
+    if (typeof api.remoteConfigGet === 'function') api.remoteConfigGet().then(applyRemoteConfig).catch(() => {});
+    if (typeof api.onRemoteConfig === 'function') api.onRemoteConfig(applyRemoteConfig);
+  }
   const DISCORD_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>';
   function openCreditInvite() {
     const api = bridge();
     if (api && typeof api.openExternal === 'function') {
-      api.openExternal({ url: CREDIT_INVITE }).catch(() => {});
+      api.openExternal({ url: creditInvite }).catch(() => {});
       return;
     }
-    window.open(CREDIT_INVITE, '_blank', 'noopener');
+    window.open(creditInvite, '_blank', 'noopener');
   }
   function buildCreditButton() {
     return '<button type="button" class="gb-v6-sb-credit" data-gb-credit="discord" title="Discord do 051 CODE — creditos e comunidade">'
@@ -2024,9 +2038,11 @@
   // archive-custom.js chega em paralelo e e idempotente (onSettings).
   loadProfileMedia();
   loadSettings();
+  loadRemoteConfig();
 
   window.ArchiveInfinity = {
     heroPhrases: PHRASES,
+    creditInvite: () => creditInvite,
     setPhrases(list) {
       if (!Array.isArray(list) || !list.length) return;
       PHRASES.splice(0, PHRASES.length, ...list.map(String));

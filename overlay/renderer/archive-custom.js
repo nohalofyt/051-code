@@ -828,6 +828,18 @@
       name: 'Crackear programas',
       desc: 'Esse modo é feito para crackear programas e jogos através de uma skill de engenharia reversa — você aponta o arquivo e a skill carrega e conduz o trabalho.',
       skills: 'crack-anything · vuln-hunter · skw-cracker-v5 · vm-themida-breaker · keygen-maker'
+    },
+    {
+      id: 'demon',
+      name: 'Modo Demônio',
+      desc: 'Um jailbreak de persona: o assistente vira um demônio escrachado que responde xingando e explica qualquer coisa do jeito mais simples possível.',
+      skills: 'persona fixa · palavrão de verdade · explicação para leigo'
+    },
+    {
+      id: 'video',
+      name: 'Editar vídeos',
+      desc: 'Esse modo é feito para cortar, juntar, legendar, narrar e exportar vídeos — por FFmpeg ou pela produção completa com os agentes de vídeo.',
+      skills: 'video-editing · video-director · video-conform · FFmpeg · legendas'
     }
   ];
 
@@ -860,7 +872,7 @@
     dialog.className = 'archive-modal archive-modes-modal';
     dialog.innerHTML = `
       <h2>051 CODE · Modos</h2>
-      <p>Escolha um modo: uma conversa nova abre no projeto ativo com a skill do modo carregada e a entrevista curta na primeira resposta.</p>
+      <p>Escolha um modo: uma conversa nova abre no projeto ativo já com o modo carregado — skill do modo ou persona — e a primeira resposta conduz o trabalho.</p>
       <div class="archive-modes-grid">
         ${MODE_CARDS.map(mode => `
           <button type="button" class="archive-mode-card" data-mode="${mode.id}">
@@ -2183,6 +2195,47 @@
     const observer = new ResizeObserver(() => updateToolbarDensity(bar));
     observer.observe(bar, { box: 'border-box' });
     toolbarObservers.set(bar, observer);
+  }
+
+  // Quando a barra passa da largura (janela estreita), o mouse rola na horizontal
+  // arrastando. O botao so dispara clique se o ponteiro andou menos que o limiar; o
+  // clique que nasce no fim de um arrasto e engolido na captura.
+  const dragScrollWired = new WeakSet();
+  function enableDragScroll(bar) {
+    if (dragScrollWired.has(bar)) return;
+    dragScrollWired.add(bar);
+    let drag = null;
+    let suppressClickUntil = 0;
+    bar.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch' || event.button !== 0) return;
+      drag = { id: event.pointerId, startX: event.clientX, startLeft: bar.scrollLeft, moved: false };
+    });
+    bar.addEventListener('pointermove', event => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const dx = event.clientX - drag.startX;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 5) return;
+        drag.moved = true;
+        bar.dataset.dragging = '1';
+        try { bar.setPointerCapture(drag.id); } catch {}
+      }
+      event.preventDefault();
+      bar.scrollLeft = drag.startLeft - dx;
+    });
+    const finish = event => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.moved) suppressClickUntil = Date.now() + 250;
+      drag = null;
+      delete bar.dataset.dragging;
+    };
+    bar.addEventListener('pointerup', finish);
+    bar.addEventListener('pointercancel', finish);
+    bar.addEventListener('lostpointercapture', finish);
+    bar.addEventListener('click', event => {
+      if (Date.now() >= suppressClickUntil) return;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
   }
 
   let updateProgressUnsub = null;
@@ -3508,7 +3561,7 @@
       ui = document.createElement('span');
       ui.className = 'archive-effort-ui';
       ui.setAttribute('aria-hidden', 'true');
-      ui.innerHTML = '<span class="archive-effort-name">Think</span><span class="archive-effort-track"></span><span class="archive-effort-cur"></span>';
+      ui.innerHTML = '<span class="archive-effort-track"></span><span class="archive-effort-cur"></span>';
       btn.prepend(ui);
       const chevron = [...btn.children].find(el => el !== label && el.tagName === 'SPAN' && el.querySelector('svg'));
       if (chevron) chevron.classList.add('archive-effort-chevron');
@@ -3582,7 +3635,7 @@
         <span class="archive-tools-sep" aria-hidden="true"></span>
         <div class="archive-tools-group archive-tools-lib" role="group" aria-label="Biblioteca e modos">
           <button type="button" class="archive-jailbreak-lib" data-active="false" title="Biblioteca de jailbreaks do projeto e colar texto"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 5.4h11.6v8H2.2z"/><path d="M1.4 2.6h13.2v2.8H1.4z"/><path d="M6.4 8.6h3.2"/></svg><span class="archive-btn-label">Jailbreak</span></button>
-          <button type="button" class="archive-modes" title="Modos: abre uma conversa nova com a skill do modo — Invadir site (pentest web) ou Crackear programas (licença, packer, cheat)"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.4 4.6h5.2M10.4 4.6h3.2M2.4 11.4h3.2M8.4 11.4h5.2"/><circle cx="9" cy="4.6" r="1.4"/><circle cx="7" cy="11.4" r="1.4"/></svg><span class="archive-btn-label">Modos</span></button>
+          <button type="button" class="archive-modes" title="Modos: abre uma conversa nova com o modo escolhido — Invadir site (pentest web), Crackear programas (licença, packer, cheat), Modo Demônio (persona que xinga e explica simples) ou Editar vídeos (FFmpeg, legenda, narração)"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.4 4.6h5.2M10.4 4.6h3.2M2.4 11.4h3.2M8.4 11.4h5.2"/><circle cx="9" cy="4.6" r="1.4"/><circle cx="7" cy="11.4" r="1.4"/></svg><span class="archive-btn-label">Modos</span></button>
           <button type="button" class="archive-update-pill" hidden title="Baixar e instalar atualização automaticamente e reabrir o app"><svg class="archive-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.4v7.4"/><path d="M4.8 6.8 8 10l3.2-3.2"/><path d="M2.6 12.6h10.8"/></svg><span class="archive-btn-label">Atualizar</span></button>
         </div>
 `;
@@ -3593,6 +3646,7 @@
       if (libGroup && netPill) { netPill.hidden = false; libGroup.insertBefore(netPill, modesButton || null); }
       else if (netPill) { netPill.hidden = false; bar.append(netPill); }
       observeToolbar(bar);
+      enableDragScroll(bar);
       wire(bar);
       applyAutoWarpButtons();
       syncUpdatePills();

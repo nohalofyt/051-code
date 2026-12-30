@@ -4,10 +4,22 @@ Mudanças visíveis do 051 CODE. O formato segue [Keep a Changelog](https://keep
 
 ## Não lançado
 
+### Ícone
+- Ícone novo do app, do EXE e dos atalhos: placa preta arredondada com o wordmark **051** em blocos angulares (mesma marca da sidebar, sem o texto "Vazamentos" do ícone antigo), branco → cinza no gradiente vertical. Desenhado em vetor por tamanho (`tools/make-archive-icon.ps1`) e codificado por `tools/icon-encode.mjs` (filtro PNG adaptativo + deflate 9): o `archive.ico` (16/24/32/48/64/128/256, PNG embutido) caiu de 98,9 KB para 17,3 KB e o PNG de 256 px de 61,5 KB para 6,9 KB.
+
+### Config remota (Discord)
+- A cada 1 hora com o app aberto, o 051 CODE busca `remote.json` no repositório (`https://raw.githubusercontent.com/nohalofyt/051-code/main/remote.json`) e usa o campo `discord` como convite do botão **entre no Discord** da sidebar — dá para trocar o link sem lançar versão nova. Há um slot para um segundo repositório de reserva em `REMOTE_CONFIG_URLS`.
+- Só aceita convite `discord.gg/…` ou `discord.com/invite/…`; se a rede falhar ou o arquivo vier inválido, prevalece o último link válido salvo em `archive-remote.json` (ou o padrão do código).
+
+### Modos
+- Novos modos em **Modos**, na barra do compositor: **Modo Demônio** (jailbreak de persona — responde xingando e explica qualquer assunto do jeito mais simples possível) e **Editar vídeos** (corte, junção, legenda, narração e exportação com FFmpeg ou pela produção completa de vídeo).
+- O cartão do modo abre uma conversa nova no projeto ativo já com o modo carregado (`archive:mode` aceita `site`, `crack`, `demon` e `video`).
+
 ### Variante da sessão
-- O seletor de variante do modelo (antigo `max ⌄` / `default` escondido até o hover) virou um pill **Think •• Máximo**: `Think` à esquerda, medidor de segmentos (lime nos níveis abaixo, bolinha branca no atual) e o nome da variante em português à direita (`Padrão`, `Baixo`, `Médio`, `Alto`, `Máximo`). O clique abre o mesmo menu nativo; os níveis são lidos do próprio menu de cada modelo.
+- O seletor de variante do modelo (antigo `max ⌄` / `default` escondido até o hover) virou um pill com o medidor de segmentos (lime nos níveis abaixo, bolinha branca no atual) e o nome da variante em português à direita (`Padrão`, `Baixo`, `Médio`, `Alto`, `Máximo`). O clique abre o mesmo menu nativo; os níveis são lidos do próprio menu de cada modelo.
 
 ### Barra do compositor
+- A barra rola na horizontal arrastando com o mouse quando o conteúdo passa da largura (cursor `grab`/`grabbing`, clique curto continua clicando).
 - Barra redesenhada em uma linha, com grupos: rede (`WARP ON`, `Rotacionar IP`, `Auto-rotação`, `Internet normal`), prompt (`Criar Jailbreak`, `Melhorar`, `Desfazer`) e biblioteca (`Jailbreak`, `Rede WARP`, `Modos`, `Atualizar vX`).
 - Todos os botões viraram pills com ícone SVG de 13 px e rótulo; verde = ligado (`Internet normal`, `Jailbreak`), âmbar = automático (`Auto-rotação`), branco discreto = `Criar Jailbreak`, branco sólido = `Atualizar vX`.
 - O pill de rede dentro da barra virou o botão `Rede WARP`, que abre o mesmo painel de métodos (WARP, Tor, VPN, comando próprio).
