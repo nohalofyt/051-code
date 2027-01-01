@@ -448,6 +448,45 @@ const torRotatePromise = (async () => {
     && stopped.Mode === 'system' && fakeChild.killed === true;
 })();
 
+// Tor: deteccao do tor.exe. O Desktop/Downloads vem do User Shell Folders (HKCU) porque o
+// OneDrive redireciona essas pastas e o Tor Browser instalado fica no caminho real.
+const torCandidateAt = root => path.join(root, 'Tor Browser', 'Browser', 'TorBrowser', 'Tor', 'tor.exe');
+checks.torCandidatesShellFolders = (() => {
+  if (process.platform !== 'win32') return true;
+  const { torCandidates } = require(path.join(runtime, 'tor.cjs'));
+  const desktop = path.join(tmp, 'Shell Desktop');
+  const downloads = path.join(tmp, 'Shell Downloads');
+  const list = torCandidates({}, { desktop, downloads });
+  return list.includes(torCandidateAt(desktop)) && list.includes(torCandidateAt(downloads))
+    && list.includes(path.join(desktop, 'Tor Browser', 'Browser', 'firefox.exe'))
+    && new Set(list).size === list.length;
+})();
+checks.torCandidatesOneDrive = (() => {
+  if (process.platform !== 'win32') return true;
+  const { torCandidates } = require(path.join(runtime, 'tor.cjs'));
+  const list = torCandidates({}, {});
+  const home = os.homedir();
+  return list.includes(torCandidateAt(path.join(home, 'OneDrive', 'Desktop')))
+    && list.includes(torCandidateAt(path.join(home, 'OneDrive', 'Downloads')));
+})();
+checks.torCandidatesRegistry = (() => {
+  if (process.platform !== 'win32') return true;
+  const { torCandidates } = require(path.join(runtime, 'tor.cjs'));
+  const query = spawnSync('reg.exe', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders'], { encoding: 'utf8', windowsHide: true, timeout: 4000 });
+  if (query.status !== 0) return true;
+  const values = {};
+  for (const line of String(query.stdout || '').split(/\r?\n/)) {
+    const match = line.match(/^\s*(.+?)\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/);
+    if (!match) continue;
+    const key = match[1].trim().toLowerCase();
+    if (key === 'desktop') values.desktop = match[2].replace(/%([^%]+)%/g, (whole, name) => process.env[name] ?? whole);
+    if (key === '{374de290-123f-4565-9164-39c4925e467b}') values.downloads = match[2].replace(/%([^%]+)%/g, (whole, name) => process.env[name] ?? whole);
+  }
+  const list = torCandidates({});
+  return (!values.desktop || list.includes(torCandidateAt(values.desktop)))
+    && (!values.downloads || list.includes(torCandidateAt(values.downloads)));
+})();
+
 // Esforco: applyEffort grava/remove o variant do master no opencode.json do perfil.
 checks.effortVariant = (() => {
   const { applyEffort } = require(path.join(runtime, 'paths.cjs'));
