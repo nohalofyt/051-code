@@ -8,7 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const net = require('node:net');
 const crypto = require('node:crypto');
-const { spawn, execFile } = require('node:child_process');
+const { spawn, execFile, execFileSync } = require('node:child_process');
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const TOR_CHECK_URL = 'https://check.torproject.org/api/ip';
@@ -44,7 +44,33 @@ function derivedTorPaths(candidate) {
   return [];
 }
 
-function torCandidates(settings = {}) {
+// Desktop/Downloads podem estar redirecionados para o OneDrive: %USERPROFILE%\Desktop some e o
+// Tor Browser instalado pelo instalador fica no caminho real. Le o User Shell Folders (HKCU) e
+// expande as variaveis (%USERPROFILE%, %OneDrive% etc.) antes de usar.
+let shellFoldersCache = null;
+function windowsShellFolders() {
+  if (shellFoldersCache) return shellFoldersCache;
+  const folders = {};
+  try {
+    const out = execFileSync('reg.exe', [
+      'query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders'
+    ], { encoding: 'utf8', windowsHide: true, timeout: 4000, maxBuffer: 128000 });
+    for (const line of String(out || '').split(/\r?\n/)) {
+      const match = line.match(/^\s*(.+?)\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/);
+      if (!match) continue;
+      const key = match[1].trim().toLowerCase();
+      if (key !== 'desktop' && key !== '{374de290-123f-4565-9164-39c4925e467b}') continue;
+      const value = match[2].replace(/%([^%]+)%/g, (whole, name) => process.env[name] ?? whole);
+      folders[key === 'desktop' ? 'desktop' : 'downloads'] = value;
+    }
+  } catch {}
+  shellFoldersCache = folders;
+  return folders;
+}
+
+// `folders` existe para o teste injetar o Desktop/Downloads do registro sem depender do
+// que esta configurado na maquina que roda a suite.
+function torCandidates(settings = {}, folders = windowsShellFolders()) {
   const home = os.homedir();
   const local = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
   const win = process.platform === 'win32';
@@ -60,13 +86,25 @@ function torCandidates(settings = {}) {
     candidates.push(item);
   }
   if (win) {
+    const shellFolders = folders && typeof folders === 'object' ? folders : {};
+    const oneDriveBases = [
+      process.env.OneDrive, process.env.OneDriveConsumer, process.env.OneDriveCommercial,
+      path.join(home, 'OneDrive')
+    ].filter(Boolean);
     const roots = [
       path.join(local, 'Tor Browser'),
       path.join(home, 'Desktop', 'Tor Browser'),
       path.join(home, 'Downloads', 'Tor Browser'),
+      shellFolders.desktop ? path.join(shellFolders.desktop, 'Tor Browser') : '',
+      shellFolders.downloads ? path.join(shellFolders.downloads, 'Tor Browser') : '',
+      ...oneDriveBases.flatMap(base => [
+        path.join(base, 'Desktop', 'Tor Browser'),
+        path.join(base, 'Downloads', 'Tor Browser')
+      ]),
+      path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Desktop', 'Tor Browser'),
       path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Tor Browser'),
       path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Tor Browser')
-    ];
+    ].filter(Boolean);
     for (const root of roots) {
       candidates.push(path.join(root, 'Browser', 'TorBrowser', 'Tor', 'tor.exe'));
       candidates.push(path.join(root, 'Browser', 'TorBrowser', 'Tor', 'firefox.exe'));

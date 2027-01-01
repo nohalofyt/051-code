@@ -958,6 +958,8 @@
     } catch {
       document.querySelectorAll('.archive-proxy').forEach(el => { el.textContent = 'REDE OFF'; el.title = 'Troca de IP indisponível'; el.dataset.state = 'off'; });
       document.querySelectorAll('.archive-net-status').forEach(el => { el.textContent = 'Troca de IP indisponível neste build.'; });
+    } finally {
+      refitNetPanel();
     }
   }
 
@@ -984,18 +986,47 @@
     const restore = document.querySelector('.archive-net-restore');
     if (cmd && document.activeElement !== cmd) cmd.value = value?.ipCommand || '';
     if (restore && document.activeElement !== restore) restore.value = value?.ipRestore || '';
+    refitNetPanel();
   }
 
+  // O painel abre acima do botao Rede quando ha espaco; senao abre abaixo do botao ou ocupa a
+  // altura livre da janela. max-height = espaco disponivel (box-sizing border-box no CSS) para
+  // o topo/borda nunca sair da tela em janela baixa (ex.: meia tela), rolando por dentro.
   function placeNetPanel(panel, pill) {
+    const margin = 8;
+    const gap = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
     const rect = pill.getBoundingClientRect();
-    const width = Math.min(340, Math.max(220, window.innerWidth - 16));
+    const width = Math.max(120, Math.min(340, vw - margin * 2));
     panel.style.width = width + 'px';
-    panel.style.left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.right - width)) + 'px';
+    panel.style.left = Math.max(margin, Math.min(vw - width - margin, rect.right - width)) + 'px';
     panel.style.right = 'auto';
-    panel.style.bottom = Math.max(8, window.innerHeight - rect.top + 8) + 'px';
+    const above = rect.top - gap - margin;
+    const below = vh - rect.bottom - gap - margin;
+    const cap = 620;
+    panel.style.top = 'auto';
+    panel.style.bottom = 'auto';
+    if (above >= 240 || above >= below) {
+      if (above < 120) {
+        panel.style.top = margin + 'px';
+        panel.style.maxHeight = Math.max(120, Math.min(cap, vh - margin * 2)) + 'px';
+      } else {
+        panel.style.bottom = (vh - rect.top + gap) + 'px';
+        panel.style.maxHeight = Math.min(cap, above) + 'px';
+      }
+    } else {
+      panel.style.top = (rect.bottom + gap) + 'px';
+      panel.style.maxHeight = Math.max(120, Math.min(cap, below)) + 'px';
+    }
   }
 
   let netPill = null;
+
+  function refitNetPanel() {
+    const panel = document.querySelector('.archive-net-panel');
+    if (panel && !panel.hidden && netPill) placeNetPanel(panel, netPill);
+  }
 
   function wireNet(root) {
     const pill = root.querySelector('.archive-net-pill');
@@ -1007,9 +1038,10 @@
       panel.hidden = !open;
       pill.setAttribute('aria-expanded', String(open));
       root.dataset.open = String(open);
-      if (open) { syncNetPanel(settings); warpStatus(); }
+      if (open) { syncNetPanel(settings); warpStatus(); requestAnimationFrame(refitNetPanel); }
     };
-    window.addEventListener('resize', () => { if (!panel.hidden && netPill) placeNetPanel(panel, netPill); });
+    window.addEventListener('resize', refitNetPanel);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(refitNetPanel).observe(panel);
     root.querySelectorAll('input[name="archive-net-method"]').forEach(radio => {
       radio.onchange = async () => {
         if (!radio.checked) return;

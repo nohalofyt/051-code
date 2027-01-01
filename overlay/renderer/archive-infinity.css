@@ -1337,6 +1337,23 @@ html[data-archive-skin="infinity"] .gb-v6-drag-strip {
   -webkit-app-region: drag;
   app-region: drag;
 }
+/* Abaixo de 768px (o mesmo corte de layout do app) a barra de views da sessão
+   ("Sessão | Alteração | Mais...") sobe para o topo. Sem reserva, o canto direito dela
+   fica embaixo dos controles nativos da janela (minimizar/maximizar/fechar, ~138px):
+   reserva a faixa direita para os botões não cobrirem "Mais...". */
+@media (max-width: 767px) {
+  html[data-archive-skin="infinity"] [data-slot="session-mobile-view-navigation"] {
+    box-sizing: border-box;
+    padding-right: calc(138px / var(--archive-ui-scale, 1)) !important;
+  }
+}
+/* A tela de Preferências troca para o layout mobile pelo container (<=799px): a barra
+   .settings-mobile-nav aparece no topo com o seletor de seção ("Preferências v") no canto
+   direito, embaixo dos mesmos botões nativos. Reserva a mesma faixa (nao depende da media
+   query porque o corte e do container settings-screen, nao do viewport). */
+html[data-archive-skin="infinity"] .settings-screen .settings-mobile-nav {
+  padding-right: calc(var(--settings-mobile-inner-inset, 16px) + 138px / var(--archive-ui-scale, 1)) !important;
+}
 
 /* sem o quadradinho de copiar abaixo da resposta da IA */
 html[data-archive-skin="infinity"] [data-component="text-part"] > [data-slot="text-part-footer"],
