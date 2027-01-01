@@ -54,10 +54,10 @@
       save: (patch) => { Object.assign(state, patch); return ok({ ...state }); },
       autoWarpGet: () => ok({ enabled: false }),
       autoWarpSet: (v) => ok({ enabled: !!v }),
-      updateCheck: () => ok({ ok: true, upToDate: true, disabled: false, currentVersion: '2.15.2', latestVersion: '2.15.2', message: 'Você está na versão mais recente (2.15.1).' }),
-      updateDownload: () => ok({ sha256: '000000000000', version: '2.15.2' }),
+      updateCheck: () => ok({ ok: true, upToDate: true, disabled: false, currentVersion: '2.15.3', latestVersion: '2.15.3', message: 'Você está na versão mais recente (2.15.1).' }),
+      updateDownload: () => ok({ sha256: '000000000000', version: '2.15.3' }),
       updateInstall: () => ok({}),
-      appVersion: () => ok('2.15.2'),
+      appVersion: () => ok('2.15.3'),
       onUpdateProgress: () => () => {},
       avatarGet: () => ok(window.__pvAvatar ? { file: 'avatar.png', dataUrl: window.__pvAvatar } : { file: '', dataUrl: '' }),
       avatarChoose: () => {

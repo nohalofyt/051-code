@@ -15,9 +15,9 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("051 CODE")]
 [assembly: AssemblyCompany("051 CODE")]
 [assembly: AssemblyDescription("Desinstalador do 051 CODE")]
-[assembly: AssemblyVersion("2.15.2.0")]
-[assembly: AssemblyFileVersion("2.15.2.0")]
-[assembly: AssemblyInformationalVersion("2.15.2")]
+[assembly: AssemblyVersion("2.15.3.0")]
+[assembly: AssemblyFileVersion("2.15.3.0")]
+[assembly: AssemblyInformationalVersion("2.15.3")]
 
 namespace ArchiveUninstall
 {

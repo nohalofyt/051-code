@@ -1,4 +1,4 @@
-// Teste do runtime 051 CODE 2.15.2: resolve caminhos, inicializa em diretorios temporarios,
+// Teste do runtime 051 CODE 2.15.3: resolve caminhos, inicializa em diretorios temporarios,
 // confere conteudo semeado, sincronizacao .opencode, MCP unico archive-skills (nativo + SKW por proxy),
 // ditado de modelo unico, preferencias, atualizador GitHub, regra Proxifier e recursos do overlay.
 const fs = require('node:fs');
@@ -320,7 +320,7 @@ const checks = {
       path.basename(defaults.profile) === 'ai.051code.desktop' && path.basename(defaults.config) === '051-code' &&
       defaults.profile !== path.join(tmp, 'Roaming', 'ai.archive.desktop') && defaults.config !== path.join(tmp, '.config', 'archive');
   })(),
-  runtimeVersion: RUNTIME_VERSION === '2.15.2' && MCP_NAME === 'archive-skills' && SKW_MCP_NAME === 'SKW-CRACKER-V3' && LEGACY_MCP_NAMES.includes('SKW-CRACKER-V3') && LEGACY_MCP_NAMES.includes('skw-crack-v3-mcp'),
+  runtimeVersion: RUNTIME_VERSION === '2.15.3' && MCP_NAME === 'archive-skills' && SKW_MCP_NAME === 'SKW-CRACKER-V3' && LEGACY_MCP_NAMES.includes('SKW-CRACKER-V3') && LEGACY_MCP_NAMES.includes('skw-crack-v3-mcp'),
   mcpEmbedded: Array.isArray(mcp?.command) && mcp.command[0] === paths.node && mcp.command[1] === paths.mcpServer && mcp.command.includes('--mcp') && mcp.command.includes('all') && mcp.enabled === true,
   mcpSingle: mcpKeys.length === 1 && mcpKeys[0] === MCP_NAME && projectMcpKeys.length === 1 && projectMcpKeys[0] === MCP_NAME,
   mcpLegacyRemoved: LEGACY_MCP_NAMES.every(n => !config.mcp?.[n]) && !projectConfig.mcp?.['SKW-CRACKER-V2'] && !projectConfig.mcp?.[SKW_MCP_NAME] && !cleanConfig.mcp?.[SKW_MCP_NAME] && !cleanConfig.mcp?.['skw-crack-v3-mcp'],
@@ -349,7 +349,7 @@ const checks = {
   syncMcp: Array.isArray(projectMcp?.command) && projectMcp.command.includes(paths.mcpServer) && projectMcp.enabled === true,
   syncSkwMerged: projectConfig.mcp?.[SKW_MCP_NAME] === undefined && projectMcpKeys.length === 1,
   syncManifestMcp: Array.isArray(sync.mcp) && sync.mcp.length === 1 && sync.mcp[0] === MCP_NAME,
-  mcpServerInit: initResult?.serverInfo?.name === 'archive-skills' && initResult?.serverInfo?.version === '2.15.2',
+  mcpServerInit: initResult?.serverInfo?.name === 'archive-skills' && initResult?.serverInfo?.version === '2.15.3',
   mcpTools: Array.isArray(toolsResult?.tools) && toolsResult.tools.some(t => t.name === 'skill_router_suggest') && toolsResult.tools.length >= 51 && ['screen_info', 'screen_capture', 'screen_ocr', 'screen_stream_start', 'screen_stream_stop', 'screen_stream_status', 'screen_look', 'screen_burst', 'screen_watch', 'window_list', 'window_focus', 'window_action', 'mouse_move', 'mouse_click', 'mouse_drag', 'mouse_scroll', 'keyboard_type', 'keyboard_key', 'keyboard_state', 'clipboard', 'ui_find', 'ui_invoke'].every(n => toolsResult.tools.some(t => t.name === n))
     && skwNames.every(n => toolsResult.tools.some(t => t.name === 'skw_' + n && /^\[SKW CRACKER V3\]/.test(t.description || ''))),
   mcpSkwProxy: skwStatusIsError === false && skwStatusText.includes('SKW CRACK V3') && skwStatusText.includes('status_cracker') && skwAmbienteText.trim().length > 0 && byId(7)?.result?.isError !== true,
@@ -546,7 +546,7 @@ checks.updaterVersion = (() => {
   if (!m) return false;
   const pat = (src.match(/const versionPattern = .*;/) || ['const versionPattern = /x/;'])[0];
   const fn = new Function(pat + '\n' + m[0].replace('export function newerVersion', 'function newerVersion') + '\nreturn newerVersion;')();
-  return fn('2.15.2', '2.15.1') === true && fn('2.15.1', '2.15.0') === true && fn('2.15.0', '2.14.0') === true && fn('2.14.0', '2.13.0') === true && fn('2.13.0', '2.12.0') === true && fn('2.12.9', '2.13.0') === false && fn('2.15.1', '2.15.1') === false && fn('v2.15.1', '2.15.0') === false && fn('2.15.0', '2.15.1') === false;
+  return fn('2.15.3', '2.15.1') === true && fn('2.15.1', '2.15.0') === true && fn('2.15.0', '2.14.0') === true && fn('2.14.0', '2.13.0') === true && fn('2.13.0', '2.12.0') === true && fn('2.12.9', '2.13.0') === false && fn('2.15.1', '2.15.1') === false && fn('v2.15.1', '2.15.0') === false && fn('2.15.0', '2.15.1') === false;
 })();
 
 // Provedores personalizados: salvar grava providers.<id> no opencode.json e a chave em archive-secrets;
