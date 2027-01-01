@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // AutoWARP do 051 CODE — vigia só o serviço local do próprio 051 CODE, detecta o fim do
 // limite gratuito na sessão, troca o IP do Cloudflare WARP até sair um IP novo e reenvia a
-// continuação na mesma sessão. Só biblioteca padrão do Node.
+// continuação na mesma sessão; se o limite voltar, repete o ciclo até a continuação sair de
+// um IP que não tome o 429. Só biblioteca padrão do Node.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -9,7 +10,7 @@ import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(import.meta.url);
-const VERSION = '1.1.0';
+const VERSION = '1.3.0';
 const HOME = os.homedir();
 const APPDATA = process.env.APPDATA || path.join(HOME, 'AppData', 'Roaming');
 const LOCALAPPDATA = process.env.LOCALAPPDATA || path.join(HOME, 'AppData', 'Local');
@@ -45,7 +46,12 @@ const DEFAULTS = {
   warpArgs: [],
   maxRotateAttempts: 12,
   rotateFailWaitMs: 15000,
+  // Duas sessões tomando limite juntas: dentro desta janela a segunda usa o IP que a primeira
+  // acabou de verificar em vez de girar o WARP outra vez. A mesma sessão sempre gira de novo.
   rotateCooldownMs: 12000,
+  // Janela só de log: limite que volta dentro dela é registrado como "voltou logo depois da
+  // troca de IP". O ciclo não para — gira o WARP e reenvia de novo.
+  rotationEchoMs: 120_000,
   // O WARP é um cliente único no PC: o Archive usa o túnel (Mode: Warp) e o 051 CODE segue
   // igual. Se o cliente estiver em modo proxy/DoH, volta ao túnel antes da troca.
   ensureTunnelMode: true,
@@ -127,7 +133,7 @@ function interruptibleSleep(ms) {
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const fmtDateTime = ms => ms ? new Date(ms).toLocaleString('pt-BR') : '-';
 const fmtAgo = ms => { if (!ms) return 'nunca'; const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 90 ? `há ${s}s` : `há ${Math.round(s / 60)}min`; };
-const shortTitle = s => (s.title || s.id || '?').slice(0, 48);
+const shortTitle = s => (s.title || s.sessionId || s.id || '?').slice(0, 48);
 
 function basic(password) {
   return 'Basic ' + Buffer.from('opencode:' + password).toString('base64');
@@ -143,10 +149,26 @@ function isAlive(pid) {
 function readState() {
   try {
     const s = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-    if (s && s.version === 1) { s.handled ||= {}; s.streaks ||= {}; s.lastEvents ||= []; s.stats ||= {}; s.services ||= []; return s; }
+    if (s && s.version === 1) {
+      s.handled ||= {}; s.streaks ||= {}; s.lastEvents ||= []; s.stats ||= {}; s.services ||= [];
+      // campos da política antiga de espera (1.2.0) que ficaram gravados no state.json
+      delete s.pending; delete s.rotationHelps; delete s.rotationHelpsAt;
+      return s;
+    }
   } catch {}
   return { version: 1, handled: {}, streaks: {}, lastEvents: [], stats: { detected: 0, rotations: 0, continuations: 0, failures: 0 }, heartbeat: 0, services: [] };
 }
+
+// streaks[key] conta as continuações já enviadas sem efeito desde que a sessão tomou o
+// limite. Versões antigas gravavam só o número ou um objeto com attempts/enteredAt; só o
+// count é lido.
+function getStreak(state, key) {
+  const v = state.streaks[key];
+  if (typeof v === 'number') return { count: v > 0 ? v : 0 };
+  if (v && typeof v === 'object') return { count: Number(v.count) || 0 };
+  return { count: 0 };
+}
+
 function writeState(s) {
   ensureStateDir();
   const tmp = STATE_FILE + '.' + process.pid + '.tmp';
@@ -434,7 +456,7 @@ async function scanServices(cfg, services, state, startedAt, queue) {
       const key = svc.origin + '|' + s.id;
       const lastEv = state.handled[key] || 0;
 
-      // sessão voltou a andar depois de uma continuação → zera o backoff
+      // sessão voltou a andar depois de uma continuação → zera a contagem do ciclo
       if (state.streaks[key] && msgs.some(m => m.type === 'idle' && m.outcome === 'succeeded' && (m.time?.created || 0) > lastEv)) {
         delete state.streaks[key];
       }
@@ -471,9 +493,18 @@ async function handleEvent(cfg, state, ev) {
   try {
     // 1) o usuário já mandou algo depois do erro? então não há o que continuar
     const pre = await latestMessages(ev.svc, ev.sessionId, 8);
-    if (pre.some(m => (m.time?.created || 0) > ev.time && m.type === 'user')) {
+    const newer = pre.filter(m => (m.time?.created || 0) > ev.time);
+    if (newer.some(m => m.type === 'user')) {
       log(`${tag}: já existe mensagem nova depois do erro; nada a fazer`);
       recordEvent(state, ev, '', 'ignorado (usuário continuou)');
+      done = true;
+      return;
+    }
+    // a sessão já respondeu (ou concluiu um ciclo) depois do erro: nada a fazer
+    if (newer.some(m => (m.type === 'assistant' && !m.error) || (m.type === 'idle' && m.outcome === 'succeeded'))) {
+      log(`${tag}: a sessão já voltou a rodar depois do limite; nada a fazer`);
+      recordEvent(state, ev, '', 'ignorado (sessão já voltou)');
+      delete state.streaks[streakKey];
       done = true;
       return;
     }
@@ -481,27 +512,24 @@ async function handleEvent(cfg, state, ev) {
     // 2) solta a trava de espera do provedor (se o fork tiver uma)
     clearProviderLimits(cfg, providerID);
 
-    // 3) backoff quando o mesmo limite volta depois das nossas continuações
-    const streak = state.streaks[streakKey] || 0;
-    if (streak > 0) {
-      const wait = Math.min(60000, 2000 * 2 ** Math.min(streak, 5));
-      log(`${tag}: limite voltou (${streak} continuação(ões) anteriores); aguardando ${Math.round(wait / 1000)}s`);
-      await interruptibleSleep(wait);
-      if (stopRequested()) return;
+    // 3) IP novo via WARP. Toda vez que o limite bate a sessão gira o túnel e reenvia a
+    //    continuação; se o 429 voltar, o próximo evento chega aqui e gira de novo.
+    const streak = getStreak(state, streakKey);
+    if (state.rotatedAt && Date.now() - state.rotatedAt < cfg.rotationEchoMs) {
+      log(`${tag}: o limite voltou ${Math.max(1, Math.round((Date.now() - state.rotatedAt) / 1000))}s depois da troca de IP; girando o WARP de novo e reenviando`);
     }
-
-    // 4) IP novo via WARP (ou reaproveita a troca feita há poucos segundos por outra sessão)
     let ip = '';
-    if (lastRotation && Date.now() - lastRotation.at < cfg.rotateCooldownMs) {
+    if (lastRotation && lastRotation.key !== ev.key && Date.now() - lastRotation.at < cfg.rotateCooldownMs) {
       ip = lastRotation.ip;
-      log(`${tag}: usando o IP novo recém-trocado (${ip})`);
+      log(`${tag}: usando o IP novo recém-trocado por outra sessão (${ip})`);
     } else {
       for (;;) {
         if (stopRequested()) return;
         try {
           const r = await rotateWarp(cfg);
           ip = r.ip;
-          lastRotation = { at: Date.now(), ip };
+          lastRotation = { at: Date.now(), ip, key: ev.key };
+          state.rotatedAt = Date.now();
           state.stats.rotations = (state.stats.rotations || 0) + 1;
           log(`${tag}: WARP reconectado com IP novo ${ip} (${r.attempts} reconexão(ões) até mudar)`);
           break;
@@ -514,16 +542,16 @@ async function handleEvent(cfg, state, ev) {
     }
     if (stopRequested()) return;
 
-    // 5) a sessão continua no erro? (o usuário pode ter mandado algo durante a troca)
+    // 4) a sessão continua no erro? (o usuário pode ter mandado algo durante a troca)
     const after = await latestMessages(ev.svc, ev.sessionId, 8).catch(() => []);
-    if (after.some(m => (m.time?.created || 0) > ev.time && m.type === 'user')) {
-      log(`${tag}: usuário continuou durante a troca; continuação não enviada`);
-      recordEvent(state, ev, ip, 'ignorado (usuário continuou)');
+    if (after.some(m => (m.time?.created || 0) > ev.time && (m.type === 'user' || (m.type === 'assistant' && !m.error)))) {
+      log(`${tag}: a sessão andou durante a preparação; continuação não enviada`);
+      recordEvent(state, ev, ip, 'ignorado (sessão já voltou)');
       done = true;
       return;
     }
 
-    // 6) envia a continuação, insistindo em erro passageiro
+    // 5) envia a continuação, insistindo em erro passageiro
     let loggedFail = 0;
     for (;;) {
       if (stopRequested()) return;
@@ -533,8 +561,8 @@ async function handleEvent(cfg, state, ev) {
         const res = await api(ev.svc, 'POST', `/api/session/${ev.sessionId}/prompt`, { text: cfg.continuation }, 20000);
         if (res.ok) {
           state.stats.continuations = (state.stats.continuations || 0) + 1;
-          state.streaks[streakKey] = streak + 1;
-          log(`${tag}: continuação enviada com o IP ${ip}`);
+          state.streaks[streakKey] = { count: streak.count + 1 };
+          log(`${tag}: continuação enviada com o IP ${ip || 'atual'} (${streak.count + 1}ª sem efeito até aqui)`);
           recordEvent(state, ev, ip, 'continuação enviada');
           done = true;
           break;
