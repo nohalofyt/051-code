@@ -341,17 +341,24 @@ function createTorController({
     saveState();
     childExe = torExe;
     childFailed = false;
-    child = spawnFn(torExe, [
-      '--DataDirectory', dataDir,
-      '--SocksPort', '127.0.0.1:' + socksPort,
-      '--HTTPTunnelPort', '127.0.0.1:' + httpPort,
-      '--ControlPort', '127.0.0.1:' + controlPort,
-      '--HashedControlPassword', hash,
-      '--CookieAuthentication', '0',
-      // O caminho do perfil tem espacos ("ai.archive.desktop" nao, mas o usuario pode mover
-      // ARCHIVE_PROFILE_ROOT ou o AppData): aspas preservam o nome do arquivo no parser do Tor.
-      '--Log', 'notice file "' + logFile + '"'
-    ], { windowsHide: true, stdio: 'ignore' });
+    // O log vai pelo stdout/stderr redirecionados para tor.log em vez de '--Log notice file
+    // "..."': no Windows o Tor 0.4.9 trata as aspas como parte do nome do arquivo
+    // ("Invalid argument") e encerra antes de abrir as portas. O redirecionamento tambem
+    // captura os erros anteriores a inicializacao do log.
+    let logFd = -1;
+    try { logFd = fs.openSync(logFile, 'a'); } catch {}
+    try {
+      child = spawnFn(torExe, [
+        '--DataDirectory', dataDir,
+        '--SocksPort', '127.0.0.1:' + socksPort,
+        '--HTTPTunnelPort', '127.0.0.1:' + httpPort,
+        '--ControlPort', '127.0.0.1:' + controlPort,
+        '--HashedControlPassword', hash,
+        '--CookieAuthentication', '0'
+      ], { windowsHide: true, stdio: ['ignore', logFd >= 0 ? logFd : 'ignore', logFd >= 0 ? logFd : 'ignore'] });
+    } finally {
+      if (logFd >= 0) { try { fs.closeSync(logFd); } catch {} }
+    }
     child.once('error', () => { childFailed = true; });
     child.once('exit', () => { childFailed = true; });
     const deadline = now() + BOOTSTRAP_WAIT_MS;
