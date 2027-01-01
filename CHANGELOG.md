@@ -6,6 +6,7 @@ Mudanças visíveis do 051 CODE. O formato segue [Keep a Changelog](https://keep
 
 ### Rede — Tor
 - **Tor Browser detectado com Desktop/Downloads no OneDrive:** o `runtime/tor.cjs` lê o `User Shell Folders` do registro (HKCU) e expande as variáveis, além de procurar em `%OneDrive%`/`%OneDriveConsumer%`/`%OneDriveCommercial%`, `%PUBLIC%\Desktop` e Program Files. Antes só olhava `%USERPROFILE%\Desktop`, que some quando o OneDrive redireciona a pasta — o painel dizia "Tor não encontrado neste PC" mesmo com o Tor Browser instalado.
+- **Tor sobe de fato no Windows:** o log do Tor ia por `--Log notice file "…"` e o Tor 0.4.9 trata as aspas como parte do nome do arquivo (`Invalid argument`), encerrando antes de abrir as portas. Agora o stdout/stderr do `tor.exe` são redirecionados para `tor.log`. Verificado ao vivo: bootstrap em ~16 s, `HTTP_PROXY=http://127.0.0.1:9052` no `prepare()`, saída `IsTor: true` e rotação por NEWNYM com IP novo.
 
 ### Interface
 - **Painel Rede sempre dentro da janela:** o painel escolhe abrir acima ou abaixo do botão Rede conforme o espaço livre, limita o `max-height` à altura disponível (com rolagem interna), usa `box-sizing: border-box` e largura `min(340px, 100vw - 16px)`; recalcula o encaixe em resize e quando o conteúdo muda de tamanho (`ResizeObserver`). Os botões de método quebram linha em vez de sair da borda.
